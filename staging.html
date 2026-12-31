@@ -2743,7 +2743,7 @@ function abrirImpressaoNovaAba(modo='impressao'){
     ids:['gifSheet1','gifSheet2'],
     orientacao:'portrait',
     titulo:'Ficha GIF — Protocolo Gerenciado de Infecções (formulário antigo)',
-    aviso:'FICHA GIF ORIGINAL — 2 páginas A4 retrato. Este documento é obrigatório junto com o cartão de controle de dose da ceftriaxona.'
+    aviso:'FICHA GIF ORIGINAL — 2 páginas A4 retrato, <b>frente e verso</b> na mesma folha. Este documento é obrigatório junto com o cartão de controle de dose da ceftriaxona.'
   };
   window.reimprimirFichaGIF=function(){
     if(!incluirGIF)return;
@@ -2788,6 +2788,7 @@ function abrirImpressaoNovaAba(modo='impressao'){
              + 'A FICHA GIF ANTIGA (2 páginas, retrato) abre em outra aba. <b>Imprima também essa ficha.</b></p>'
              + '<button type="button" onclick="window.opener?.reimprimirFichaGIF()">🖨️ Reimprimir ficha GIF antiga (2 páginas)</button>'
            : '')
+         + (Documentos.folhas().includes('folhaBranca') ? '<p>As páginas em branco são de propósito: deixam vazio o verso do cartão da ceftriaxona e do receituário. Imprima todas as páginas.</p>' : '')
          + (Documentos.resumo() ? '<p><b>' + escapeHtml(Documentos.resumo()) + '</b></p>' : '')
          + (incluirECG
            ? '<p><b>ECG — DOCUMENTO COMPLEMENTAR:</b> o formulário Telecardio deve aparecer em outra aba, com <b>2 páginas A4 retrato</b>.</p>'
