@@ -1591,7 +1591,8 @@ const MED_LIBRARY = [
   {name:"Terbutalina 0,5mg/mL", dose:"conforme prescrição", via:"SC", dil:""},
   {name:"Lidocaína 2% sem vasoconstritor injetável", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Bicarbonato de sódio 8,4% injetável", dose:"conforme prescrição", via:"EV", dil:""},
-  {name:"Enoxaparina injetável", dose:"conforme prescrição", via:"SC", dil:""}
+  {name:"Enoxaparina injetável", dose:"conforme prescrição", via:"SC", dil:""},
+  {name:"Heparina sódica (não fracionada)", dose:"conforme prescrição", via:"SC", dil:""}
 ];
 
 const APRAZO_OPTS = ["AGORA","6/6h","8/8h","12/12h","1x ao dia","SN (se necessário)","__custom__"];
@@ -1702,7 +1703,7 @@ const GRUPOS_MED = [
   ['Náusea e estômago', ['Bromoprida 5mg/mL','Metoclopramida 5mg/mL','Ondansetrona','Dimenidrinato','Omeprazol 40mg','Ranitidina']],
   ['Respiratório e alergia', ['Salbutamol 100mcg','Salbutamol solução','Brometo de ipratrópio','Hidrocortisona 500mg','Dexametasona 4mg/mL','Metilprednisolona','Adrenalina','Prometazina 25mg/mL','Terbutalina']],
   ['Glicemia', ['Insulina Regular (humana) 100UI/mL','Insulina Regular (humana) 100UI/mL — EV','Insulina NPH','Insulina Glargina','Glicose 50% hipertônica']],
-  ['Cardio', ['Captopril','AAS','Clopidogrel','Furosemida 10mg/mL','Amiodarona 150mg','Adenosina','Atropina','Hidralazina','Metoprolol 1mg/mL','Enoxaparina']],
+  ['Cardio', ['Captopril','AAS','Clopidogrel','Furosemida 10mg/mL','Amiodarona 150mg','Adenosina','Atropina','Hidralazina','Metoprolol 1mg/mL','Enoxaparina','Heparina']],
   ['Neuro e sedação', ['Diazepam 5mg/mL','Midazolam 5mg/mL','Fenitoína 250mg','Fenobarbital 200mg','Haloperidol 5mg/mL','Sulfato de Magnésio 10%']],
   ['Antibióticos', ['Ceftriaxona 1g','Ceftriaxona 2g','Penicilina Benzatina 1.200','Azitromicina 500mg','Amoxicilina + Clavulanato 500','Gentamicina 80mg','Metronidazol 5mg/mL','Ciprofloxacino']],
   ['Minhas', null]
@@ -3623,7 +3624,7 @@ window.addEventListener('beforeprint', function(){
     if(q('reavalOutroCheck')?.checked && !(q('reavalOutroTexto')?.value||'').trim()){
       issues.push({msg:'“Outro” em reavaliação está marcado, mas sem texto.'});
     }
-    (window.Documentos?.pendencias() || []).forEach(msg=>issues.push({msg}));
+    (window.Documentos?.pendencias() || []).concat(window.Internacao?.pendencias() || []).forEach(msg=>issues.push({msg}));
     issues.forEach(i=>i.el?.classList.add('structural-warning'));
     return issues;
   }
@@ -3928,6 +3929,7 @@ window.addEventListener('beforeprint', function(){
 <script src="./ceftriaxona-card.js"></script>
 <script src="./prescription-word.js"></script>
 <script src="./staging/documentos.js"></script>
+<script src="./staging/internacao.js"></script>
 
 </body>
 </html>

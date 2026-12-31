@@ -8,7 +8,7 @@ const html = read('staging.html');
 const bic = read('staging/bic-presets.js');
 
 test('staging: scripts íntegros e isolados da produção',()=>{
-  for(const f of ['paciente','manutencao-pediatrica','bic-presets','bolus-diluicao','documentos']){
+  for(const f of ['paciente','manutencao-pediatrica','bic-presets','bolus-diluicao','documentos','internacao']){
     assert.ok(html.includes('src="./staging/'+f+'.js"'));
     assert.doesNotThrow(()=>new vm.Script(read('staging/'+f+'.js')));
   }
@@ -147,3 +147,12 @@ test('biblioteca não traz midazolam 15 mg/mL',()=>{
   }
 });
 
+
+test('internação: opções de medicação existem na biblioteca e nos dados da bomba',()=>{
+  const lib=vm.runInNewContext('('+html.match(/const MED_LIBRARY = (\[[\s\S]*?\n\]);/)[1]+')').map(m=>m.name);
+  const js=read('staging/internacao.js');
+  const nomes=[...js.matchAll(/ med\('[^']+','([^']+)'/g)].map(m=>m[1]);
+  nomes.push(...[...js.matchAll(/uso\('([^']+)'/g)].map(m=>m[1]));
+  assert.ok(nomes.length>=29);
+  for(const n of nomes) assert.ok(lib.includes(n),n);
+});
