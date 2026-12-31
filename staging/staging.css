@@ -81,3 +81,21 @@
 @media print{#calcAviso{display:none;}}
 .calc-grade .field:has(#bolAmp),.calc-grade .field:has(#manutSoro){grid-column:span 2;}
 #bolResultado{font-weight:600;}
+
+/* Receituário e dias do antibiótico */
+.atb-dias{display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:2px 0 8px; font-size:12.5px; color:var(--ink);}
+.atb-dias input{width:42px; padding:5px; text-align:center; border:1px solid var(--line); border-radius:4px; font:600 13px 'IBM Plex Mono',monospace; color:var(--ink); background:transparent;}
+.atb-dias input.atb-falta{border-color:var(--amber); border-width:2px;}
+.atb-dias small{color:var(--slate); font-size:11.5px; margin-left:4px;}
+.med-receita{display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-size:12px; color:var(--slate);}
+.med-extra>.med-receita{margin-top:8px;}
+.sol-med-docs{flex-basis:100%; grid-column:1/-1; display:flex; flex-wrap:wrap; gap:4px 14px;}
+@media (max-width:700px){
+  .sol-head{flex-wrap:wrap;}
+  .sol-head select{min-width:0; max-width:100%; flex:1 1 100%;}
+  .sol-med-row{grid-template-columns:minmax(0,1fr) 80px 28px;}
+  .sol-med-row>input{min-width:0;}
+  .sol-med-row .dil-toggle{grid-column:1/-1; grid-row:2;}
+  .sol-card .sol-add-med{flex-wrap:wrap;}
+  .sol-card .sol-add-med input{min-width:0;}
+}

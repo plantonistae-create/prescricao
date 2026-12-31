@@ -1162,7 +1162,7 @@
 <div id="gifSheet1" class="gif-sheet vazia">
   <div class="gif-toprow">
     <span>CRS DR. WALDECK MAIA – COOPHAVILLA II</span>
-    <span>DATA:____/____/____ &nbsp; N°_____ &nbsp; DIGITAÇÃO: (&nbsp;&nbsp;)</span>
+    <span>DATA: <span id="gif_data">____/____/____</span> &nbsp; N°_____ &nbsp; DIGITAÇÃO: (&nbsp;&nbsp;)</span>
   </div>
 
   <div class="gif-head" id="gif1_head"></div>
@@ -1170,12 +1170,11 @@
   <div class="gif-sub">ESTA FICHA DEVERÁ SER PREENCHIDA PELA ENFERMAGEM, MÉDICO E FARMÁCIA</div>
 
   <div style="margin-bottom:4px;">
-    <b>DADOS DO PACIENTE: Nome Completo:</b> <span id="gif_nome"></span>
-    <span class="gif-line" style="min-width:430px;"></span>
+    <b>DADOS DO PACIENTE: Nome Completo:</b> <span id="gif_nome" class="gif-line" style="min-width:430px;"></span>
   </div>
   <div style="margin-bottom:5px;">
     <b>Data de nascimento:</b> ____/____/______ &nbsp;
-    <b>Idade:</b> <span id="gif_idade"></span><span class="gif-line" style="min-width:60px;"></span> &nbsp;
+    <b>Idade:</b> <span id="gif_idade" class="gif-line" style="min-width:60px;"></span> &nbsp;
     <b>Prontuário:</b> <span class="gif-line" style="min-width:90px;"></span> &nbsp;
     Sexo: F(&nbsp;&nbsp;) M(&nbsp;&nbsp;)
   </div>
@@ -1301,11 +1300,11 @@
   <div class="gif-box">
     <div class="gif-box-title" style="text-align:center; display:block;">DISPENSAÇÃO E POSOLOGIA</div>
     <div style="margin-top:3px;">
-      (&nbsp;&nbsp;) 1º Ceftriaxona 1g, EV, de 12/12h por _______ dias.<br>
+      (<b id="gif_op1">&nbsp;&nbsp;</b>) 1º Ceftriaxona 1g, EV, de 12/12h por <span id="gif_dias1">_______</span> dias.<br>
       ou<br>
-      (&nbsp;&nbsp;) 2º Ceftriaxona 2g, EV, 1 vez ao dia por _______ dias.<br>
+      (<b id="gif_op2">&nbsp;&nbsp;</b>) 2º Ceftriaxona 2g, EV, 1 vez ao dia por <span id="gif_dias2">_______</span> dias.<br>
       ou<br>
-      (&nbsp;&nbsp;) 3º Ceftriaxona _______ g, EV, ____/____h por _______ dias
+      (<b id="gif_op3">&nbsp;&nbsp;</b>) 3º Ceftriaxona <span id="gif_g3">_______</span> g, EV, <span id="gif_h3">____/____h</span> por <span id="gif_dias3">_______</span> dias
       (“Exclusivo para acometimento em sistema nervoso central e IST's”).
     </div>
   </div>
@@ -1908,9 +1907,11 @@ function renderMeds(){
         </div>
       </div>
       ${m.useDil ? `<div class="med-preparo"><textarea rows="2" aria-label="Preparo e diluição" placeholder="Diluição (ex: diluir em 100mL SF)" onchange="updateMed('${m.id}','dil',this.value)">${escapeHtml(m.dil)}</textarea></div>` : ''}
+      ${window.Documentos ? Documentos.campoDias(m) : ''}
       ${bic ? '' : `<div class="med-acoes">
         ${window.BolusDiluicao ? BolusDiluicao.botao(m) : ''}
         <label><input type="checkbox" ${m.useDil?'checked':''} onchange="updateMed('${m.id}','useDil',this.checked); renderMeds();"> Diluição</label>
+        ${window.Documentos ? Documentos.campoReceita(m, true) : ''}
         <button type="button" class="med-link" aria-expanded="${aberto}" onclick="alternarOpcoesMed('${m.id}')">${aberto ? '▾' : '▸'} Observação e atalhos</button>
         ${!aberto && m.obs ? `<span class="med-obs-resumo">${escapeHtml(m.obs)}</span>` : ''}
       </div>`}
@@ -1921,6 +1922,7 @@ function renderMeds(){
         ${bic ? '' : `<div class="obs-tags">
           ${OBS_TAGS.map(t=>`<span class="obs-tag" onclick="toggleObsTag('${m.id}','${t}')">${t}</span>`).join('')}
         </div>`}
+        ${window.Documentos ? (bic ? Documentos.campoReceita(m) : Documentos.campoReceita(m, false)) : ''}
       </div>
     `;
     destino.appendChild(row);
@@ -2122,6 +2124,7 @@ function renderSolutions(){
               ${m.useDil ? `<input value="${escapeHtml(m.dil)}" placeholder="ex: diluir em 100mL SF" onchange="updateSolMed('${s.id}','${m.id}','dil',this.value)">` : ''}
             </div>
             <button class="btn btn-danger" style="padding:4px 6px;" onclick="removeSolMed('${s.id}','${m.id}')">×</button>
+            ${window.Documentos && (Documentos.antibiotico(m) || Documentos.controlado(m.name)) ? `<div class="sol-med-docs">${Documentos.campoDias(m)}${Documentos.campoReceita(m, true)}</div>` : ''}
           </div>
         `).join('') : '<div class="empty-msg">Nenhuma medicação adicionada a esta solução.</div>'}
       </div>
@@ -2306,6 +2309,7 @@ function buildPrescriptionItems(){
     if(!linhas.length) return;
     grupos.push({ord: (ord===undefined ? Infinity : ord), linhas, key: key||''});
   }
+  const diaAtb = m=>{ const d = window.Documentos?.textoDia(m); return d ? ' — ' + d : ''; };
   const L = (texto, horario, obs)=> ({texto, horario: horario||'', obs: obs||''});
 
   // Dieta
@@ -2322,7 +2326,7 @@ function buildPrescriptionItems(){
     // cada medicação adicionada entra na sequência precedida de "+"
     s.meds.forEach(m=>{
       const desc = [m.name, m.dose].filter(Boolean).join(' ')
-        + ((m.useDil && m.dil) ? ` (${m.dil})` : '');
+        + ((m.useDil && m.dil) ? ` (${m.dil})` : '') + diaAtb(m);
       if(desc.trim()) texto += ' + ' + desc.trim();
     });
     const fim = [s.base.via, aprazoTxt].filter(Boolean).join(' — ');
@@ -2336,7 +2340,7 @@ function buildPrescriptionItems(){
     const aprazoTxt = (m.aprazo==='__custom__') ? (m.aprazoTexto||'').trim() : m.aprazo;
     const desc = [m.name, m.dose, m.via].filter(Boolean).join(' — ')
       + ((m.useDil && m.dil) ? ` (${m.dil})` : '')
-      + (aprazoTxt ? ` — ${aprazoTxt}` : '');
+      + (aprazoTxt ? ` — ${aprazoTxt}` : '') + diaAtb(m);
     grupo(m.ord, [L(desc, '', m.obs)], 'med:'+m.id);
   });
 
@@ -2667,12 +2671,7 @@ function montarFichaGIF(){
        <img class="gif-logo-cur" src="${GIF_LOGO_CUR}" alt="Coordenadoria de Urgências">`;
   });
 
-  // A ficha GIF sai em branco: é preenchida à mão pela enfermagem,
-  // médico e farmácia, então os campos de identificação ficam vazios.
-  const nome = document.getElementById('gif_nome');
-  const idade = document.getElementById('gif_idade');
-  if(nome) nome.textContent = '';
-  if(idade) idade.textContent = '';
+  // Identificação e posologia são preenchidas em staging/documentos.js.
 }
 
 /* ============ VERSO INVERTIDO (frente e verso) ============ */
@@ -2774,7 +2773,7 @@ function abrirImpressaoNovaAba(modo='impressao'){
 
   abrirAbaDeImpressao({
     janela: abaPrescricao,
-    ids: ['printSheet', 'printSheet2', 'printSheet3'].concat(temCeftriaxona() ? ['cefCardSheet'] : []),
+    ids: Documentos.folhas(),
     orientacao: 'landscape',
     titulo: 'Prescrição Médica',
     aviso: exportarPDF
@@ -2789,6 +2788,7 @@ function abrirImpressaoNovaAba(modo='impressao'){
              + 'A FICHA GIF ANTIGA (2 páginas, retrato) abre em outra aba. <b>Imprima também essa ficha.</b></p>'
              + '<button type="button" onclick="window.opener?.reimprimirFichaGIF()">🖨️ Reimprimir ficha GIF antiga (2 páginas)</button>'
            : '')
+         + (Documentos.resumo() ? '<p><b>' + escapeHtml(Documentos.resumo()) + '</b></p>' : '')
          + (incluirECG
            ? '<p><b>ECG — DOCUMENTO COMPLEMENTAR:</b> o formulário Telecardio deve aparecer em outra aba, com <b>2 páginas A4 retrato</b>.</p>'
              + '<button type="button" onclick="window.opener?.reimprimirFormularioECG()">🖨️ Abrir/reimprimir formulário ECG</button>'
@@ -3622,6 +3622,7 @@ window.addEventListener('beforeprint', function(){
     if(q('reavalOutroCheck')?.checked && !(q('reavalOutroTexto')?.value||'').trim()){
       issues.push({msg:'“Outro” em reavaliação está marcado, mas sem texto.'});
     }
+    (window.Documentos?.pendencias() || []).forEach(msg=>issues.push({msg}));
     issues.forEach(i=>i.el?.classList.add('structural-warning'));
     return issues;
   }
@@ -3684,6 +3685,11 @@ window.addEventListener('beforeprint', function(){
     if(!exportarPDF && temCeftriaxona()){
       pdfHint.style.display='block';
       pdfHint.textContent='CEFTRIAXONA: imprimir 1) prescrição + cartão novo (3 folhas paisagem) e 2) ficha GIF antiga (2 folhas retrato). Os dois trabalhos abrem automaticamente; se a ficha GIF não aparecer, utilize o botão de reimpressão na aba da prescrição.';
+    }
+    const receitas=window.Documentos?.resumo();
+    if(receitas){
+      pdfHint.textContent=(pdfHint.style.display==='block'?pdfHint.textContent+' ':'')+receitas;
+      pdfHint.style.display='block';
     }
     q('reviewPrintBtn').onclick=()=>{
       fecharRevisao();
@@ -3920,6 +3926,7 @@ window.addEventListener('beforeprint', function(){
 <script src="./staging/bolus-diluicao.js"></script>
 <script src="./ceftriaxona-card.js"></script>
 <script src="./prescription-word.js"></script>
+<script src="./staging/documentos.js"></script>
 
 </body>
 </html>
