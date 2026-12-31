@@ -1,4 +1,4 @@
-/* Prescrição para internação: uma etapa por vez (FAST HUG + OS ABC, mais alergias e uso contínuo), com "Não se aplica".
+/* Prescrição para internação: uma etapa por vez (FAST HUG adaptado para enfermaria, mais alergias e OS ABC), com "Não se aplica".
  * Nada entra na prescrição antes do botão final. Também monta os atalhos do topo.
  */
 (function(){
@@ -11,21 +11,21 @@
   // cuidado: vira um item de Medidas
   const cuid=(t,texto=t,extra)=>({k:'medida',t,texto,...extra});
   const soro=(t,nome)=>({k:'soro',t,nome,um:'soro'});
-  const DOR='se dor', NAUSEA='se náuseas ou vômitos';
+  const DOR='se dor', DORFEBRE='se dor ou febre', NAUSEA='se náuseas ou vômitos';
   const SINAIS='Aferir PA, FC, FR, SatO2, Tax';
 
   const USO='uso contínuo';
   const uso=(nome,dose='1 comprimido')=>med(nome,nome,dose,'',USO);
 
-  const ETAPAS=[
+  const TODAS=[
     {id:'alergia',t:'Alergias',re:/^alergias?:/i,ops:[cuid('Nega alergias','Alergias: nega',{um:'al'}),{k:'alergia',t:'Tem alergia',um:'al'}]},
     {id:'dieta',t:'Dieta',re:/^(dieta|jejum)/i,ops:[
       ...['Dieta zero','Dieta livre','Dieta branda','Dieta pastosa','Dieta para diabético (DM)','Dieta hipossódica','Dieta para renal crônico','Dieta enteral','Dieta parenteral'].map(n=>({k:'dieta',t:n.replace(/^Dieta (.)/,(_,c)=>c.toUpperCase()),nome:n})),
       cuid('Sonda nasoentérica','Passar sonda nasoentérica')],
       nota:s=>s.has('Enteral')&&!s.has('Sonda nasoentérica')?'Dieta enteral: lembrar da sonda nasoentérica.':s.has('Parenteral')?'Parenteral: exige acesso venoso central.':s.has('Zero')?'Dieta zero: avaliar hidratação e glicemia nas próximas etapas.':''},
-    {id:'analgesia',t:'Analgesia',re:/dipirona|cetoprofeno|cetorolaco|tramadol|morfina|paracetamol|escopolamina|diclofenaco/i,outra:true,ops:[
-      med('Dipirona 1 g EV','Dipirona 500mg/mL','1 ampola (2mL)','6/6h',DOR),
-      med('Paracetamol 500 mg VO','Paracetamol 500mg comprimido','1 comprimido (500mg)','6/6h',DOR),
+    {id:'analgesia',t:'Analgesia e antitérmico',re:/dipirona|cetoprofeno|cetorolaco|tramadol|morfina|paracetamol|escopolamina|diclofenaco/i,outra:true,ops:[
+      med('Dipirona 1 g EV','Dipirona 500mg/mL','1 ampola (2mL)','6/6h',DORFEBRE),
+      med('Paracetamol 500 mg VO','Paracetamol 500mg comprimido','1 comprimido (500mg)','6/6h',DORFEBRE),
       med('Escopolamina EV','Escopolamina 20mg/mL','1 ampola (1mL)','8/8h',DOR),
       med('Cetoprofeno 100 mg EV','Cetoprofeno 100mg','1 frasco-ampola','12/12h',DOR),
       med('Tramadol EV','Tramadol 50mg/mL','50 mg (1mL)','8/8h',DOR),
@@ -52,7 +52,7 @@
     {id:'hidratacao',t:'Hidratação venosa',re:/^(sf 0|sg |sgf|ringer)|acesso venoso salinizado/i,ops:[
       soro('Ringer Lactato 500 mL','Ringer Lactato'),soro('SF 0,9% 500 mL','SF 0,9%'),soro('SGF 500 mL','SGF (glicofisiológico)'),
       cuid('Acesso salinizado','Acesso venoso salinizado',{um:'soro'})]},
-    {id:'gastrica',t:'Proteção gástrica',re:/omeprazol|pantoprazol|ranitidina/i,sub:'Para paciente mais grave ou com história de úlcera.',ops:[
+    {id:'gastrica',t:'Úlcera de estresse',re:/omeprazol|pantoprazol|ranitidina/i,sub:'Para paciente mais grave ou com história de úlcera.',ops:[
       med('Omeprazol 40 mg EV','Omeprazol 40mg','1 frasco-ampola','1x ao dia','pela manhã, em jejum',{um:'ibp'}),
       med('Omeprazol 20 mg VO','Omeprazol 20mg','1 cápsula','1x ao dia','pela manhã, em jejum',{um:'ibp'})]},
     {id:'glicemia',t:'Glicemia capilar',re:/glicemia capilar|glicose 50%.*HGT/i,ops:[
@@ -74,12 +74,21 @@
     {id:'balanco',t:'Balanço e eliminações',re:/balanço hídrico|evacuaç|controle de diurese|sonda vesical/i,ops:[
       cuid('Balanço hídrico','Balanço hídrico (quantificar entradas e saídas)'),cuid('Controle de diurese'),cuid('Controle de evacuações'),
       cuid('Sonda vesical de demora','Passar sonda vesical de demora')]},
-    {id:'cuidados',t:'Cuidados',re:/cabeceira|decúbito|deambulação|repouso|grades|membros? (elevad|abaixad)/i,ops:[
-      cuid('Cabeceira elevada','Cabeceira elevada (30-45°)'),cuid('Mudança de decúbito 3/3h'),
+    {id:'cabeceira',t:'Cabeceira elevada',re:/cabeceira/i,sub:'Sobretudo se houver desconforto respiratório ou risco de broncoaspiração.',ops:[cuid('30 a 45°','Cabeceira elevada (30-45°)')]},
+    {id:'pressao',t:'Prevenção de lesão por pressão',re:/decúbito|calcâneos|colchão|pele/i,sub:'Para paciente acamado ou com mobilidade reduzida.',ops:[
+      cuid('Mudança de decúbito 2/2h','Mudança de decúbito 2/2h',{um:'dec'}),cuid('Mudança de decúbito 3/3h','Mudança de decúbito 3/3h',{um:'dec'}),
+      cuid('Proteger calcâneos','Manter calcâneos elevados, sem apoio no colchão'),cuid('Colchão de alívio de pressão'),
+      cuid('Inspecionar a pele','Inspecionar a pele e as proeminências ósseas 1x ao dia')]},
+    {id:'cuidados',t:'Cuidados de enfermagem',re:/deambulação|repouso|grades|membros? (elevad|abaixad)/i,ops:[
       cuid('Deambulação precoce','Deambulação precoce',{um:'mov'}),cuid('Repouso no leito','Repouso no leito',{um:'mov'}),
       cuid('Grades elevadas','Grades laterais elevadas (30°) / proteção de quedas'),
       cuid('Membro elevado','Manter membro elevado',{um:'membro'}),cuid('Membro abaixado','Manter membro abaixado',{um:'membro'})]}
   ];
+  // ordem e letras do FAST HUG adaptado
+  const GRUPOS=[['',['alergia']],['F',['dieta','hidratacao']],['A',['antibiotico','analgesia','antiemetico']],
+    ['S',['sedacao','uso']],['T',['trombo']],['H',['cabeceira']],
+    ['U',['gastrica','pressao']],['G',['glicemia','sinais','oxigenio','balanco','cuidados']]];
+  const ETAPAS=GRUPOS.flatMap(([letra,ids])=>ids.map((id,i)=>Object.assign(TODAS.find(e=>e.id===id),i?{}:{letra,primeira:true})));
   const KCL={'10':{t:'KCl 10% — 10 mL (13,4 mEq)',nome:'KCl 10%',mEq:13.4},'19':{t:'KCl 19,1% — 10 mL (25,6 mEq)',nome:'KCl 19,1%',mEq:25.6}};
 
   let est=null, crianca=false, reservas={}, foco=null;
@@ -186,8 +195,10 @@
     $('intEtapas').innerHTML=ETAPAS.map((e,i)=>{
       const r=est.r[e.id],aberta=i===est.i;
       const res=r.feita&&!aberta?(resumo(e,r)||'Já na prescrição'):'';
-      return '<li class="'+(aberta?'aberta ':'')+(r.feita?'feita ':'')+(r.na?'na':'')+'" data-e="'+i+'"><button type="button" class="int-tit" data-a="abrir" aria-expanded="'+aberta+'"><i>'+(r.feita?(r.na?'–':'✓'):i+1)+'</i><b>'+e.t+'</b><span>'+esc(res)+'</span></button>'+(aberta?'<div class="int-corpo">'+corpo(e,r)+'</div>':'')+'</li>';
+      return '<li class="'+(e.primeira?'primeira ':'')+(aberta?'aberta ':'')+(r.feita?'feita ':'')+(r.na?'na':'')+'" data-e="'+i+'"><button type="button" class="int-tit" data-a="abrir" aria-expanded="'+aberta+'"><em aria-hidden="true">'+(e.letra||'')+'</em><i>'+(r.feita?(r.na?'–':'✓'):'')+'</i><b>'+e.t+'</b><span>'+esc(res)+'</span></button>'+(aberta?'<div class="int-corpo">'+corpo(e,r)+'</div>':'')+'</li>';
     }).join('');
+    const L=GRUPOS.filter(g=>g[0]).map(([l,ids])=>'<b class="'+(ids.every(id=>est.r[id].feita)?'ok':'')+'">'+l+'</b>').join('');
+    $('intLetras').innerHTML=L;
     const n=ETAPAS.reduce((a,e)=>a+est.r[e.id].sel.length,0)+(crianca&&est.ped.on?1:0);
     const b=$('intAplicar'); b.textContent=n?'Adicionar '+n+(n===1?' item':' itens')+' à prescrição':'Adicionar à prescrição'; b.disabled=!n;
     b.classList.toggle('btn-teal',fim); b.classList.toggle('btn-ghost',!fim);
@@ -324,7 +335,7 @@
   function atalhos(){
     const main=$('manutCard').parentElement, d=document.createElement('div'); d.className='atalhos no-print';
     const bt=(k,t,s)=>'<button type="button" data-k="'+k+'">'+(vistos[k]?'':'<i>NOVO</i>')+'<b>'+t+'</b><span>'+s+'</span></button>';
-    d.innerHTML=bt('internacao','Prescrição para internação','Passo a passo da dieta aos cuidados, para quem vai ficar')+bt('manut','Soro de manutenção','')+bt('bolus','Bolus e diluição','Quanto aspirar, diluir e em quanto tempo')+bt('bic','Bomba (BIC)','Escolhe a ampola e calcula os mL/h');
+    d.innerHTML=bt('internacao','Prescrição para internação','FAST HUG passo a passo, para quem vai ficar internado')+bt('manut','Soro de manutenção','')+bt('bolus','Bolus e diluição','Quanto aspirar, diluir e em quanto tempo')+bt('bic','Bomba (BIC)','Escolhe a ampola e calcula os mL/h');
     main.prepend(d);
     d.addEventListener('click',ev=>{
       const b=ev.target.closest('button'); if(!b)return;
@@ -341,7 +352,7 @@
   }
   function iniciar(){
     const o=document.createElement('div'); o.id='internacao'; o.className='no-print';
-    o.innerHTML='<div class="int-janela" role="dialog" aria-modal="true" aria-labelledby="intTitulo"><header><div><h2 id="intTitulo">Prescrição para internação</h2><p id="intPaciente"></p><p id="intAlergia"></p></div><span id="intConta"></span><button type="button" id="intFechar" aria-label="Fechar">×</button></header><div class="int-trilho"><div id="intBarra"></div></div><ol id="intEtapas"></ol><datalist id="intLista"></datalist><footer><button type="button" class="btn btn-ghost" id="intAplicar"></button></footer></div>';
+    o.innerHTML='<div class="int-janela" role="dialog" aria-modal="true" aria-labelledby="intTitulo"><header><div><h2 id="intTitulo">Prescrição para internação</h2><p id="intPaciente"></p><p id="intAlergia"></p></div><div id="intLetras" aria-hidden="true"></div><span id="intConta"></span><button type="button" id="intFechar" aria-label="Fechar">×</button></header><div class="int-trilho"><div id="intBarra"></div></div><ol id="intEtapas"></ol><datalist id="intLista"></datalist><footer><button type="button" class="btn btn-ghost" id="intAplicar"></button></footer></div>';
     document.body.appendChild(o);
     $('intEtapas').addEventListener('click',clicar);
     $('intEtapas').addEventListener('input',editar); $('intEtapas').addEventListener('change',editar);

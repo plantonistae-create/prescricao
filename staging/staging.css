@@ -123,13 +123,18 @@
 #intFechar{border:0; background:none; color:var(--ink); font-size:26px; line-height:1; width:40px; height:40px; cursor:pointer;}
 .int-trilho{height:3px; background:var(--teal-tint-2);} #intBarra{height:100%; width:0; background:var(--teal); transition:width .2s;}
 #intEtapas{list-style:none; margin:0; padding:0 18px; overflow-y:auto; flex:1;}
-#intEtapas li{border-bottom:1px solid var(--line);} #intEtapas li:last-child{border:0;}
-.int-tit{display:flex; align-items:baseline; gap:10px; width:100%; min-height:44px; padding:11px 0; border:0; background:none; color:var(--ink); text-align:left; cursor:pointer; font:14px/1.4 Inter,sans-serif;}
+#intEtapas li.primeira:not(:first-child){border-top:1px solid var(--line);}
+.int-tit em{flex:none; align-self:center; width:26px; height:26px; border-radius:5px; font:700 17px/26px 'Barlow Semi Condensed',sans-serif; text-align:center;}
+.int-tit em:not(:empty){background:var(--teal); color:#fff;}
+.int-janela header #intLetras{flex:none; display:flex; gap:3px;}
+#intLetras b{width:20px; height:24px; border-radius:3px; background:var(--teal-tint-2); color:var(--teal-dark); font:700 14px/24px 'Barlow Semi Condensed',sans-serif; text-align:center;}
+#intLetras b:nth-child(4){margin-right:7px;} #intLetras .ok{background:var(--teal); color:#fff;}
+.int-tit{display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:11px 0; border:0; background:none; color:var(--ink); text-align:left; cursor:pointer; font:14px/1.4 Inter,sans-serif;}
 .int-tit i{flex:none; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--line); font:600 12px/19px Inter,sans-serif; text-align:center; color:var(--slate);}
 .int-tit b{flex:none; font-weight:600;} .int-tit span{flex:1; min-width:0; font-size:12.5px; color:var(--slate);}
 .feita .int-tit i{background:var(--teal); border-color:var(--teal); color:#fff;} .na .int-tit i{background:none; border-color:var(--line); color:var(--slate);}
 .aberta .int-tit b{color:var(--teal-dark); font-size:16px;} .aberta .int-tit i{border-color:var(--teal); }
-.int-corpo{padding:0 0 16px 32px;}
+.int-corpo{padding:0 0 16px 68px;}
 .int-corpo p{margin:0 0 10px; font-size:12.5px; line-height:1.5;}
 .int-sub{color:var(--slate);}
 .int-ja{padding:7px 10px; border-radius:4px; background:var(--teal-tint);}
@@ -153,7 +158,7 @@
 .dark-mode .int-janela h2,.dark-mode .atalhos b,.dark-mode .aberta .int-tit b{color:#b7d8d3;}
 @media (max-width:700px){
   .atalhos{grid-template-columns:1fr;}
-  #internacao{padding:0;} .int-janela{height:100%; border-radius:0;} .int-corpo{padding-left:0;}
+  #internacao{padding:0;} .int-janela{height:100%; border-radius:0;} .int-corpo{padding-left:0;} .int-janela header{flex-wrap:wrap;} .int-janela header #intLetras{order:5; flex:1 0 100%;} #intLetras b{flex:1;}
   .int-corpo input:not([type=checkbox]),.int-corpo select{font-size:16px;}
 }
 @media print{#internacao{display:none !important;}}
