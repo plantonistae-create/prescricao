@@ -584,51 +584,6 @@
   .topbar .desk-top-btn.danger:hover{background:#aa242d;border-color:#aa242d;}
   .topbar .desk-top-btn.primary{background:var(--amber);border-color:var(--amber);color:#fff;}
 
-  #universalSearchLauncher{
-    padding:12px 14px;
-    margin-bottom:12px;
-  }
-  #universalSearchLauncher .universal-launcher-title{
-    font:700 13px 'Barlow Semi Condensed',sans-serif;
-    text-transform:uppercase;
-    letter-spacing:.04em;
-    color:var(--teal-dark);
-    margin-bottom:7px;
-  }
-  #universalSearchLauncher .universal-launcher-btn{
-    width:100%;
-    display:flex;
-    align-items:center;
-    gap:10px;
-    text-align:left;
-    padding:10px 12px;
-    border:1px solid var(--line);
-    border-radius:5px;
-    background:#fff;
-    color:var(--ink);
-    cursor:pointer;
-    font:500 12px 'Inter',sans-serif;
-  }
-  #universalSearchLauncher .universal-launcher-btn:hover,
-  #universalSearchLauncher .universal-launcher-btn:focus{
-    border-color:var(--teal);
-    box-shadow:var(--desk-focus);
-    outline:none;
-  }
-  #universalSearchLauncher .universal-launcher-btn .search-icon{
-    color:var(--teal-dark);
-    font-size:16px;
-  }
-  #universalSearchLauncher .universal-launcher-btn .search-placeholder{
-    flex:1;
-    color:var(--slate);
-  }
-  #universalSearchLauncher .universal-launcher-hint{
-    margin-top:6px;
-    color:var(--slate);
-    font-size:10.5px;
-    line-height:1.35;
-  }
   #patientRibbon{
     position:sticky; top:54px; z-index:80;
     background:#fff; border-bottom:1px solid var(--line);
@@ -727,10 +682,7 @@
   #universalSearchOverlay, #reviewOverlay{
     position:fixed; inset:0; z-index:250; display:none;
     background:rgba(9,28,30,.54); backdrop-filter:blur(2px);
-    justify-content:center;
-  }
-  #universalSearchOverlay, #reviewOverlay{
-    align-items:flex-start; padding-top:10vh;
+    align-items:flex-start; justify-content:center; padding-top:10vh;
   }
   #universalSearchOverlay.open, #reviewOverlay.open{display:flex;}
   .desk-modal{
@@ -766,19 +718,7 @@
   .review-patient{background:var(--teal-tint);padding:10px 12px;border-radius:5px;margin-bottom:12px;font-size:12px;line-height:1.55;}
   .review-list{display:flex;flex-direction:column;gap:7px;}
   .review-item{padding:9px 10px;border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:4px;font-size:12px;}
-  .review-item.clickable{cursor:pointer;}
-  .review-item.clickable:hover{background:var(--teal-tint);}
   .review-ok{padding:12px;border:1px solid #a9c8c2;background:#edf7f5;color:var(--teal-dark);border-radius:5px;font-size:12px;}
-  .review-summary{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
-  .review-summary span{border:1px solid var(--line);background:var(--desk-panel);border-radius:4px;padding:5px 8px;font:600 10px 'IBM Plex Mono',monospace;color:var(--slate);}
-  .review-prescription-title{margin:14px 0 7px;font:700 12px 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;color:var(--teal-dark);}
-  .review-prescription-list{display:flex;flex-direction:column;gap:5px;}
-  .review-prescription-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 9px;border:1px solid var(--line);border-radius:4px;font-size:11.5px;background:var(--desk-panel);}
-  .review-prescription-item.clickable{cursor:pointer;}
-  .review-prescription-item.clickable:hover{background:var(--teal-tint);}
-  .review-prescription-item .num{font:600 10px 'IBM Plex Mono',monospace;color:var(--slate);}
-  .review-prescription-item .main{min-width:0;}
-  .review-prescription-item .detail{font-size:10px;color:var(--slate);margin-top:2px;}
   .review-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line);}
 
   .structural-warning{
@@ -800,8 +740,7 @@
   .dark-mode .field input,.dark-mode .field select,.dark-mode .field textarea,
   .dark-mode .med-row,.dark-mode .sol-meds,.dark-mode .sol-head select,
   .dark-mode .med-grid input,.dark-mode .med-grid select,.dark-mode .wait-item input,
-  .dark-mode .add-custom input,.dark-mode .quick-presets button,
-  .dark-mode #universalSearchLauncher .universal-launcher-btn{
+  .dark-mode .add-custom input,.dark-mode .quick-presets button{
     background:#162122;color:var(--ink);
   }
   .dark-mode .ps-main,.dark-mode .ps-patient{background:#fff;color:#000;}
@@ -846,7 +785,7 @@
 
 <div class="topbar no-print">
   <h1>Prescrição Médica</h1>
-  <span>ENF. URG-RG-04 · Leito de Observação</span><span style="margin-left:10px;color:#f5c56f;font-weight:700;">STAGING</span>
+  <span>ENF. URG-RG-04 · Leito de Observação</span>
 </div>
 
 <div class="wrap no-print">
@@ -1073,7 +1012,7 @@
     <div class="footer-actions">
       <button class="btn btn-ghost" onclick="limparItens()">Limpar itens</button>
       <button class="btn btn-ghost" onclick="limparTudo()">Limpar tudo</button>
-      <button class="btn btn-ghost" type="button" onclick="abrirRevisaoPDF()">⬇ Salvar PDF</button>
+      <button class="btn btn-ghost" type="button" onclick="abrirRevisaoWord()">⬇ Salvar Word</button>
       <button class="btn btn-teal" onclick="abrirRevisaoImpressao()">Revisar e imprimir →</button>
     </div>
 
@@ -1435,6 +1374,7 @@ const MED_LIBRARY = [
   {name:"Diclofenaco 75mg/3mL", dose:"1 ampola", via:"IM", dil:"aplicar IM profundo, sem diluição; não usar EV", principal:true},
   {name:"Morfina 10mg/mL", dose:"1 ampola, diluir e titular conforme dor", via:"EV", dil:"diluir 1 ampola em 9mL AD (1mg/mL), administrar lento em bolus titulado", principal:true},
   {name:"Paracetamol 10mg/mL (frasco 100mL)", dose:"1 frasco (1000mg)", via:"EV", dil:"infundir puro em 15min (não diluir)", principal:true},
+  {name:"Paracetamol 500mg comprimido", dose:"1 comprimido (500mg)", via:"VO", dil:""},
 
   // Antieméticos / antiespasmódicos / gastro
   {name:"Bromoprida 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento ou diluir em 20mL SF 0,9%", principal:true},
@@ -1452,7 +1392,7 @@ const MED_LIBRARY = [
   // Respiratório
   {name:"Salbutamol 100mcg/jato (spray)", dose:"6-10 jatos", via:"Inalatória", dil:"usar com espaçador, 1 jato por vez", principal:true},
   {name:"Salbutamol solução para nebulização 5mg/mL", dose:"2,5-5mg (10-20 gotas)", via:"Inalatória", dil:"diluir em 3-5mL SF 0,9% para nebulização", principal:true},
-  {name:"Ipratrópio (Atrovent)", dose:"20-40 gotas", via:"Inalatória", dil:"diluir em 3-5mL SF 0,9%, associar ao salbutamol se prescrito", principal:true},
+  {name:"Brometo de ipratrópio 0,25mg/mL (solução para nebulização / Atrovent)", dose:"20-40 gotas", via:"Inalatória", dil:"diluir em 3-5mL SF 0,9%, associar ao salbutamol se prescrito", principal:true},
 
   // Insulinas
   {name:"Insulina Regular (humana) 100UI/mL", dose:"conforme HGT / prescrição", via:"SC", dil:"", principal:true},
@@ -1462,7 +1402,7 @@ const MED_LIBRARY = [
 
   // Emergência / cardio / SNC
   {name:"Adrenalina 1mg/mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição — anafilaxia", principal:true},
-  {name:"Glicose 50% hipertônica", dose:"1-2 ampolas (20-40mL)", via:"EV", dil:"EV direto lento — hipoglicemia sintomática", principal:true},
+  {name:"Glicose 50% hipertônica", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento — conferir protocolo local e acesso venoso", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70", principal:true},
   {name:"Furosemida 10mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento (2-4min) ou diluir em 10mL SF 0,9%", principal:true},
   {name:"Diazepam 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento — não diluir (risco de precipitação)", principal:true},
   {name:"Midazolam 5mg/mL", dose:"1 ampola (3mL), titular", via:"EV", dil:"diluir em 10mL SF 0,9%, titular lentamente", principal:true},
@@ -1472,6 +1412,7 @@ const MED_LIBRARY = [
   // ==================== abaixo: lista de estoque da farmácia ====================
   // === ESTOQUE DA FARMÁCIA — ORAIS / TÓPICOS ===
   {name:"AAS 100mg", dose:"1 comprimido", via:"VO", dil:""},
+  {name:"Clopidogrel 75mg comprimido revestido", dose:"1 comprimido (75mg)", via:"VO", dil:"", aprazo:"1x ao dia"},
   {name:"Aciclovir 200mg", dose:"1 comprimido", via:"VO", dil:""},
   {name:"Aciclovir 50mg/g creme", dose:"aplicar na lesão (10g)", via:"Tópica", dil:""},
   {name:"Ácido Fólico 5mg", dose:"1 comprimido", via:"VO", dil:""},
@@ -1553,7 +1494,7 @@ const MED_LIBRARY = [
   {name:"Epinefrina 1mg/1mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição — anafilaxia"},
   {name:"Enantato de Noretisterona 50mg/mL + Valerato de Estradiol 5mg/mL", dose:"1 ampola (1mL)", via:"IM", dil:""},
   {name:"Furosemida 20mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento (2-4min) ou diluir em 10mL SF 0,9%"},
-  {name:"Glicose 50% 10mL", dose:"1-2 ampolas (20-40mL)", via:"EV", dil:"EV direto lento — hipoglicemia sintomática"},
+  {name:"Glicose 50% 10mL", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento — conferir protocolo local e acesso venoso", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70"},
   {name:"Gluconato de Cálcio 10% 10mL", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Hidralazina 20mg/mL", dose:"conforme prescrição", via:"EV/IM", dil:""},
   {name:"Nitroprusseto de Sódio 25mg/mL", dose:"conforme protocolo (mcg/kg/min, proteger da luz)", via:"EV", dil:""},
@@ -1724,7 +1665,7 @@ function renderLib(){
     chip.className = 'med-chip';
     chip.textContent = '+ ' + m.name;
     chip.title = [m.dose, m.via].filter(Boolean).join(' — ');
-    chip.onclick = ()=> addMed(m.name, m.dose, m.via, m.dil||'');
+    chip.onclick = ()=> addMed(m.name, m.dose, m.via, m.dil||'', m.aprazo||'AGORA', m.obs||'');
     lib.appendChild(chip);
   });
   emptyMsg.style.display = filtered.length ? 'none' : 'block';
@@ -1761,8 +1702,8 @@ function viaOptionsFor(via){
   return opts;
 }
 
-function addMed(name, dose='', via='EV', dil=''){
-  meds.push({id:'m'+(medSeq++), name, dose, via: viaPrimaria(via), dil, useDil:false, aprazo:'AGORA', obs:'', ord: nextOrd()});
+function addMed(name, dose='', via='EV', dil='', aprazo='AGORA', obs=''){
+  meds.push({id:'m'+(medSeq++), name, dose, via: viaPrimaria(via), dil, useDil:false, aprazo, obs, ord: nextOrd()});
   renderMeds();
 }
 
@@ -2696,15 +2637,7 @@ function gerarImpressao(modo='impressao'){
     if(!seguir) return;
   }
 
-  if(temCeftriaxona()){
-    alert('Ceftriaxona prescrita: a FICHA GIF (Protocolo Gerenciado de Infecções) '
-      + 'será impressa junto, em 2 páginas no formato retrato.\n\n'
-      + 'Ela precisa ser preenchida pela enfermagem, médico e farmácia.');
-  }
-  if(temSolicitacaoECG()){
-    alert('ECG solicitado: o FORMULÁRIO DE TELECARDIO será impresso automaticamente '
-      + 'em 2 páginas A4 no formato retrato, em um trabalho de impressão separado.');
-  }
+  // Formulários complementares são abertos automaticamente, sem avisos modais que retirem a ativação do clique.
   abrirImpressaoNovaAba(modo);
 }
 
@@ -2716,8 +2649,55 @@ function abrirImpressaoNovaAba(modo='impressao'){
   // A prescrição é paisagem e a ficha GIF é retrato. O Chrome não imprime
   // orientações diferentes de forma confiável no mesmo trabalho, então cada
   // uma vai para a sua própria aba/trabalho de impressão.
+  // Abas criadas SINCRONAMENTE no clique: pop-up dentro de setTimeout é bloqueado em muitos navegadores.
+  const incluirGIF=temCeftriaxona();
+  const incluirECG=temSolicitacaoECG();
+  const abaPrescricao=window.open('', '_blank');
+  const abaGIF=incluirGIF ? window.open('', '_blank') : null;
+  const abaECG=incluirECG ? window.open('', '_blank') : null;
+  // Todas as abas são abertas e preenchidas DURANTE o clique.
+  // Antes, a aba ECG só recebia conteúdo após 700/1400ms: a primeira
+  // chamada a window.print() podia bloquear o timer e deixá-la em branco.
+
+  // A ficha GIF antiga continua obrigatória e pode ser reimpressa pela
+  // própria aba da prescrição, caso o navegador suprima o segundo diálogo.
+  let gifPreparada=false;
+  let ecgPreparado=false;
+  const cfgGIF={
+    ids:['gifSheet1','gifSheet2'],
+    orientacao:'portrait',
+    titulo:'Ficha GIF — Protocolo Gerenciado de Infecções (formulário antigo)',
+    aviso:'FICHA GIF ORIGINAL — 2 páginas A4 retrato. Este documento é obrigatório junto com o cartão de controle de dose da ceftriaxona.'
+  };
+  window.reimprimirFichaGIF=function(){
+    if(!incluirGIF)return;
+    if(abaGIF && !abaGIF.closed && gifPreparada){
+      abaGIF.focus();
+      abaGIF.print();
+    }else{
+      abrirAbaDeImpressao(cfgGIF);
+    }
+  };
+  const cfgECG={
+    ids:['ecgFormSheet1','ecgFormSheet2'],
+    orientacao:'portrait',
+    titulo:'Solicitação de Eletrocardiograma / ECG',
+    aviso:'Este é o <b>FORMULÁRIO DE TELECARDIO / ECG</b>, impresso porque <b>SOLICITO ECG</b> foi selecionado. São <b>2 páginas A4 em retrato</b>.'
+  };
+  window.reimprimirFormularioECG=function(){
+    if(!incluirECG)return;
+    if(abaECG && !abaECG.closed && ecgPreparado){
+      abaECG.focus();
+      abaECG.print();
+    }else{
+      // Executado diretamente no clique de reimpressão, caso o pop-up inicial tenha sido bloqueado.
+      abrirAbaDeImpressao(cfgECG);
+    }
+  };
+
   abrirAbaDeImpressao({
-    ids: ['printSheet', 'printSheet2', 'printSheet3'],
+    janela: abaPrescricao,
+    ids: ['printSheet', 'printSheet2', 'printSheet3'].concat(temCeftriaxona() ? ['cefCardSheet'] : []),
     orientacao: 'landscape',
     titulo: 'Prescrição Médica',
     aviso: exportarPDF
@@ -2727,36 +2707,26 @@ function abrirImpressaoNovaAba(modo='impressao'){
       : 'Marque <b>"Imprimir nos dois lados" / "Frente e verso"</b> (em <i>Mais configurações</i>), '
         + 'de preferência com virada pela <b>borda curta</b>. A ficha de observação é a 2ª página '
         + 'e deve sair no verso da prescrição.<br>Para gerar um arquivo, escolha <b>"Salvar como PDF"</b> em Destino.'
+         + (incluirGIF
+           ? '<p><b>CEFTRIAXONA — IMPRIMIR TODOS OS DOCUMENTOS:</b> este trabalho inclui a prescrição (2 páginas) + o cartão novo de controle de dose (1 página, paisagem). '
+             + 'A FICHA GIF ANTIGA (2 páginas, retrato) abre em outra aba. <b>Imprima também essa ficha.</b></p>'
+             + '<button type="button" onclick="window.opener?.reimprimirFichaGIF()">🖨️ Reimprimir ficha GIF antiga (2 páginas)</button>'
+           : '')
+         + (incluirECG
+           ? '<p><b>ECG — DOCUMENTO COMPLEMENTAR:</b> o formulário Telecardio deve aparecer em outra aba, com <b>2 páginas A4 retrato</b>.</p>'
+             + '<button type="button" onclick="window.opener?.reimprimirFormularioECG()">🖨️ Abrir/reimprimir formulário ECG</button>'
+           : '')
   });
 
-  if(temCeftriaxona()){
-    // pequena espera para o navegador não descartar a segunda aba
-    setTimeout(function(){
-      abrirAbaDeImpressao({
-        ids: ['gifSheet1', 'gifSheet2'],
-        orientacao: 'portrait',
-        titulo: 'Ficha GIF — Protocolo Gerenciado de Infecções',
-        aviso: 'Esta é a <b>FICHA GIF</b>, impressa em <b>A4 retrato</b> (2 páginas), separada da '
-             + 'prescrição porque a orientação do papel é diferente.<br>'
-             + 'Deve ser preenchida pela enfermagem, médico e farmácia.'
-      });
-    }, 700);
+  // Preparar e renderizar os documentos *antes* de qualquer diálogo de impressão.
+  // Isso impede a aba em branco quando o primeiro diálogo bloqueia timers.
+  if(incluirGIF){
+    abrirAbaDeImpressao({...cfgGIF,janela:abaGIF});
+    gifPreparada=!!(abaGIF && !abaGIF.closed);
   }
-
-  if(temSolicitacaoECG()){
-    // se também houver ceftriaxona, aguarda a abertura da ficha GIF;
-    // caso contrário, abre logo após o trabalho de impressão da prescrição.
-    const esperaECG = temCeftriaxona() ? 1400 : 700;
-    setTimeout(function(){
-      abrirAbaDeImpressao({
-        ids: ['ecgFormSheet1', 'ecgFormSheet2'],
-        orientacao: 'portrait',
-        titulo: 'Solicitação de Eletrocardiograma / ECG',
-        aviso: 'Este é o <b>FORMULÁRIO DE TELECARDIO / ECG</b>, impresso automaticamente porque '
-             + '<b>SOLICITO ECG</b> foi selecionado na prescrição.<br>'
-             + 'São <b>2 páginas A4 em formato retrato</b>.'
-      });
-    }, esperaECG);
+  if(incluirECG){
+    abrirAbaDeImpressao({...cfgECG,janela:abaECG});
+    ecgPreparado=!!(abaECG && !abaECG.closed);
   }
 }
 
@@ -2846,7 +2816,7 @@ ${folhas}
 </body>
 </html>`;
 
-  const aba = window.open('', '_blank');
+  const aba = Object.prototype.hasOwnProperty.call(cfg, 'janela') ? cfg.janela : window.open('', '_blank');
   if(!aba){
     alert('O navegador bloqueou uma das abas de impressão.\n\nLibere os pop-ups para este arquivo e tente novamente.');
     return;
@@ -2975,7 +2945,6 @@ window.addEventListener('beforeprint', function(){
   const RESET_TOP_KEY = 'prescricao_reset_to_top_v1';
   const DARK_KEY = 'prescricao_dark_mode_v2';
   let draftDirty = false;
-  let lastDraftSavedAt = 0;
   let saveTimer = null;
   let previewTimer = null;
   let searchItems = [];
@@ -3035,29 +3004,13 @@ window.addEventListener('beforeprint', function(){
     const box = document.createElement('div');
     box.className = 'desk-top-actions no-print';
     box.innerHTML = `
+      <button class="desk-top-btn" type="button" onclick="abrirBuscaUniversal()">⌕ Buscar <span class="kbd">Ctrl K</span></button>
       <button class="desk-top-btn" type="button" onclick="toggleDarkMode()">◐ Tema</button>
-      <button class="desk-top-btn" type="button" onclick="novaPrescricao()">Nova prescrição <span class="kbd">Ctrl N</span></button>
+      <button class="desk-top-btn" type="button" onclick="novaPrescricao()">Nova prescrição</button>
       <button class="desk-top-btn danger" type="button" onclick="limparTudo()">🗑 Limpar tudo</button>
-      <button class="desk-top-btn" type="button" onclick="abrirRevisaoPDF()">⬇ Salvar PDF</button>
+      <button class="desk-top-btn" type="button" onclick="abrirRevisaoWord()">⬇ Salvar Word</button>
       <button class="desk-top-btn primary" type="button" onclick="abrirRevisaoImpressao()">Revisar / imprimir</button>`;
     top.appendChild(box);
-  }
-
-  function buildUniversalSearchLauncher(){
-    const main=document.querySelector('.wrap > div:nth-child(2)');
-    if(!main || q('universalSearchLauncher')) return;
-    const launcher=document.createElement('div');
-    launcher.id='universalSearchLauncher';
-    launcher.className='card no-print';
-    launcher.innerHTML=`
-      <div class="universal-launcher-title">Adicionar à prescrição</div>
-      <button class="universal-launcher-btn" type="button" onclick="abrirBuscaUniversal()" aria-label="Buscar e adicionar item à prescrição">
-        <span class="search-icon">⌕</span>
-        <span class="search-placeholder">Buscar medicação, solução, dieta, exame ou medida...</span>
-        <span class="kbd">Ctrl K</span>
-      </button>
-      <div class="universal-launcher-hint">Use esta busca para adicionar rapidamente qualquer item. As seções abaixo continuam disponíveis para preenchimento detalhado.</div>`;
-    main.insertAdjacentElement('afterbegin',launcher);
   }
 
   function buildPatientRibbon(){
@@ -3086,24 +3039,6 @@ window.addEventListener('beforeprint', function(){
     q('ribDoc').textContent = (q('pDoc')?.value || '').trim() || '—';
     q('ribDate').textContent = (q('pDate')?.value || '').trim() || '—';
     try{ q('ribCount').textContent = buildPrescriptionItems().length; }catch(e){ q('ribCount').textContent='0'; }
-  }
-
-  function draftAgeLabel(ts){
-    if(!ts) return 'Rascunho temporário pronto';
-    const seconds=Math.max(0,Math.floor((Date.now()-ts)/1000));
-    if(seconds<10) return 'Rascunho salvo agora';
-    if(seconds<60) return 'Rascunho salvo há '+seconds+' s';
-    const minutes=Math.floor(seconds/60);
-    if(minutes<60) return 'Rascunho salvo há '+minutes+' min';
-    return 'Rascunho salvo às '+new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-  }
-
-  function updateDraftState(ts){
-    if(ts) lastDraftSavedAt=ts;
-    const el=q('draftState');
-    if(!el || draftDirty) return;
-    el.textContent=draftAgeLabel(lastDraftSavedAt);
-    el.className='draft-state saved';
   }
 
   function markDirty(){
@@ -3143,7 +3078,8 @@ window.addEventListener('beforeprint', function(){
       };
       sessionStorage.setItem(DRAFT_KEY, JSON.stringify(state));
       draftDirty=false;
-      updateDraftState(state.savedAt);
+      const el=q('draftState');
+      if(el){ el.textContent='Rascunho temporário salvo nesta aba'; el.className='draft-state saved'; }
     }catch(e){
       console.warn('Falha ao salvar rascunho temporário:', e);
     }
@@ -3187,7 +3123,8 @@ window.addEventListener('beforeprint', function(){
       updateSectionCounts();
       restoring=false;
       draftDirty=false;
-      updateDraftState(Number(s.savedAt)||Date.now());
+      const st=q('draftState');
+      if(st){ st.textContent='Rascunho recuperado desta aba'; st.className='draft-state saved'; }
       toast('Rascunho da prescrição recuperado.');
       return true;
     }catch(e){
@@ -3638,104 +3575,24 @@ window.addEventListener('beforeprint', function(){
       `Itens: <strong>${items.length}</strong>`;
 
     const content=q('reviewContent');
-    content.innerHTML='';
-
-    const summary=document.createElement('div');
-    summary.className='review-summary';
-    const selectedMeasures=medidas.filter(m=>m.checked).length;
-    const examCount=(q('coletaLabsCheck')?.checked?1:0)+(q('ecgCheck')?.checked?1:0)+(q('rxCheck')?.checked?1:0);
-    [
-      ['Medicamentos',meds.length],
-      ['Soluções',solutions.length],
-      ['Dietas',diets.length],
-      ['Medidas',selectedMeasures],
-      ['Exames',examCount],
-      ['Total',items.length]
-    ].forEach(([label,value])=>{
-      const chip=document.createElement('span');
-      chip.textContent=label+': '+value;
-      summary.appendChild(chip);
-    });
-    content.appendChild(summary);
-
     if(issues.length){
-      const list=document.createElement('div');
-      list.className='review-list';
+      content.innerHTML='<div class="review-list"></div>';
+      const list=content.querySelector('.review-list');
       issues.forEach(i=>{
-        const div=document.createElement('div');
-        div.className='review-item'+(i.el?' clickable':'');
-        div.textContent='⚠ '+i.msg;
-        if(i.el){
-          div.title='Clique para localizar e corrigir';
-          div.onclick=()=>{
-            fecharRevisao();
-            const card=i.el.closest?.('.card');
-            if(card?.classList.contains('collapsed')){
-              card.classList.remove('collapsed');
-              const b=card.querySelector('.section-toggle');if(b)b.textContent='▾';
-            }
-            i.el.scrollIntoView({behavior:'smooth',block:'center'});
-            setTimeout(()=>i.el.focus?.(),180);
-          };
-        }
-        list.appendChild(div);
+        const div=document.createElement('div');div.className='review-item';div.textContent='⚠ '+i.msg;list.appendChild(div);
       });
-      content.appendChild(list);
       q('reviewPrintBtn').textContent=exportarPDF?'Continuar para PDF mesmo assim':'Imprimir mesmo assim';
     }else{
-      const ok=document.createElement('div');
-      ok.className='review-ok';
-      ok.textContent='✓ Nenhum campo estrutural incompleto foi identificado. A revisão clínica continua sendo responsabilidade do prescritor.';
-      content.appendChild(ok);
+      content.innerHTML='<div class="review-ok">✓ Nenhum campo estrutural incompleto foi identificado. A revisão clínica continua sendo responsabilidade do prescritor.</div>';
       q('reviewPrintBtn').textContent=exportarPDF?'Continuar para PDF':'Imprimir';
     }
-
-    const title=document.createElement('div');
-    title.className='review-prescription-title';
-    title.textContent='Itens na ordem final';
-    content.appendChild(title);
-    const prescriptionList=document.createElement('div');
-    prescriptionList.className='review-prescription-list';
-    if(!items.length){
-      const empty=document.createElement('div');
-      empty.className='empty-msg';
-      empty.textContent='Nenhum item na prescrição.';
-      prescriptionList.appendChild(empty);
-    }else{
-      items.forEach((it,idx)=>{
-        const row=document.createElement('div');
-        row.className='review-prescription-item'+(it.key?' clickable':'');
-        const detail=[it.horario,it.obs].filter(Boolean).join(' · ');
-        row.innerHTML='<span class="num"></span><div class="main"><div class="title"></div><div class="detail"></div></div><span class="sr-type"></span>';
-        row.querySelector('.num').textContent=String(idx+1);
-        row.querySelector('.title').textContent=it.texto||'Item sem descrição';
-        row.querySelector('.detail').textContent=detail;
-        row.querySelector('.sr-type').textContent=it.key?'Editar':'';
-        if(it.key){
-          row.title='Clique para localizar este item no formulário';
-          row.onclick=()=>{
-            const target=targetForKey(it.key);
-            fecharRevisao();
-            if(!target) return;
-            const card=target.closest?.('.card');
-            if(card?.classList.contains('collapsed')){
-              card.classList.remove('collapsed');
-              const b=card.querySelector('.section-toggle');if(b)b.textContent='▾';
-            }
-            target.scrollIntoView({behavior:'smooth',block:'center'});
-            target.classList.add('structural-warning');
-            setTimeout(()=>target.classList.remove('structural-warning'),1300);
-            setTimeout(()=>target.focus?.(),180);
-          };
-        }
-        prescriptionList.appendChild(row);
-      });
-    }
-    content.appendChild(prescriptionList);
-
     const pdfHint=q('reviewExportHint');
     pdfHint.style.display=exportarPDF?'block':'none';
     if(exportarPDF) pdfHint.textContent='Na janela de impressão, escolha Salvar como PDF. No iPhone ou iPad, abra a prévia e use Compartilhar → Salvar em Arquivos. A prescrição e a ficha de observação serão incluídas no arquivo; formulários complementares podem abrir separadamente.';
+    if(!exportarPDF && temCeftriaxona()){
+      pdfHint.style.display='block';
+      pdfHint.textContent='CEFTRIAXONA: imprimir 1) prescrição + cartão novo (3 folhas paisagem) e 2) ficha GIF antiga (2 folhas retrato). Os dois trabalhos abrem automaticamente; se a ficha GIF não aparecer, utilize o botão de reimpressão na aba da prescrição.';
+    }
     q('reviewPrintBtn').onclick=()=>{
       fecharRevisao();
       saveDraft();
@@ -3885,8 +3742,6 @@ window.addEventListener('beforeprint', function(){
         e.preventDefault();abrirBuscaUniversal();
       }else if(ctrl && e.key.toLowerCase()==='p'){
         e.preventDefault();abrirRevisaoImpressao();
-      }else if(ctrl && e.key.toLowerCase()==='n'){
-        e.preventDefault();novaPrescricao();
       }else if(ctrl && e.key.toLowerCase()==='s'){
         e.preventDefault();saveDraft();toast('Rascunho temporário salvo nesta aba.');
       }else if(ctrl && e.key.toLowerCase()==='d'){
@@ -3937,7 +3792,6 @@ window.addEventListener('beforeprint', function(){
   function initialize(){
     buildTopActions();
     buildPatientRibbon();
-    buildUniversalSearchLauncher();
     movePreviewToThirdColumn();
     buildGeneralObservationCard();
     wrapPrescriptionBuilder();
@@ -3959,20 +3813,20 @@ window.addEventListener('beforeprint', function(){
       updatePatientRibbon();
       updateSectionCounts();
       schedulePreview();
-      setTimeout(()=>q('pName')?.focus(),80);
     }
     if(resetAfterClear){
       scrollPrescriptionTop();
       setTimeout(scrollPrescriptionTop,180);
-      setTimeout(()=>q('pName')?.focus(),220);
     }
-    setInterval(()=>updateDraftState(),15000);
   }
 
   // O script é inserido no final do BODY, então o DOM e as funções originais já existem.
   initialize();
 })();
 </script>
+<script src="./bic-presets.js"></script>
+<script src="./ceftriaxona-card.js"></script>
+<script src="./prescription-word.js"></script>
 
 </body>
 </html>
