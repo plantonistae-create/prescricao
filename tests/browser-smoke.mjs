@@ -9,6 +9,8 @@ mkdirSync(dir,{recursive:true});
 const chrome=process.env.CHROME_BIN || '/usr/bin/google-chrome';
 const browser=await chromium.launch({headless:true,executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--allow-file-access-from-files']});
 const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
+// a janela de impressão aberta impede o page.pdf() no Chrome atual
+await context.addInitScript(()=>{window.print=()=>{};});
 const page=await context.newPage(),errors=[];
 page.on('pageerror',e=>errors.push('app: '+e.message));
 await page.goto(pathToFileURL(resolve('index.html')).href,{waitUntil:'domcontentloaded'});
