@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const src=fs.readFileSync(new URL('../staging/manutencao-pediatrica.js',import.meta.url),'utf8');
+const window={};
+vm.runInNewContext(src,{window,document:{readyState:'loading',addEventListener(){}}});
+const M=window.ManutencaoPediatrica;
+
+test('Holliday-Segar: faixas de peso, limites e teto',()=>{
+  for(const [kg,ml] of [[4,400],[10,1000],[12.5,1125],[15,1250],[20,1500],[25,1600],[30,1700],[65,2400],[90,2400]])
+    assert.equal(M.volumeHollidaySegar(kg),ml,kg+' kg');
+});
+test('peso aceita vírgula ou ponto e recusa valores inválidos',()=>{
+  assert.equal(M.lerPeso('12,5'),12.5);
+  assert.equal(M.lerPeso('7.250'),7.25);
+  for(const x of ['','0','-5','abc','12500','151','1,2,3','12 kg']) assert.equal(M.lerPeso(x),null,x);
+});
+test('etapas, velocidade e percentual',()=>{
+  const r=M.calcular(12,'sgf',100,4); // 1100 mL/dia
+  assert.deepEqual([r.porEtapa,r.horas,r.taxa,r.dia,r.nacl],[275,6,45.8,1100,0]);
+  assert.equal(M.calcular(10,'sf',50,1).dia,500);
+});
+test('SG 5% + NaCl 20% mantém o volume total e sódio perto do isotônico',()=>{
+  for(let kg=3.5;kg<=80;kg+=0.5) for(const n of [1,2,3,4]){
+    const r=M.calcular(kg,'sgnacl',100,n);
+    assert.equal(r.base+r.nacl,r.porEtapa);
+    assert.ok(r.sodio>=125 && r.sodio<=140,kg+' kg / '+n+' etapas: '+r.sodio);
+  }
+});
+test('alerta para possível recém-nascido',()=>{
+  for(const [kg,i] of [[3,''],[4,'20 dias'],[4,'RN'],[4,'28d']]) assert.equal(M.possivelNeonato(kg,i),true,i);
+  for(const [kg,i] of [[4,'45 dias'],[5,'2 meses e 10 dias'],[12,'2 anos'],[12,'']]) assert.equal(M.possivelNeonato(kg,i),false,i);
+});

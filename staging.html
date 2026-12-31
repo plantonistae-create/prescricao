@@ -780,8 +780,9 @@
   }
 </style>
 
+<link rel="stylesheet" href="./staging/staging.css">
 </head>
-<body>
+<body class="staging">
 
 <div class="topbar no-print">
   <h1>Prescrição Médica</h1>
@@ -803,6 +804,10 @@
         <input id="pAge" type="text" placeholder="Ex: 34 anos">
       </div>
       <div class="field">
+        <label for="pPeso">Peso (kg)</label>
+        <input id="pPeso" type="text" inputmode="decimal" autocomplete="off" placeholder="Para cálculos por kg">
+      </div>
+      <div class="field">
         <label>CPF / CNS</label>
         <input id="pDoc" type="text" placeholder="000.000.000-00">
       </div>
@@ -819,7 +824,6 @@
 
     <div class="card">
       <h2>Dieta</h2>
-      <div class="card-note">Selecione um ou mais tipos de dieta (ex: jejum até avaliação, depois dieta livre).</div>
       <div class="med-lib" id="dietChips"></div>
       <div class="add-custom" style="margin-top:10px;">
         <input id="customDiet" type="text" placeholder="Adicionar outro tipo de dieta...">
@@ -829,39 +833,49 @@
 
     <div class="card">
       <h2>Soluções</h2>
-      <div class="card-note">Selecione a solução veículo e vá adicionando as medicações que serão diluídas nela. Use "+ Nova Solução" para criar outra (ex: 2 acessos, 2 etapas).</div>
       <div id="solutionsList"></div>
       <div id="solutionsEmpty" class="empty-msg">Nenhuma solução adicionada ainda.</div>
       <button class="btn btn-teal" onclick="addSolution()">+ Nova Solução</button>
     </div>
 
+    <div class="card" id="manutCard" data-recolhido>
+      <h2>Soro de manutenção pediátrico</h2>
+      <div id="manutList"></div>
+      <div id="manutForm"></div>
+    </div>
+
     <div class="card">
       <h2>Medicações Isoladas</h2>
-      <div class="card-note">Medicações administradas fora de soro (EV direto, IM, SC, VO, inalatória, retal etc.). Clique para adicionar.</div>
       <div class="field" style="margin-bottom:10px;">
-        <input id="medSearch" type="text" placeholder="🔍 Pesquisar em toda a biblioteca..." oninput="renderLib()">
+        <input id="medSearch" type="text" placeholder="🔍 Buscar medicação..." oninput="renderLib()">
       </div>
+      <div id="medGrupos" class="med-grupos" role="group" aria-label="Grupos de medicações"></div>
       <div class="med-lib" id="medLib"></div>
-      <div id="medLibEmpty" class="empty-msg" style="display:none;">Nenhuma medicação encontrada na biblioteca — use o campo abaixo para adicionar.</div>
-      <div id="medLibHint" class="card-note" style="margin:6px 0 0;"></div>
-      <div class="add-custom">
-        <input id="customMedName" type="text" placeholder="Adicionar outra medicação...">
-        <button class="btn btn-teal" onclick="addCustomMed()">+ Adicionar</button>
-      </div>
+      <div id="medLibEmpty" class="empty-msg" style="display:none;"></div>
+      <div id="medLibHint" class="card-note" style="display:none;"></div>
       <div id="medList"></div>
       <div id="medEmpty" class="empty-msg">Nenhuma medicação isolada selecionada ainda.</div>
-
-      <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--line);">
+      <details class="fora-lista">
+        <summary>Medicação fora da lista</summary>
+        <div class="add-custom" style="margin-top:10px;">
+          <input id="customMedName" type="text" placeholder="Escrever medicação só nesta prescrição...">
+          <button class="btn btn-teal" onclick="addCustomMed()">+ Adicionar</button>
+        </div>
         <button class="btn btn-ghost" style="width:100%;" onclick="toggleCadastroMed()">
           <span id="cadastroMedIcon">▸</span> Cadastrar medicação na biblioteca
         </button>
         <div id="cadastroMedBody" style="display:none; margin-top:10px;"></div>
-      </div>
+      </details>
+    </div>
+
+    <div class="card" id="bicCard" data-recolhido>
+      <h2>Infusão contínua (BIC)</h2>
+      <div id="bicList"></div>
+      <div id="bicForm"></div>
     </div>
 
     <div class="card">
       <h2>Medidas</h2>
-      <div class="card-note">Cabeceira, grades, sinais vitais e cuidados gerais do leito.</div>
       <div class="check-grid" id="medidasGrid"></div>
       <div class="add-custom" style="margin-top:10px;">
         <input id="customMedida" type="text" placeholder="Adicionar outra medida...">
@@ -880,7 +894,7 @@
 
     <div class="card">
       <h2>Coleta de Exames</h2>
-      <div class="card-note">Marque "COLETA DE LABS" para que apareça na prescrição. Se quiser, escreva ao lado quais exames — eles saem entre parênteses na folha impressa. Os atalhos abaixo preenchem o campo automaticamente.</div>
+      <div class="card-note">Os exames escolhidos saem entre parênteses na folha impressa.</div>
       <div class="wait-item" style="border-bottom:none;">
         <input type="checkbox" id="coletaLabsCheck" onchange="marcarOrdem('coletaLabsCheck')">
         <label for="coletaLabsCheck" style="flex:none;">COLETA DE LABS</label>
@@ -903,7 +917,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-recolhido>
       <h2>Vaga / Transferência</h2>
       <div class="wait-item">
         <input type="checkbox" id="vagaCore" onchange="marcarOrdem('vagaCore')">
@@ -922,7 +936,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-recolhido>
       <h2>Reavaliação / Observação</h2>
       <div class="wait-item">
         <input type="checkbox" id="reavaliacaoCheck" onchange="marcarOrdem('reavaliacaoCheck')">
@@ -941,7 +955,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-recolhido>
       <h2>Alta</h2>
       <div class="check-item">
         <input type="checkbox" id="altaCheck">
@@ -987,7 +1001,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-recolhido>
       <h2>Impressão frente e verso</h2>
       <div class="card-note">
         Marque esta opção se a ficha de observação estiver saindo <strong>de cabeça para baixo</strong> no verso.
@@ -1367,7 +1381,7 @@ const DIET_LIBRARY = [
 
 const MED_LIBRARY = [
   // Analgésicos / antitérmicos / anti-inflamatórios
-  {name:"Dipirona 500mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 15-20min", principal:true},
+  {name:"Dipirona 500mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"completar 20mL com SF 0,9%, EV lento (mín. 2min); ou diluir em 100mL, infundir em 15-20min", principal:true},
   {name:"Cetoprofeno 100mg", dose:"1 frasco-ampola", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 20-30min", principal:true},
   {name:"Cetorolaco 30mg/mL", dose:"1 ampola (1mL)", via:"EV", dil:"diluir em 50-100mL SF 0,9%, infundir em 15-20min (ou IM direto)", principal:true},
   {name:"Tramadol 50mg/mL", dose:"1 ampola (1-2mL)", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir lento (risco de náusea/hipotensão se rápido)", principal:true},
@@ -1377,16 +1391,16 @@ const MED_LIBRARY = [
   {name:"Paracetamol 500mg comprimido", dose:"1 comprimido (500mg)", via:"VO", dil:""},
 
   // Antieméticos / antiespasmódicos / gastro
-  {name:"Bromoprida 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento ou diluir em 20mL SF 0,9%", principal:true},
-  {name:"Metoclopramida 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 10-20mL SF 0,9%, infundir lento (min. 3min)", principal:true},
-  {name:"Ondansetrona 2mg/mL", dose:"1 ampola (4mg/2mL)", via:"EV", dil:"diluir em 20-50mL SF 0,9%, infundir em 15min", principal:true},
-  {name:"Escopolamina 20mg/mL", dose:"1 ampola (1mL)", via:"EV", dil:"EV direto lento ou diluir em 10-20mL SF 0,9%", principal:true},
-  {name:"Omeprazol 40mg", dose:"1 frasco-ampola", via:"EV", dil:"diluir em 10mL AD (bolus) ou 100mL SF 0,9% (infusão 20-30min)", principal:true},
+  {name:"Bromoprida 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 20mL SF 0,9%, administrar em 3-5min", principal:true},
+  {name:"Metoclopramida 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 20-50mL SF 0,9%, infundir lento (min. 3min)", principal:true},
+  {name:"Ondansetrona 2mg/mL", dose:"1 ampola (4mg/2mL)", via:"EV", dil:"até 8mg: EV direto em 2-5min; ou diluir em 50mL SF 0,9%, infundir em 15min", principal:true},
+  {name:"Escopolamina 20mg/mL", dose:"1 ampola (1mL)", via:"EV", dil:"diluir em 20mL SF 0,9%, EV lento em 2-3min", principal:true},
+  {name:"Omeprazol 40mg", dose:"1 frasco-ampola", via:"EV", dil:"reconstituir com o diluente próprio (10mL), EV em 2,5-4min; ou 100mL SF 0,9% em 20-30min", principal:true},
   {name:"Ranitidina 25mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 20mL SF 0,9%, infundir lento (min. 5min)", principal:true},
 
   // Corticoides
   {name:"Hidrocortisona 500mg", dose:"1 frasco-ampola", via:"EV", dil:"diluir no diluente próprio, depois em 50-100mL SF 0,9%", principal:true},
-  {name:"Dexametasona 4mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto ou diluir em 10mL SF 0,9%", principal:true},
+  {name:"Dexametasona 4mg/mL", dose:"1 ampola (2,5mL = 10mg)", via:"EV", dil:"EV direto ou diluir em 10mL SF 0,9%", principal:true},
   {name:"Metilprednisolona 500mg", dose:"1 frasco-ampola", via:"EV", dil:"diluir em 100-250mL SF 0,9%, infundir em 30-60min", principal:true},
 
   // Respiratório
@@ -1403,7 +1417,7 @@ const MED_LIBRARY = [
   // Emergência / cardio / SNC
   {name:"Adrenalina 1mg/mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição — anafilaxia", principal:true},
   {name:"Glicose 50% hipertônica", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento — conferir protocolo local e acesso venoso", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70", principal:true},
-  {name:"Furosemida 10mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento (2-4min) ou diluir em 10mL SF 0,9%", principal:true},
+  {name:"Furosemida 10mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV lento, máx. 4mg/min (20mg em 5min), puro ou completar 20mL com SF 0,9%", principal:true},
   {name:"Diazepam 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento — não diluir (risco de precipitação)", principal:true},
   {name:"Midazolam 5mg/mL", dose:"1 ampola (3mL), titular", via:"EV", dil:"diluir em 10mL SF 0,9%, titular lentamente", principal:true},
   {name:"Sulfato de Magnésio 10%", dose:"conforme protocolo (ex: 4g ataque)", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 20min — eclâmpsia/broncoespasmo grave", principal:true},
@@ -1486,19 +1500,19 @@ const MED_LIBRARY = [
   {name:"Aminofilina 250mg/10mL", dose:"conforme prescrição", via:"EV", dil:"diluir conforme protocolo, infusão lenta"},
   {name:"Amiodarona 150mg/3mL", dose:"conforme protocolo (ataque/manutenção)", via:"EV", dil:""},
   {name:"Atropina 0,25mg/1mL", dose:"conforme prescrição", via:"EV/IM", dil:""},
-  {name:"Bromoprida 10mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento ou diluir em 20mL SF 0,9%"},
+  {name:"Bromoprida 10mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 20mL SF 0,9%, administrar em 3-5min"},
   {name:"Complexo B injetável", dose:"1 ampola", via:"IM", dil:""},
   {name:"Deslanosídeo 0,2mg/mL", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Dobutamina 12,5mg/mL", dose:"conforme protocolo (mcg/kg/min)", via:"EV", dil:""},
   {name:"Dopamina 50mg", dose:"conforme protocolo (mcg/kg/min)", via:"EV", dil:""},
   {name:"Epinefrina 1mg/1mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição — anafilaxia"},
   {name:"Enantato de Noretisterona 50mg/mL + Valerato de Estradiol 5mg/mL", dose:"1 ampola (1mL)", via:"IM", dil:""},
-  {name:"Furosemida 20mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento (2-4min) ou diluir em 10mL SF 0,9%"},
+  {name:"Furosemida 20mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV lento, máx. 4mg/min (20mg em 5min), puro ou completar 20mL com SF 0,9%"},
   {name:"Glicose 50% 10mL", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento — conferir protocolo local e acesso venoso", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70"},
   {name:"Gluconato de Cálcio 10% 10mL", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Hidralazina 20mg/mL", dose:"conforme prescrição", via:"EV/IM", dil:""},
   {name:"Nitroprusseto de Sódio 25mg/mL", dose:"conforme protocolo (mcg/kg/min, proteger da luz)", via:"EV", dil:""},
-  {name:"Metoclopramida 10mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 10-20mL SF 0,9%, infundir lento (min. 3min)"},
+  {name:"Metoclopramida 10mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 20-50mL SF 0,9%, infundir lento (min. 3min)"},
   {name:"Metoprolol 1mg/mL", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Norepinefrina 2mg/mL", dose:"conforme protocolo (mcg/kg/min)", via:"EV", dil:""},
   {name:"Ocitocina 5UI/mL", dose:"conforme protocolo obstétrico", via:"EV/IM", dil:""},
@@ -1539,13 +1553,14 @@ const MED_LIBRARY = [
   // === ESTOQUE DA FARMÁCIA — PSICOTRÓPICOS INJETÁVEIS (uso interno da unidade) ===
   {name:"Biperideno 5mg/mL (uso interno da unidade)", dose:"1 ampola", via:"EV/IM", dil:""},
   {name:"Diazepam 10mg/2mL (uso interno da unidade)", dose:"1 ampola", via:"EV", dil:"EV direto lento — não diluir (risco de precipitação)"},
-  {name:"Fenitoína 250mg/mL (uso interno da unidade)", dose:"conforme protocolo (impregnação)", via:"EV", dil:""},
+  {name:"Fenitoína 250mg/5mL (50mg/mL) (uso interno da unidade)", dose:"conforme protocolo (impregnação)", via:"EV", dil:"diluir somente em SF 0,9% (mín. 5mg/mL), infundir no máximo a 50mg/min; nunca em glicose"},
   {name:"Fenobarbital 200mg/2mL (uso interno da unidade)", dose:"conforme protocolo", via:"EV/IM", dil:""},
   {name:"Fentanila 0,05mg/mL (frasco-ampola 10mL, uso interno da unidade)", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Flumazenil 0,5mg/5mL (uso interno da unidade)", dose:"conforme protocolo (reversão de benzodiazepínico)", via:"EV", dil:""},
-  {name:"Haloperidol 5mg/mL (uso interno da unidade)", dose:"1 ampola", via:"EV/IM", dil:""},
-  {name:"Midazolam 15mg/mL — ampola 3mL (uso interno da unidade)", dose:"conforme prescrição, titular", via:"EV", dil:"diluir em SF 0,9%, titular lentamente"},
-  {name:"Midazolam 15mg/mL — ampola 10mL (uso interno da unidade)", dose:"conforme prescrição, titular", via:"EV", dil:"diluir em SF 0,9%, titular lentamente"},
+  {name:"Haloperidol 5mg/mL (uso interno da unidade)", dose:"1 ampola", via:"IM", dil:""},
+  {name:"Midazolam 15mg/3mL (5mg/mL) — ampola 3mL", dose:"conforme prescrição, titular", via:"EV", dil:"diluir em SF 0,9%, titular lentamente"},
+  {name:"Midazolam 50mg/10mL (5mg/mL) — ampola 10mL", dose:"conforme prescrição, titular", via:"EV", dil:"diluir em SF 0,9%, titular lentamente"},
+  {name:"Midazolam 5mg/5mL (1mg/mL) — ampola 5mL", dose:"conforme prescrição, titular", via:"EV", dil:"diluir em SF 0,9%, titular lentamente"},
   {name:"Morfina 10mg/mL — ampola 1mL (uso interno da unidade)", dose:"1 ampola, diluir e titular conforme dor", via:"EV", dil:"diluir 1 ampola em 9mL AD (1mg/mL), administrar lento em bolus titulado"},
   {name:"Naloxona 0,4mg/mL — ampola 1mL (uso interno da unidade)", dose:"conforme protocolo (reversão de opioide)", via:"EV/IM", dil:""},
   {name:"Petidina 50mg/mL (uso interno da unidade)", dose:"conforme prescrição", via:"EV/IM", dil:""},
@@ -1571,6 +1586,13 @@ const MED_LIBRARY = [
   {name:"Nortriptilina 25mg", dose:"1 comprimido", via:"VO", dil:""},
   {name:"Sertralina 50mg", dose:"1 comprimido", via:"VO", dil:""},
   {name:"Valproato de Sódio 50mg/mL suspensão", dose:"conforme prescrição", via:"VO", dil:""},
+  /* ---- Injetáveis com preparo calculado ---- */
+  {name:"Escopolamina 20mg + Dipirona 2.500mg/5mL", dose:"1 ampola (5mL)", via:"EV", dil:""},
+  {name:"Dimenidrinato EV (Dramin B6 DL)", dose:"1 ampola", via:"EV", dil:""},
+  {name:"Terbutalina 0,5mg/mL", dose:"conforme prescrição", via:"SC", dil:""},
+  {name:"Lidocaína 2% sem vasoconstritor injetável", dose:"conforme prescrição", via:"EV", dil:""},
+  {name:"Bicarbonato de sódio 8,4% injetável", dose:"conforme prescrição", via:"EV", dil:""},
+  {name:"Enoxaparina injetável", dose:"conforme prescrição", via:"SC", dil:""}
 ];
 
 const APRAZO_OPTS = ["AGORA","6/6h","8/8h","12/12h","1x ao dia","SN (se necessário)","__custom__"];
@@ -1657,27 +1679,57 @@ function renderLib(){
   // (mais as cadastradas pelo usuário). As demais aparecem ao pesquisar.
   const filtered = term
     ? fullLib.filter(m => m.name.toLowerCase().includes(term))
-    : MED_LIBRARY.filter(m => m.principal).concat(customMedLibrary);
+    : medsDoGrupo(grupoAtual);
+  renderGrupos(term);
 
   lib.innerHTML = '';
   filtered.forEach(m=>{
     const chip = document.createElement('div');
     chip.className = 'med-chip';
-    chip.textContent = '+ ' + m.name;
-    chip.title = [m.dose, m.via].filter(Boolean).join(' — ');
+    chip.textContent = '+ ' + nomeCurto(m.name);
+    chip.title = [m.name, m.dose, m.via].filter(Boolean).join(' — ');
     chip.onclick = ()=> addMed(m.name, m.dose, m.via, m.dil||'', m.aprazo||'AGORA', m.obs||'');
     lib.appendChild(chip);
   });
   emptyMsg.style.display = filtered.length ? 'none' : 'block';
-
-  if(hint){
-    if(term){
-      hint.textContent = `${filtered.length} resultado(s) na biblioteca completa (${fullLib.length} medicações).`;
-    } else {
-      hint.textContent = `Mostrando as principais de pronto-socorro — pesquise acima para acessar as outras ${fullLib.length - filtered.length} medicações.`;
-    }
-  }
+  emptyMsg.textContent = term ? 'Não está na biblioteca. Use “Medicação fora da lista”, abaixo.' : 'Você ainda não cadastrou medicações.';
+  hint.style.display = term && filtered.length ? 'block' : 'none';
+  hint.textContent = `${filtered.length} resultado(s) em ${fullLib.length} medicações.`;
 }
+
+/* Grupos da biblioteca: cada nome é o início do nome da medicação. */
+const GRUPOS_MED = [
+  ['Dor e febre', ['Dipirona 500mg/mL','Cetoprofeno 100mg','Cetorolaco','Tramadol 50mg/mL','Diclofenaco','Morfina 10mg/mL','Paracetamol 10mg/mL','Paracetamol 500mg','Escopolamina 20mg/mL','Escopolamina 20mg + Dipirona']],
+  ['Náusea e estômago', ['Bromoprida 5mg/mL','Metoclopramida 5mg/mL','Ondansetrona','Dimenidrinato','Omeprazol 40mg','Ranitidina']],
+  ['Respiratório e alergia', ['Salbutamol 100mcg','Salbutamol solução','Brometo de ipratrópio','Hidrocortisona 500mg','Dexametasona 4mg/mL','Metilprednisolona','Adrenalina','Prometazina 25mg/mL','Terbutalina']],
+  ['Glicemia', ['Insulina Regular (humana) 100UI/mL','Insulina Regular (humana) 100UI/mL — EV','Insulina NPH','Insulina Glargina','Glicose 50% hipertônica']],
+  ['Cardio', ['Captopril','AAS','Clopidogrel','Furosemida 10mg/mL','Amiodarona 150mg','Adenosina','Atropina','Hidralazina','Metoprolol 1mg/mL','Enoxaparina']],
+  ['Neuro e sedação', ['Diazepam 5mg/mL','Midazolam 5mg/mL','Fenitoína 250mg','Fenobarbital 200mg','Haloperidol 5mg/mL','Sulfato de Magnésio 10%']],
+  ['Antibióticos', ['Ceftriaxona 1g','Ceftriaxona 2g','Penicilina Benzatina 1.200','Azitromicina 500mg','Amoxicilina + Clavulanato 500','Gentamicina 80mg','Metronidazol 5mg/mL','Ciprofloxacino']],
+  ['Minhas', null]
+];
+let grupoAtual = 0;
+function medsDoGrupo(i){
+  const nomes = GRUPOS_MED[i][1];
+  if(!nomes) return customMedLibrary;
+  return nomes.map(n=>MED_LIBRARY.find(m=>m.name===n) || MED_LIBRARY.find(m=>m.name.startsWith(n))).filter(Boolean);
+}
+function renderGrupos(buscando){
+  const box = document.getElementById('medGrupos');
+  box.style.display = buscando ? 'none' : '';
+  box.innerHTML = '';
+  GRUPOS_MED.forEach(([nome,itens],i)=>{
+    if(!itens && !customMedLibrary.length) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = nome;
+    b.setAttribute('aria-pressed', String(i===grupoAtual));
+    b.onclick = ()=>{ grupoAtual = i; renderLib(); };
+    box.appendChild(b);
+  });
+}
+const nomeCurto = n => n.replace(/ \((?:solução|uso interno)[^)]*\)/g,'');
+const ehBIC = m => / — BIC$/.test(m.name||'');
+
 
 /* Vias de administração.
    Itens da biblioteca podem trazer duas vias (ex: "EV/IM"). Ao adicionar,
@@ -1813,37 +1865,39 @@ function toggleObsTag(id, tag){
   renderMeds();
 }
 
+const medsComOpcoes = new Set(); // linhas com "Observação e atalhos" aberto
+function alternarOpcoesMed(id){
+  medsComOpcoes.has(id) ? medsComOpcoes.delete(id) : medsComOpcoes.add(id);
+  renderMeds();
+}
 function renderMeds(){
-  const list = document.getElementById('medList');
-  const empty = document.getElementById('medEmpty');
-  list.innerHTML = '';
-  empty.style.display = meds.length ? 'none' : 'block';
+  const list = document.getElementById('medList'), listBic = document.getElementById('bicList');
+  window.BolusDiluicao?.guardarPainel();
+  list.innerHTML = ''; listBic.innerHTML = '';
+  document.getElementById('medEmpty').style.display = meds.some(m=>!ehBIC(m)) ? 'none' : 'block';
 
-  meds.forEach((m, idx)=>{
+  meds.forEach(m=>{
+    const bic = ehBIC(m), destino = bic ? listBic : list, aberto = bic || medsComOpcoes.has(m.id);
     const row = document.createElement('div');
-    row.className = 'med-row';
+    row.className = 'med-row' + (bic ? ' med-row-bic' : '');
+    row.dataset.id = m.id;
     row.innerHTML = `
       <div class="med-row-head">
-        <div style="display:flex; align-items:center; flex:1;">
-          <span class="med-num">${idx+1}</span>
-          <input class="med-name-input" value="${escapeHtml(m.name)}" onchange="updateMed('${m.id}','name',this.value)">
-        </div>
-        <button class="btn btn-danger" onclick="removeMed('${m.id}')">remover</button>
+        <span class="med-num">${destino.children.length+1}</span>
+        <input class="med-name-input" aria-label="Medicação" value="${escapeHtml(m.name)}" onchange="updateMed('${m.id}','name',this.value); renderMeds();">
+        <button type="button" class="med-remover" title="Remover" aria-label="Remover ${escapeHtml(m.name)}" onclick="removeMed('${m.id}')">×</button>
       </div>
       <div class="med-grid">
         <div class="mini-field">
           <label>Dose</label>
-          <input value="${escapeHtml(m.dose)}" onchange="updateMed('${m.id}','dose',this.value)">
+          ${bic ? `<textarea rows="2" onchange="updateMed('${m.id}','dose',this.value)">${escapeHtml(m.dose)}</textarea>`
+                : `<input value="${escapeHtml(m.dose)}" onchange="updateMed('${m.id}','dose',this.value)">`}
         </div>
         <div class="mini-field">
           <label>Via</label>
-          <select onchange="updateMed('${m.id}','via',this.value)">
+          <select onchange="updateMed('${m.id}','via',this.value); renderMeds();">
             ${viaOptionsFor(m.via).map(v=>`<option ${v===m.via?'selected':''}>${v}</option>`).join('')}
           </select>
-        </div>
-        <div class="mini-field">
-          <label><input type="checkbox" style="width:auto; vertical-align:middle;" ${m.useDil?'checked':''} onchange="updateMed('${m.id}','useDil',this.checked); renderMeds();"> Diluição</label>
-          ${m.useDil ? `<input value="${escapeHtml(m.dil)}" placeholder="ex: diluir em 100mL SF" onchange="updateMed('${m.id}','dil',this.value)">` : ''}
         </div>
         <div class="mini-field">
           <label>Aprazamento</label>
@@ -1853,15 +1907,25 @@ function renderMeds(){
           ${m.aprazo==='__custom__' ? `<input style="margin-top:4px;" value="${escapeHtml(m.aprazoTexto||'')}" placeholder="ex: 1x, ao deitar" onchange="updateMed('${m.id}','aprazoTexto',this.value)">` : ''}
         </div>
       </div>
-      <div class="obs-row">
-        <input placeholder="Observação (ex: se dor, se náuseas...)" value="${escapeHtml(m.obs)}" onchange="updateMed('${m.id}','obs',this.value)">
-      </div>
-      <div class="obs-tags">
-        ${OBS_TAGS.map(t=>`<span class="obs-tag" onclick="toggleObsTag('${m.id}','${t}')">${t}</span>`).join('')}
+      ${m.useDil ? `<div class="med-preparo"><textarea rows="2" aria-label="Preparo e diluição" placeholder="Diluição (ex: diluir em 100mL SF)" onchange="updateMed('${m.id}','dil',this.value)">${escapeHtml(m.dil)}</textarea></div>` : ''}
+      ${bic ? '' : `<div class="med-acoes">
+        ${window.BolusDiluicao ? BolusDiluicao.botao(m) : ''}
+        <label><input type="checkbox" ${m.useDil?'checked':''} onchange="updateMed('${m.id}','useDil',this.checked); renderMeds();"> Diluição</label>
+        <button type="button" class="med-link" aria-expanded="${aberto}" onclick="alternarOpcoesMed('${m.id}')">${aberto ? '▾' : '▸'} Observação e atalhos</button>
+        ${!aberto && m.obs ? `<span class="med-obs-resumo">${escapeHtml(m.obs)}</span>` : ''}
+      </div>`}
+      <div class="med-extra" ${aberto ? '' : 'hidden'}>
+        <div class="obs-row">
+          <input placeholder="Observação (ex: se dor, se náuseas...)" value="${escapeHtml(m.obs)}" onchange="updateMed('${m.id}','obs',this.value)">
+        </div>
+        ${bic ? '' : `<div class="obs-tags">
+          ${OBS_TAGS.map(t=>`<span class="obs-tag" onclick="toggleObsTag('${m.id}','${t}')">${t}</span>`).join('')}
+        </div>`}
       </div>
     `;
-    list.appendChild(row);
+    destino.appendChild(row);
   });
+  window.BolusDiluicao?.devolverPainel();
 }
 
 /* ============ RENDER: dieta ============ */
@@ -2005,12 +2069,24 @@ function addSolMedFromLib(solId, m){
 function renderSolutions(){
   const list = document.getElementById('solutionsList');
   const empty = document.getElementById('solutionsEmpty');
-  list.innerHTML = '';
-  empty.style.display = solutions.length ? 'none' : 'block';
+  const listManut = document.getElementById('manutList');
+  list.innerHTML = ''; listManut.innerHTML = '';
+  empty.style.display = solutions.some(s=>!s.manutencao) ? 'none' : 'block';
 
   solutions.forEach((s, idx)=>{
     const card = document.createElement('div');
     card.className = 'sol-card';
+    card.dataset.id = s.id;
+    if(s.manutencao && !s.editando){
+      card.classList.add('sol-resumo');
+      card.innerHTML = `
+        <div><strong>${escapeHtml(s.customName)} ${escapeHtml(s.customDose)}${s.meds.map(m=>' + '+escapeHtml(m.name)+' '+escapeHtml(m.dose)).join('')}</strong>
+          <span>${escapeHtml(s.aprazoTexto||s.aprazo)}</span><span>${escapeHtml(s.obs)}</span></div>
+        <button type="button" class="med-link" onclick="updateSolutionField('${s.id}','editando',true); renderSolutions();">Editar</button>
+        <button type="button" class="med-remover" title="Remover" aria-label="Remover soro de manutenção" onclick="removeSolution('${s.id}')">×</button>`;
+      listManut.appendChild(card);
+      return;
+    }
     card.innerHTML = `
       <div class="sol-head">
         <select onchange="updateSolutionBase('${s.id}', this.value)">
@@ -2024,6 +2100,7 @@ function renderSolutions(){
         <select onchange="updateSolutionField('${s.id}','aprazo', this.value); renderSolutions();">
           ${APRAZO_OPTS.map(o=>`<option value="${o}" ${o===s.aprazo?'selected':''}>${o==='__custom__'?'✏️ Outro (escrever)':o}</option>`).join('')}
         </select>
+        ${s.manutencao ? `<button class="btn btn-teal" onclick="updateSolutionField('${s.id}','editando',false); renderSolutions();">Concluir</button>` : ''}
         <button class="btn btn-danger" onclick="removeSolution('${s.id}')">remover</button>
       </div>
       ${s.aprazo==='__custom__' ? `
@@ -2060,7 +2137,7 @@ function renderSolutions(){
         <input placeholder="Observação da solução (ex: correr em 6h, manter até avaliação)" value="${escapeHtml(s.obs)}" onchange="updateSolutionField('${s.id}','obs', this.value)">
       </div>
     `;
-    list.appendChild(card);
+    (s.manutencao ? listManut : list).appendChild(card);
     renderSolLibChips(s.id);
   });
 }
@@ -3177,7 +3254,7 @@ window.addEventListener('beforeprint', function(){
     if(!main || q('generalObs')) return;
     const alta=Array.from(main.querySelectorAll(':scope > .card')).find(c=>c.querySelector('h2')?.textContent.trim().startsWith('Alta'));
     const card=document.createElement('div');
-    card.className='card';
+    card.className='card'; card.dataset.recolhido='';
     card.innerHTML=`
       <h2>Observação Geral</h2>
       <div class="card-note">Observação livre que será incluída como item da prescrição. Não substitui as observações específicas de cada medicação.</div>
@@ -3189,7 +3266,7 @@ window.addEventListener('beforeprint', function(){
   function setupCollapsibles(){
     const main=document.querySelector('.wrap > div:nth-child(2)');
     if(!main) return;
-    main.querySelectorAll(':scope > .card').forEach(card=>{
+    document.querySelectorAll('.wrap > div:nth-child(2) > .card, #desktopPreviewColumn > .card[data-recolhido]').forEach(card=>{
       const h=card.querySelector(':scope > h2');
       if(!h || card.classList.contains('collapsible')) return;
       card.classList.add('collapsible');
@@ -3206,9 +3283,16 @@ window.addEventListener('beforeprint', function(){
         toggleCard(card,toggle);
       });
       h.appendChild(count); h.appendChild(toggle);
-      h.addEventListener('dblclick',()=>toggleCard(card,toggle));
+      h.addEventListener('click',()=>toggleCard(card,toggle));
+      if(card.dataset.recolhido!==undefined) toggleCard(card,toggle);
     });
     updateSectionCounts();
+  }
+
+  function abrirSecao(id){
+    const card=q(id);
+    if(card.classList.contains('collapsed')) toggleCard(card,card.querySelector('.section-toggle'));
+    card.scrollIntoView({behavior:'smooth',block:'start'});
   }
 
   function toggleCard(card,btn){
@@ -3223,8 +3307,11 @@ window.addEventListener('beforeprint', function(){
       if(!count) return;
       let n=0;
       if(title.startsWith('dieta')) n=diets.length;
-      else if(title.startsWith('soluções')) n=solutions.length;
-      else if(title.startsWith('medicações')) n=meds.length;
+      else if(title.startsWith('soluções')) n=solutions.filter(s=>!s.manutencao).length;
+      else if(title.startsWith('soro de manutenção')) n=solutions.filter(s=>s.manutencao).length;
+      else if(title.startsWith('medicações')) n=meds.filter(m=>!ehBIC(m)).length;
+      else if(title.startsWith('infusão contínua')) n=meds.filter(ehBIC).length;
+      else if(title.startsWith('observação geral')) n=(q('generalObs')?.value||'').trim()?1:0;
       else if(title.startsWith('medidas')) n=medidas.filter(x=>x.checked).length + (q('insulinaCheck')?.checked?1:0);
       else if(title.startsWith('coleta')) n=['coletaLabsCheck','ecgCheck','rxCheck'].filter(id=>q(id)?.checked).length;
       else if(title.startsWith('vaga')) n=['vagaCore','vagaEnfermaria','vagaOutroCheck'].filter(id=>q(id)?.checked).length;
@@ -3260,14 +3347,13 @@ window.addEventListener('beforeprint', function(){
       const dup=document.createElement('button');
       dup.type='button'; dup.textContent='Duplicar'; dup.title='Duplicar esta medicação';
       dup.onclick=()=>{
-        const rows=Array.from(document.querySelectorAll('#medList .med-row'));
-        const idx=rows.indexOf(row); const m=meds[idx];
+        const m=meds.find(x=>x.id===row.dataset.id);
         if(!m) return;
         meds.push({...JSON.parse(JSON.stringify(m)),id:'m'+(medSeq++),ord:nextOrd()});
         renderMeds();markDirty();toast('Medicação duplicada.');
       };
       bar.appendChild(dup);
-      row.appendChild(bar);
+      row.querySelector('.med-extra').appendChild(bar);
     });
   }
 
@@ -3362,9 +3448,7 @@ window.addEventListener('beforeprint', function(){
   function duplicateFocusedMedication(){
     const row=document.activeElement?.closest?.('.med-row');
     if(!row) return false;
-    const rows=Array.from(document.querySelectorAll('#medList .med-row'));
-    const idx=rows.indexOf(row);
-    const m=meds[idx];
+    const m=meds.find(x=>x.id===row.dataset.id);
     if(!m) return false;
     meds.push({...JSON.parse(JSON.stringify(m)),id:'m'+(medSeq++),ord:nextOrd()});
     renderMeds(); markDirty(); toast('Item duplicado.');
@@ -3409,6 +3493,14 @@ window.addEventListener('beforeprint', function(){
           action:()=>addMed(m.name,m.dose||'',m.via||'EV',m.dil||'')
         });
       });
+    }catch(e){}
+    try{
+      Object.entries(window.CalculoBIC?.DROGAS||{}).forEach(([k,d])=>searchItems.push({
+        type:'BIC',title:d.nome,sub:'Abrir cálculo de infusão contínua',keywords:d.nome+' bic bomba infusão contínua',
+        action:()=>{ abrirSecao('bicCard'); q('bicMedicamento').value=k; q('bicMedicamento').dispatchEvent(new Event('change')); }
+      }));
+      searchItems.push({type:'Soro',title:'Soro de manutenção pediátrico',sub:'Holliday-Segar pelo peso',
+        keywords:'soro manutenção pediátrico holliday segar criança',action:()=>abrirSecao('manutCard')});
     }catch(e){}
     try{
       DIET_LIBRARY.forEach(name=>searchItems.push({
@@ -3606,12 +3698,10 @@ window.addEventListener('beforeprint', function(){
   function targetForKey(key){
     if(!key) return null;
     if(key.startsWith('med:')){
-      const id=key.slice(4);const idx=meds.findIndex(x=>x.id===id);
-      return document.querySelectorAll('#medList .med-row')[idx] || q('medList');
+      return document.querySelector('.med-row[data-id="'+key.slice(4)+'"]') || q('medList');
     }
     if(key.startsWith('sol:')){
-      const id=key.slice(4);const idx=solutions.findIndex(x=>x.id===id);
-      return document.querySelectorAll('#solutionsList .sol-card')[idx] || q('solutionsList');
+      return document.querySelector('.sol-card[data-id="'+key.slice(4)+'"]') || q('solutionsList');
     }
     if(key.startsWith('dieta:')) return q('dietChips');
     if(key.startsWith('medida:')) return q('medidasGrid');
@@ -3770,7 +3860,7 @@ window.addEventListener('beforeprint', function(){
   }
 
   function setupEnterFlow(){
-    const ids=['pName','pAge','pDoc','pDate'];
+    const ids=['pName','pAge','pPeso','pDoc','pDate'];
     ids.forEach((id,idx)=>{
       q(id)?.addEventListener('keydown',e=>{
         if(e.key==='Enter' && !e.shiftKey){
@@ -3824,7 +3914,10 @@ window.addEventListener('beforeprint', function(){
   initialize();
 })();
 </script>
-<script src="./bic-presets.js"></script>
+<script src="./staging/paciente.js"></script>
+<script src="./staging/manutencao-pediatrica.js"></script>
+<script src="./staging/bic-presets.js"></script>
+<script src="./staging/bolus-diluicao.js"></script>
 <script src="./ceftriaxona-card.js"></script>
 <script src="./prescription-word.js"></script>
 

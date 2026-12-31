@@ -1,0 +1,83 @@
+/* Interface enxuta — só no staging. */
+.staging .topbar .brand::after,.staging .topbar h1::after{
+  content:'STAGING'; margin-left:10px; padding:2px 7px; border-radius:3px;
+  background:var(--amber); color:#fff; font:600 10.5px 'IBM Plex Mono',monospace; vertical-align:middle;
+}
+.card.collapsed{padding-top:12px; padding-bottom:12px;}
+.card{scroll-margin-top:110px;}
+
+.med-grupos{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;}
+.med-grupos button{
+  border:1px solid var(--line); background:transparent; color:var(--slate); cursor:pointer;
+  border-radius:4px; padding:6px 10px; font:600 13px 'Barlow Semi Condensed',sans-serif;
+}
+.med-grupos button:hover{border-color:var(--teal); color:var(--teal-dark);}
+.med-grupos button[aria-pressed=true]{background:var(--teal); border-color:var(--teal); color:#fff;}
+
+.fora-lista{margin-top:12px; padding-top:10px; border-top:1px dashed var(--line);}
+.fora-lista>summary,.calc-ajuda>summary{cursor:pointer; font-size:12px; color:var(--slate);}
+
+.med-row{padding:10px 12px;}
+.med-row-head{align-items:center; gap:6px;}
+.med-name-input{min-width:0; color:var(--ink); border-bottom-color:transparent;}
+.med-name-input:hover,.med-name-input:focus{border-bottom-color:var(--line);}
+.med-remover{
+  border:0; background:transparent; color:var(--danger); cursor:pointer;
+  font-size:20px; line-height:1; width:32px; height:32px; border-radius:4px; flex:none;
+}
+.med-remover:hover{background:rgba(180,50,50,.1);}
+.staging .med-grid{grid-template-columns:2fr 1fr 1.4fr;}
+.staging .med-row-bic .med-grid{grid-template-columns:3fr 1fr 2fr;}
+.med-row textarea{
+  width:100%; padding:6px 7px; border:1px solid var(--line); border-radius:4px; resize:vertical;
+  font:12.5px/1.4 'IBM Plex Mono',monospace; color:var(--ink); background:transparent; field-sizing:content;
+}
+.med-preparo{margin-bottom:8px;}
+.med-acoes{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; font-size:12px; color:var(--slate);}
+.med-acoes label{display:flex; align-items:center; gap:5px; cursor:pointer;}
+.med-preparar{
+  border:1px solid var(--teal); background:var(--teal-tint); color:var(--teal-dark); cursor:pointer;
+  border-radius:4px; padding:6px 10px; font:600 13px 'Barlow Semi Condensed',sans-serif;
+}
+.med-link{border:0; background:transparent; color:var(--teal-dark); cursor:pointer; font-size:12px; padding:6px 0;}
+.med-obs-resumo{font-style:italic;}
+.med-extra{margin-top:8px;}
+
+#bolPainel{margin-top:10px; padding:12px; border-radius:5px; background:var(--teal-tint);}
+.calc-grade{display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:0 10px;}
+.calc-grade .field{margin-bottom:10px;}
+.calc-resultado{
+  font-size:13.5px; line-height:1.5; white-space:pre-line; color:var(--ink);
+  border-left:3px solid var(--teal); padding:4px 0 4px 10px; margin:2px 0 12px;
+}
+.calc-cuidados{font-size:12px; color:var(--slate); margin-bottom:6px;}
+.calc-botoes{display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
+#bolFonte{font-size:10.5px; color:var(--slate); flex:1 1 160px;}
+.calc-ajuda{font-size:12px; line-height:1.5; color:var(--slate);}
+#manutMensagem:empty,#bicMensagem:empty,#bolMsg:empty,#bolCuidados:empty{display:none;}
+#manutMensagem,#bicMensagem{margin-top:8px;}
+
+.sol-resumo{display:flex; align-items:center; gap:10px; padding:8px 12px;}
+.sol-resumo>div{flex:1; font-size:13px; line-height:1.5;}
+.sol-resumo span{display:block; font-size:12px; color:var(--slate);}
+
+#desktopPreviewColumn .footer-actions{flex-wrap:wrap; justify-content:stretch;}
+#desktopPreviewColumn .footer-actions .btn{flex:1 1 40%; padding:11px 10px;}
+
+#calcAviso{
+  position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:300; max-width:90vw;
+  padding:10px 14px; border-radius:5px; background:var(--teal-dark); color:#fff; font-size:12.5px;
+  opacity:0; visibility:hidden; transition:opacity .15s;
+}
+#calcAviso.visivel{opacity:1; visibility:visible;}
+
+.dark-mode .med-preparar,.dark-mode .med-link{color:#b7d8d3;}
+.dark-mode #bolPainel select,.dark-mode .med-row input,.dark-mode .med-row select{color:var(--ink);}
+
+@media (max-width:700px){
+  .staging .med-grid,.staging .med-row-bic .med-grid{grid-template-columns:1fr 1fr;}
+  .staging .med-grid .mini-field:first-child{grid-column:1/-1;}
+}
+@media print{#calcAviso{display:none;}}
+.calc-grade .field:has(#bolAmp),.calc-grade .field:has(#manutSoro){grid-column:span 2;}
+#bolResultado{font-weight:600;}
