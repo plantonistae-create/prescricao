@@ -50,8 +50,10 @@ test('posologia da ceftriaxona sai da dose e do aprazamento',()=>{
   assert.deepEqual(ler('1.000 mg','12/12h'),['1',12]);
 });
 
-test('ficha GIF tem os campos que o preenchimento usa',()=>{
-  for(const id of ['gif_data','gif_nome','gif_idade','gif_op1','gif_op2','gif_op3','gif_dias1','gif_dias2','gif_dias3','gif_g3','gif_h3'])
-    assert.equal(html.split('id="'+id+'"').length,2,id);
+test('ficha GIF preenche só nome e idade',()=>{
+  const ids=[...html.matchAll(/id="(gif_[^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(ids,['gif_nome','gif_idade']);
+  assert.match(html,/DATA:____\/____\/____/);
+  assert.match(html,/\(&nbsp;&nbsp;\) 1º Ceftriaxona 1g, EV, de 12\/12h por _______ dias/);
   assert.ok(!read('index.html').includes('documentos.js'));
 });

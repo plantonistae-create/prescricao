@@ -1,5 +1,5 @@
 /* Documentos que saem junto com a prescrição, já preenchidos:
- * receituário dos controlados (2 vias por folha), cartão da ceftriaxona e ficha GIF.
+ * receituário dos controlados (2 vias por folha), cartão da ceftriaxona e ficha GIF (só nome e idade).
  * Também conta os dias do antibiótico (D1, D2...) a partir da data da prescrição.
  */
 (function(){
@@ -202,18 +202,10 @@
       f.innerHTML=folhaCartao(c,img,i); document.body.appendChild(f);
     }
   }
-  function montarGIF(c){
-    const por=(id,t)=>{const e=$(id);if(e)e.textContent=t;};
-    const nome=$('pName').value.trim();
-    por('gif_nome',nome); por('gif_idade',$('pAge').value.trim());
-    por('gif_data',$('pDate').value.trim()||'____/____/____');
-    const tipo=!c?0:c.g==='1'&&c.h===12?1:c.g==='2'&&c.h===24?2:c.g||c.h?3:0;
-    for(let k=1;k<=3;k++){
-      por('gif_op'+k,tipo===k?'X':'\u00a0\u00a0');
-      por('gif_dias'+k,tipo===k&&c.dias?' '+c.dias+' ':'_______');
-    }
-    por('gif_g3',tipo===3&&c.g?' '+c.g+' ':'_______');
-    por('gif_h3',tipo===3&&c.h?c.h+'/'+c.h+'h':'____/____h');
+  // O restante da ficha é preenchido à mão pelo médico, enfermagem e farmácia.
+  function montarGIF(){
+    $('gif_nome').textContent=$('pName').value.trim();
+    $('gif_idade').textContent=$('pAge').value.trim();
   }
   function montarReceitas(){
     document.querySelectorAll('.rec-sheet').forEach(e=>e.remove());
@@ -232,7 +224,7 @@
   const montarOriginal=window.montarFichaGIF;
   window.montarFichaGIF=function(){
     const r=montarOriginal.apply(this,arguments),c=ceftriaxona();
-    montarGIF(c); montarCartoes(c); montarReceitas();
+    montarGIF(); montarCartoes(c); montarReceitas();
     return r;
   };
 
