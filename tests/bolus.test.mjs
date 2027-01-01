@@ -98,3 +98,16 @@ test('ipratrópio: padrão de 4 mL, volume e tempo personalizados',()=>{
   assert.equal(p.texto,'completar com SF 0,9% até 5 mL, em 10 min');
   assert.ok(calcular({d,modo:d.m[0],amp:d.ap[0],dose:40,opcao:2,dil:'SF 0,9%'}).erro);
 });
+
+test('dose em mg, mL, ampolas ou gotas dá a mesma conta, inclusive quebrada',()=>{
+  const {converter,equivale}=window.BolusDiluicao,d=D.dipirona,[a2,a5]=d.ap;
+  for(const [v,u] of [[1000,'u'],[2,'mL'],[1,'amp']]) assert.equal(converter(d,a2,v,u),1000);
+  assert.equal(equivale(d,a2,1000),'1000 mg = 2 mL = 1 ampola');
+  assert.equal(equivale(d,a2,637),'637 mg = 1,27 mL = 0,637 ampola'); assert.equal(converter(d,a2,1.37,'mL'),685);
+  assert.equal(equivale(d,a2,1500),'1500 mg = 3 mL = 1,5 ampolas'); assert.equal(converter(d,a5,0.35,'amp'),875);
+  assert.equal(converter(d,null,2,'mL'),null); assert.equal(converter(d,a2,null,'mL'),null);
+  const i=D.ipratropio; assert.equal(converter(i,i.ap[0],2,'mL'),40); assert.equal(converter(i,i.ap[0],0.33,'mg'),26);
+  assert.equal(equivale(i,i.ap[0],26),'26 gotas = 1,3 mL (0,325 mg)');
+  assert.match(equivale(D.hidrocortisona,D.hidrocortisona.ap[0],50),/1 mL do reconstituído = 0,5 frasco-ampola/);
+  assert.doesNotMatch(equivale(d,a2,2),/ 0 mL/);
+});
