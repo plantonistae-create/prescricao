@@ -218,3 +218,28 @@
   #reviewOverlay{padding:12px;}
   .review-ciente{font-size:12px; line-height:1.4; padding:10px 12px;}
 }
+
+/* Tema escuro: letras claras sobre fundo escuro em toda a tela. A folha impressa e a prévia seguem brancas. */
+.topbar .kbd,.kbd{color:#46595a;}
+@media screen{
+.dark-mode{color-scheme:dark; --teal:#177470; --teal-dark:#a5d6cf; --danger:#f0938d; --amber:#dd9a4f; --amber-tint:#33291a; --slate:#a9b9b9;}
+.dark-mode .ps-main,.dark-mode .ps-patient{color-scheme:light;}
+.dark-mode .topbar{background:#0a4444;}
+.dark-mode .topbar .desk-top-btn.primary,.dark-mode .atalhos i,.dark-mode.producao .topbar .brand::after,.dark-mode .producao .topbar .brand::after,.dark-mode .producao .topbar h1::after{background:#945712; border-color:#945712; color:#fff;}
+.dark-mode #calcAviso,.dark-mode .desk-toast:not(.warn):not(.error){background:#0f5f5b;}
+.dark-mode .atalhos [data-k=internacao] b,.dark-mode .atalhos .ligado b{color:#fff;}
+.dark-mode .kbd,.dark-mode .topbar .kbd{background:#0d2f2f; color:#cfe6e2; border-color:#3c6b69;}
+.dark-mode input:not([type=checkbox]):not([type=radio]),.dark-mode select,.dark-mode textarea{background:#101a1b; color:var(--ink); border-color:#4a6162;}
+.dark-mode ::placeholder{color:#8fa1a1; opacity:1;}
+.dark-mode .med-chip,.dark-mode .diet-chip:not(.selected){background:#1b2d2d; border-color:#3f6866; color:#cfe6e2;}
+.dark-mode .med-chip:hover,.dark-mode .diet-chip:not(.selected):hover{background:#264140;}
+.dark-mode .btn-ghost,.dark-mode .section-toggle{border-color:#4f8f8a;}
+.dark-mode .btn-teal:hover,.dark-mode .section-toggle:hover,.dark-mode .atalhos [data-k=internacao]:hover,.dark-mode .atalhos .ligado:hover{background:#0f5f5b; border-color:#4f8f8a; color:#fff;}
+.dark-mode .card.collapsible>h2:hover,.dark-mode #patientRibbon .draft-state.saved{color:#a5d6cf;}
+.dark-mode .check-item,.dark-mode .wait-item{border-bottom-color:var(--line);}
+.dark-mode .print-warning{background:#2b2417; color:var(--ink);}
+.dark-mode .review-ok{background:#1b2d2d; border-color:#3f6866;}
+.dark-mode .int-nota:not(:empty){color:#f3dfc2;}
+.dark-mode .card a,.dark-mode .int-janela a{color:#a5d6cf;}
+.dark-mode #ps_rows_prev tr.arrastavel:hover{background:#e9f3f1;}
+}
