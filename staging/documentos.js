@@ -143,7 +143,8 @@
 .rec-topo img{width:60mm; height:auto;}
 .rec-id{margin:5mm 0 4mm; line-height:1.7;}
 .rec-id .linha{display:inline-block; border-bottom:1px solid #000; width:90mm;}
-.rec-itens{flex:1; min-height:0; margin:0; padding:0 0 0 6mm; overflow:hidden;}
+.rec-id{text-transform:uppercase;}
+.rec-itens{flex:1; min-height:0; margin:0; padding:0 0 0 6mm; overflow:hidden; text-transform:uppercase;}
 .rec-itens li{margin-bottom:4.5mm; overflow-wrap:anywhere;}
 .rec-itens b{display:block;}
 .rec-pe{display:flex; align-items:flex-end; justify-content:space-between; gap:6mm;}
