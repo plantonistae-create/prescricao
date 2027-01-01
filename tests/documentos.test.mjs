@@ -55,7 +55,6 @@ test('ficha GIF preenche só nome e idade',()=>{
   assert.deepEqual(ids,['gif_nome','gif_idade']);
   assert.match(html,/DATA:____\/____\/____/);
   assert.match(html,/\(&nbsp;&nbsp;\) 1º Ceftriaxona 1g, EV, de 12\/12h por _______ dias/);
-  assert.ok(!read('index.html').includes('documentos.js'));
 });
 test('ceftriaxona sem dose não inventa gramas',()=>{
   const {D,ctx}=carregar();

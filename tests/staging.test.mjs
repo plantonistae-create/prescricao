@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(new URL('../'+file,import.meta.url),'utf8')
 const html = read('staging.html');
 const bic = read('staging/bic-presets.js');
 
-test('staging: scripts íntegros e isolados da produção',()=>{
+test('staging: scripts íntegros e isolados da produção (que usa app/)',()=>{
   for(const f of ['paciente','manutencao-pediatrica','kcl','bic-presets','bolus-diluicao','documentos','internacao']){
     assert.ok(html.includes('src="./staging/'+f+'.js"'));
     assert.doesNotThrow(()=>new vm.Script(read('staging/'+f+'.js')));

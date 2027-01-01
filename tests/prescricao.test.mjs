@@ -18,8 +18,13 @@ test('JavaScript está sintaticamente íntegro em todos os scripts', () => {
 });
 
 test('a atualização está restrita à prescrição e os novos atalhos são carregados', () => {
-  for(const src of ['./bic-presets.js','./ceftriaxona-card.js','./prescription-word.js'])
-    assert.ok(html.includes('src="'+src+'"'));
+  // cada arquivo entra com a versão do próprio conteúdo: index.html e app/ não podem sair de sincronia
+  const srcs=[...html.matchAll(/(?:src|href)="\.\/([^"?]+)\?v=([0-9a-f]{8})"/g)];
+  for(const f of ['app/app.css','app/paciente.js','app/manutencao-pediatrica.js','app/kcl.js','app/bic-presets.js','app/bolus-diluicao.js',
+    'app/bolus-pediatrico.js','ceftriaxona-card.js','app/prescription-word.js','app/documentos.js','app/internacao.js'])
+    assert.ok(srcs.some(s=>s[1]===f),f);
+  for(const [,f,v] of srcs)assert.equal(createHash('sha1').update(fs.readFileSync(new URL('../'+f,import.meta.url))).digest('hex').slice(0,8),v,f);
+  assert.ok(!/staging/i.test(html));
   for(const name of ['Clopidogrel 75mg comprimido','Paracetamol 500mg comprimido',
     'Brometo de ipratrópio 0,25mg/mL'])
     assert.ok(html.includes(name));
@@ -134,7 +139,7 @@ test('exportação .docx tem partes OOXML válidas e preserva conteúdo especial
 });
 
 test('ceftriaxona anexa cartão extra sem remover a ficha GIF',()=>{
-  assert.match(html,/ids:\s*\['printSheet',\s*'printSheet2',\s*'printSheet3'\]\.concat\(temCeftriaxona\(\)\s*\?\s*\['cefCardSheet'\]/);
+  assert.match(html,/ids:\s*Documentos\.folhas\(\)/); assert.match(read('app/documentos.js'),/cefCardSheet/);
   assert.match(html,/ids:\s*\['gifSheet1',\s*'gifSheet2'\]/);
   assert.match(cef,/ceftriaxona_cartao_original\.pdf/);
   assert.match(cef,/ceftriaxona_pagina_original\.png/);
@@ -160,7 +165,7 @@ test('impressão preenche todas as janelas de ceftriaxona/ECG no próprio clique
     const abrirAbaDeImpressao=cfg=>jobs.push(cfg);
     const setTimeout=fn=>{timers++;assert.equal(abertas.length,janelas,'abas abertas antes dos timers');fn();};
     vm.runInNewContext(fn+'\nabrirImpressaoNovaAba("impressao");',
-      {window,temCeftriaxona:()=>gif,temSolicitacaoECG:()=>ecg,abrirAbaDeImpressao,setTimeout});
+      {window,escapeHtml:x=>x,Documentos:{folhas:()=>['printSheet','printSheet2'].concat(gif?['cefCardSheet']:[]),resumo:()=>''},temCeftriaxona:()=>gif,temSolicitacaoECG:()=>ecg,abrirAbaDeImpressao,setTimeout});
     assert.equal(abertas.length,janelas);
     assert.equal(jobs.length,janelas);
     assert.ok(jobs[0].ids.includes('printSheet'));

@@ -3186,7 +3186,8 @@ window.addEventListener('beforeprint', function(){
   window.deskToast = toast;
 
   function toastUndoMedication(){
-    if(!lastRemovedMedication) return;
+    const r=lastRemovedMedication; lastRemovedMedication=null; // cada aviso devolve a sua medicação
+    if(!r) return;
     let host=q('deskToastHost');
     if(!host){
       host=document.createElement('div');
@@ -3197,12 +3198,11 @@ window.addEventListener('beforeprint', function(){
     const t=document.createElement('div');
     t.className='desk-toast warn';
     const label=document.createElement('span');
-    label.textContent=`${lastRemovedMedication.name || 'Medicação'} removida.`;
+    label.textContent=`${r.name || 'Medicação'} removida.`;
     const b=document.createElement('button');
     b.type='button'; b.className='desk-toast-action'; b.textContent='Desfazer';
     b.onclick=()=>{
-      meds.splice(Math.min(lastRemovedMedication.index,meds.length),0,lastRemovedMedication.item);
-      lastRemovedMedication=null;
+      if(!meds.some(m=>m.id===r.item.id)) meds.splice(Math.min(r.index,meds.length),0,r.item);
       renderMeds(); markDirty(); t.remove();
       toast('Exclusão desfeita.');
     };

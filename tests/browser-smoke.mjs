@@ -11,28 +11,31 @@ const browser=await chromium.launch({headless:true,executablePath:chrome,args:['
 const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
 // a janela de impressão aberta impede o page.pdf() no Chrome atual
 await context.addInitScript(()=>{window.print=()=>{};});
+// imprimir e salvar exigem a declaração do prescritor
+const confirmar=async p=>{await p.locator('#reviewCienteCheck').check();await p.locator('#reviewPrintBtn').click();};
 const page=await context.newPage(),errors=[];
 page.on('pageerror',e=>errors.push('app: '+e.message));
 await page.goto(pathToFileURL(resolve('index.html')).href,{waitUntil:'domcontentloaded'});
 await page.waitForTimeout(800);
-await page.locator('#bicDetails summary').waitFor({state:'visible',timeout:8000});
-assert.equal(await page.locator('#bicDetails').evaluate(el=>el.open),false,'BIC inicia recolhida');
-assert.ok(await page.evaluate(()=>document.getElementById('bicCard')?.previousElementSibling?.querySelector('h2')?.textContent.trim().startsWith('Medicações Isoladas')),'BIC fica depois das medicações isoladas');
-await page.locator('#bicDetails summary').click();
+const bicRecolhida=()=>page.locator('#bicCard').evaluate(el=>el.classList.contains('collapsed'));
+assert.equal(await bicRecolhida(),true,'BIC inicia recolhida');
+assert.ok(await page.evaluate(()=>document.getElementById('bicCard')?.previousElementSibling?.querySelector('h2')?.textContent.trim().startsWith('Preparo pediátrico')),'BIC fica depois do preparo pediátrico');
+await page.locator('#bicCard .section-toggle').click();
 await page.locator('#bicMedicamento').waitFor({state:'visible',timeout:8000});
 await page.locator('#pName').fill('PACIENTE TESTE QA');
 await page.locator('#pAge').fill('44 anos');
 await page.locator('#pDoc').fill('000.000.000-00');
 await page.locator('#bicMedicamento').selectOption('midazolam');
-await page.locator('#bicConcentracao').selectOption('2');
+await page.locator('#bicApresentacao').selectOption({index:1});
+await page.locator('#bicConcentracao').selectOption({index:1});
 await page.locator('#bicVelocidade').fill('1,5');
 await page.locator('#bicAdicionar').click();
 const bicGerada=await page.evaluate(()=>meds.find(m=>/Midazolam — BIC/.test(m.name)));
 assert.ok(bicGerada,'BIC foi adicionada ao estado do formulário');
-assert.match(bicGerada.dose,/2 mg\/mL/);
+assert.match(bicGerada.dose,/mg\/mL/);
 assert.match(bicGerada.aprazoTexto,/1,5 mL\/h/);
-await page.locator('#bicDetails summary').click();
-assert.equal(await page.locator('#bicDetails').evaluate(el=>el.open),false,'BIC recolhe após adição');
+await page.locator('#bicCard .section-toggle').click();
+assert.equal(await bicRecolhida(),true,'BIC recolhe após adição');
 assert.ok(await page.evaluate(()=>meds.some(m=>/Midazolam — BIC/.test(m.name))),'recolher preserva item prescrito');
 await page.locator('#medSearch').fill('Ceftriaxona');
 await page.locator('#medLib .med-chip').filter({hasText:'Ceftriaxona 1g'}).first().click();
@@ -42,7 +45,7 @@ await page.screenshot({path:resolve(dir,'prescricao-1g-bic.png'),fullPage:false}
 // Word é realmente um download e não uma caixa de impressão renomeada.
 await page.locator('.desk-top-actions .desk-top-btn').filter({hasText:'Salvar Word'}).click();
 const pendingDownload=page.waitForEvent('download');
-await page.locator('#reviewPrintBtn').click();
+await confirmar(page);
 const download=await pendingDownload;
 assert.match(download.suggestedFilename(),/\.docx$/);
 await download.saveAs(resolve(dir,'prescricao-qa.docx'));
@@ -52,7 +55,7 @@ await download.saveAs(resolve(dir,'prescricao-qa.docx'));
 const pages=[];
 context.on('page',p=>{if(p!==page)pages.push(p);});
 await page.locator('.desk-top-actions .desk-top-btn.primary').click();
-await page.locator('#reviewPrintBtn').click();
+await confirmar(page);
 await page.waitForTimeout(2400);
 assert.ok(pages.length>=2, 'Esperadas abas independentes para a prescrição e GIF');
 const html1=await pages[0].content(),html2=await pages[1].content();
@@ -115,7 +118,7 @@ await stress.evaluate(()=>{
 });
 await stress.locator('.desk-top-actions .desk-top-btn').filter({hasText:'Salvar Word'}).click();
 const stressDownloadPending=stress.waitForEvent('download');
-await stress.locator('#reviewPrintBtn').click();
+await confirmar(stress);
 const stressDownload=await stressDownloadPending;
 await stressDownload.saveAs(resolve(dir,'prescricao-28-itens.docx'));
 
@@ -133,7 +136,7 @@ async function validarECG(comCeftriaxona){
   }
   const antes=new Set(context.pages());
   await ecgPrescricao.locator('.desk-top-actions .desk-top-btn.primary').click();
-  await ecgPrescricao.locator('#reviewPrintBtn').click();
+  await confirmar(ecgPrescricao);
   const abertas=context.pages().filter(p=>!antes.has(p));
   assert.equal(abertas.length, comCeftriaxona?3:2,'Abertura de prescrição + ECG + GIF quando aplicável');
   const primeira=abertas[0],formularioECG=abertas.at(-1);

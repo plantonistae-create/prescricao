@@ -1,0 +1,207 @@
+/* Interface enxuta. */
+.card.collapsed{padding-top:12px; padding-bottom:12px;}
+.card{scroll-margin-top:110px;}
+
+.med-grupos{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;}
+.med-grupos button{
+  border:1px solid var(--line); background:transparent; color:var(--slate); cursor:pointer;
+  border-radius:4px; padding:6px 10px; font:600 13px 'Barlow Semi Condensed',sans-serif;
+}
+.med-grupos button:hover{border-color:var(--teal); color:var(--teal-dark);}
+.med-grupos button[aria-pressed=true]{background:var(--teal); border-color:var(--teal); color:#fff;}
+
+.fora-lista{margin-top:12px; padding-top:10px; border-top:1px dashed var(--line);}
+.fora-lista>summary,.calc-ajuda>summary{cursor:pointer; font-size:12px; color:var(--slate);}
+
+.med-row{padding:10px 12px;}
+.med-row-head{align-items:center; gap:6px;}
+.med-name-input{min-width:0; color:var(--ink); border-bottom-color:transparent;}
+.med-name-input:hover,.med-name-input:focus{border-bottom-color:var(--line);}
+.med-remover{
+  border:0; background:transparent; color:var(--danger); cursor:pointer;
+  font-size:20px; line-height:1; width:32px; height:32px; border-radius:4px; flex:none;
+}
+.med-remover:hover{background:rgba(180,50,50,.1);}
+.producao .med-grid{grid-template-columns:2fr 1fr 1.4fr;}
+.producao .med-row-bic .med-grid{grid-template-columns:3fr 1fr 2fr;}
+.med-row textarea{
+  width:100%; padding:6px 7px; border:1px solid var(--line); border-radius:4px; resize:vertical;
+  font:12.5px/1.4 'IBM Plex Mono',monospace; color:var(--ink); background:transparent; field-sizing:content;
+}
+.med-preparo{margin-bottom:8px;}
+.med-acoes{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; font-size:12px; color:var(--slate);}
+.med-acoes label:first-of-type{color:var(--ink); font-weight:600;}
+.med-acoes label{display:flex; align-items:center; gap:5px; cursor:pointer;}
+.med-preparar{
+  border:1px solid var(--teal); background:var(--teal); color:#fff; cursor:pointer;
+  border-radius:4px; padding:8px 12px; font:600 14px 'Barlow Semi Condensed',sans-serif;
+}
+.med-link{border:0; background:transparent; color:var(--teal-dark); cursor:pointer; font-size:12px; padding:6px 0;}
+.med-obs-resumo{font-style:italic;}
+.med-extra{margin-top:8px;}
+
+#bolPainel{margin-top:10px; padding:12px; border-radius:5px; background:var(--teal-tint);}
+.calc-grade{display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:0 10px;}
+.calc-grade .field{margin-bottom:10px;}
+.calc-resultado{
+  font-size:13.5px; line-height:1.5; white-space:pre-line; color:var(--ink);
+  border-left:3px solid var(--teal); padding:4px 0 4px 10px; margin:2px 0 12px;
+}
+.calc-cuidados{font-size:12px; color:var(--slate); margin-bottom:6px;}
+.calc-botoes{display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
+.calc-ajuda{font-size:12px; line-height:1.5; color:var(--slate);}
+#manutMensagem:empty,#bicMensagem:empty,#bolMsg:empty,#bolCuidados:empty{display:none;}
+#manutMensagem,#bicMensagem{margin-top:8px;}
+
+.sol-resumo{display:flex; align-items:center; gap:10px; padding:8px 12px;}
+.sol-resumo>div{flex:1; font-size:13px; line-height:1.5;}
+.sol-resumo span{display:block; font-size:12px; color:var(--slate);}
+
+#desktopPreviewColumn .footer-actions{flex-wrap:wrap; justify-content:stretch;}
+#desktopPreviewColumn .footer-actions .btn{flex:1 1 40%; padding:11px 10px;}
+
+#calcAviso{
+  position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:300; max-width:90vw;
+  padding:10px 14px; border-radius:5px; background:var(--teal-dark); color:#fff; font-size:12.5px;
+  opacity:0; visibility:hidden; transition:opacity .15s;
+}
+#calcAviso.visivel{opacity:1; visibility:visible;}
+
+.dark-mode .med-link{color:#b7d8d3;}
+.dark-mode #bolPainel select,.dark-mode .med-row input,.dark-mode .med-row select{color:var(--ink);}
+
+@media (max-width:700px){
+  .producao .med-grid,.producao .med-row-bic .med-grid{grid-template-columns:1fr 1fr;}
+  .producao .med-grid .mini-field:first-child{grid-column:1/-1;}
+}
+@media print{#calcAviso{display:none;}}
+.calc-grade[hidden]{display:none;}
+.calc-grade .field:has(#bolAmp),.calc-grade .field:has(#manutSoro),.calc-grade .field:has(#kclAmp),.calc-grade .field:has(#kclModo){grid-column:span 2;}
+#bolResultado{font-weight:600;}
+
+/* Receituário e dias do antibiótico */
+.atb-dias{display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:2px 0 8px; font-size:12.5px; color:var(--ink);}
+.atb-dias input{width:42px; padding:5px; text-align:center; border:1px solid var(--line); border-radius:4px; font:600 13px 'IBM Plex Mono',monospace; color:var(--ink); background:transparent;}
+.atb-dias input.atb-falta{border-color:var(--amber); border-width:2px;}
+.atb-dias small{color:var(--slate); font-size:11.5px; margin-left:4px;}
+.med-receita{display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-size:12px; color:var(--slate);}
+.med-extra>.med-receita{margin-top:8px;}
+.sol-med-docs{flex-basis:100%; grid-column:1/-1; display:flex; flex-wrap:wrap; gap:4px 14px;}
+@media (max-width:700px){
+  .sol-head{flex-wrap:wrap;}
+  .sol-head select{min-width:0; max-width:100%; flex:1 1 100%;}
+  .sol-med-row{grid-template-columns:minmax(0,1fr) 80px 28px;}
+  .sol-med-row>input{min-width:0;}
+  .sol-med-row .dil-toggle{grid-column:1/-1; grid-row:2;}
+  .sol-card .sol-add-med{flex-wrap:wrap;}
+  .sol-card .sol-add-med input{min-width:0;}
+}
+
+/* Atalhos do topo */
+.atalhos{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px;}
+.atalhos button{position:relative; text-align:left; border:1px solid var(--teal); border-radius:6px; background:var(--teal-tint); padding:12px; cursor:pointer; color:var(--ink); font:12.5px/1.4 Inter,sans-serif;}
+.atalhos button:hover{background:var(--teal-tint-2);}
+.atalhos b{display:block; font:600 16px/1.2 'Barlow Semi Condensed',sans-serif; color:var(--teal-dark); margin-bottom:3px; padding-right:46px;}
+.atalhos i{position:absolute; top:10px; right:10px; font:600 10.5px 'Barlow Semi Condensed',sans-serif; background:var(--amber); color:#fff; border-radius:3px; padding:2px 6px;}
+.atalhos [data-k=internacao]{grid-column:1/-1;}
+.atalhos [data-k=internacao],.atalhos .ligado{background:var(--teal); color:#fff;}
+.atalhos [data-k=internacao]:hover,.atalhos .ligado:hover{background:var(--teal-dark);}
+.atalhos [data-k=internacao] b,.atalhos .ligado b{color:#fff;}
+
+/* Prescrição para internação */
+#internacao{position:fixed; inset:0; z-index:250; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(8,28,28,.55);}
+#internacao.open{display:flex;}
+.int-janela{display:flex; flex-direction:column; width:min(720px,100%); max-height:100%; background:var(--paper); color:var(--ink); border-radius:8px; overflow:hidden;}
+.int-janela header{display:flex; align-items:center; gap:12px; padding:14px 18px 10px;}
+.int-janela header>div{flex:1; min-width:0;}
+.int-janela h2{margin:0; font:600 20px/1.2 'Barlow Semi Condensed',sans-serif; color:var(--teal-dark);}
+.int-janela header p{margin:2px 0 0; font-size:12.5px; color:var(--slate);}
+#intConta{font-size:12.5px; color:var(--slate); white-space:nowrap;}
+#intFechar{border:0; background:none; color:var(--ink); font-size:26px; line-height:1; width:40px; height:40px; cursor:pointer;}
+.int-trilho{height:3px; background:var(--teal-tint-2);} #intBarra{height:100%; width:0; background:var(--teal); transition:width .2s;}
+#intEtapas{list-style:none; margin:0; padding:0 18px; overflow-y:auto; flex:1;}
+#intEtapas li.primeira:not(:first-child){border-top:1px solid var(--line);}
+.int-tit em{flex:none; align-self:center; width:26px; height:26px; border-radius:5px; font:700 17px/26px 'Barlow Semi Condensed',sans-serif; text-align:center;}
+.int-tit em:not(:empty){background:var(--teal); color:#fff;}
+.int-janela header #intLetras{flex:none; display:flex; gap:3px;}
+#intLetras b{width:20px; height:24px; border-radius:3px; background:var(--teal-tint-2); color:var(--teal-dark); font:700 14px/24px 'Barlow Semi Condensed',sans-serif; text-align:center;}
+#intLetras b:nth-child(4){margin-right:7px;} #intLetras .ok{background:var(--teal); color:#fff;}
+.int-tit{display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:11px 0; border:0; background:none; color:var(--ink); text-align:left; cursor:pointer; font:14px/1.4 Inter,sans-serif;}
+.int-tit i{flex:none; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--line); font:600 12px/19px Inter,sans-serif; text-align:center; color:var(--slate);}
+.int-tit b{flex:none; font-weight:600;} .int-tit span{flex:1; min-width:0; font-size:12.5px; color:var(--slate);}
+.feita .int-tit i{background:var(--teal); border-color:var(--teal); color:#fff;} .na .int-tit i{background:none; border-color:var(--line); color:var(--slate);}
+.aberta .int-tit b{color:var(--teal-dark); font-size:16px;} .aberta .int-tit i{border-color:var(--teal); }
+.int-corpo{padding:0 0 16px 68px;}
+.int-corpo p{margin:0 0 10px; font-size:12.5px; line-height:1.5;}
+.int-sub{color:var(--slate);}
+.int-ja{padding:7px 10px; border-radius:4px; background:var(--teal-tint);}
+.int-ops{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
+.int-corpo .diet-chip{font:13.5px/1.3 Inter,sans-serif; padding:9px 13px; min-height:40px;}
+.int-corpo .diet-chip:disabled{opacity:.55; cursor:default;}
+.int-linha{padding:8px 0 10px; border-top:1px solid var(--line);} .int-linha>b{display:block; font-size:13px; margin-bottom:6px;}
+.int-linha>div,.int-campos{display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px;}
+.int-campos{margin:10px 0;} .int-campos label{min-width:0; max-width:100%;}
+.int-corpo label{display:block; font-size:12px; color:var(--slate);}
+.int-corpo input:not([type=checkbox]),.int-corpo select{display:block; box-sizing:border-box; max-width:100%; height:38px; margin-top:3px; padding:0 9px; border:1px solid var(--line); border-radius:4px; background:var(--paper); color:var(--ink); font:14px Inter,sans-serif;}
+.int-dose{flex:1 1 170px;} .int-dose input{width:100%;} .int-dias input,.int-campos input:not([type=checkbox]){width:84px;}
+.int-corpo .int-se{display:flex; align-items:center; gap:7px; min-height:38px; font-size:13px; color:var(--ink);}
+.int-se input{width:17px; height:17px; accent-color:var(--teal);}
+.int-outra{display:flex; gap:8px; margin:8px 0 12px;} .int-outra input{flex:1; min-width:0; margin:0 !important;}
+.int-nota:not(:empty){padding:8px 10px; border-radius:4px; background:var(--amber-tint); color:#4d3210; font-size:12.5px; line-height:1.5;}
+#intAlergia{color:var(--danger) !important; font-weight:600;} #intAlergia:empty{display:none;}
+.int-erro{color:var(--danger); font-weight:600;} .int-erro:empty{display:none;}
+.int-acoes{display:flex; justify-content:space-between; gap:10px; margin-top:14px;} .int-acoes .btn{min-height:42px; padding:0 18px;}
+.int-janela footer{padding:12px 18px; border-top:1px solid var(--line);} #intAplicar{width:100%; min-height:44px;} #intAplicar:disabled{opacity:.5; cursor:default;}
+.dark-mode .int-janela h2,.dark-mode .atalhos b,.dark-mode .aberta .int-tit b{color:#b7d8d3;}
+@media (max-width:700px){
+  .atalhos{grid-template-columns:1fr;}
+  #internacao{padding:0;} .int-janela{height:100%; border-radius:0;} .int-corpo{padding-left:0;} .int-janela header{flex-wrap:wrap;} .int-janela header #intLetras{order:5; flex:1 0 100%;} #intLetras b{flex:1;}
+  .int-corpo input:not([type=checkbox]),.int-corpo select{font-size:16px;}
+}
+@media print{#internacao{display:none !important;}}
+
+#bicEntrando{margin:0 0 12px; padding:10px 12px; border-radius:5px; background:var(--teal-tint); color:var(--ink);}
+#bicEntrando span{display:block; font-size:12.5px; line-height:1.5;}
+#bicEntrando strong{display:block; font-size:17px; font-weight:600; line-height:1.4;}
+#bicReferencia{white-space:pre-line; line-height:1.5; margin-bottom:10px;}
+.bic-topo{align-items:end;}
+#bicReferencia:empty{display:none;}
+
+/* celular estreito: nenhuma seção pode passar da largura da tela */
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr);}
+  .wait-item{flex-wrap:wrap;} .wait-item label{min-width:0;} .wait-item input[type=text]{min-width:0; max-width:100%;}
+  .ins-row>*,.ins-head>*{min-width:0;} .add-custom input{min-width:0;}
+}
+@media (max-width:360px){
+  .wrap{padding-left:8px; padding-right:8px; max-width:100vw; box-sizing:border-box;}
+  .ins-row,.ins-head{grid-template-columns:46px 46px 40px minmax(0,1fr) 26px; gap:4px;}
+  .card{padding-left:12px; padding-right:12px;}
+}
+
+#pedCard [hidden]{display:none;}
+#bpdFontes{font-size:11px;}
+#bpdFontes a{color:var(--teal-dark);}
+.dark-mode #bpdFontes a{color:#b7d8d3;}
+#bpdCorpo .calc-grade{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));}
+#bpdCorpo select{font-size:13px; padding-left:8px;}
+
+/* confirmação do médico antes de imprimir ou salvar */
+.review-ciente{display:flex; gap:10px; align-items:flex-start; margin:0; padding:12px 16px; border-top:1px solid var(--line); background:var(--teal-tint); cursor:pointer; font-size:12.5px; line-height:1.5; color:var(--ink); text-transform:none; letter-spacing:normal; font-weight:400;}
+.review-ciente input{flex:none; width:20px; height:20px; margin:2px 0 0; accent-color:var(--teal);}
+.review-ciente strong{display:block; font:600 14px 'Barlow Semi Condensed',sans-serif; color:var(--teal-dark);}
+.review-ciente em{display:block; font-style:normal; font-weight:600; color:#a3341f;}
+.review-ciente.falta{box-shadow:inset 0 0 0 2px #a3341f;}
+#reviewPrintBtn.aguarda{opacity:.55;}
+.dark-mode .review-ciente{background:#1b2d2d;}
+.dark-mode .review-ciente strong{color:#b7d8d3;}
+.dark-mode .review-ciente em{color:#f0a595;}
+.dark-mode .review-ciente.falta{box-shadow:inset 0 0 0 2px #f0a595;}
+/* a lista rola; confirmação e botões ficam sempre à vista, também no celular */
+#reviewOverlay .desk-modal{display:flex; flex-direction:column; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px);}
+#reviewOverlay .desk-modal>*{flex:none;}
+#reviewOverlay .review-body{flex:0 1 auto; min-height:0;}
+@media (max-width:640px){
+  #reviewOverlay{padding:12px;}
+  .review-ciente{font-size:12px; line-height:1.4; padding:10px 12px;}
+}
