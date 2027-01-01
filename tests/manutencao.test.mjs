@@ -50,3 +50,10 @@ test('manutenção personalizada: fecha o volume, recalcula e recusa o que não 
   assert.equal(M.personalizar(r,{vol:'300',nacl:'0',kml:'0',h:'6'}).k,null);
   for(const x of [{vol:'',nacl:'0',kml:'0',h:'6'},{vol:'300',nacl:'0',kml:'0',h:'7'},{vol:'20',nacl:'15',kml:'5',h:'6'}]) assert.ok(M.personalizar(r,x).erro);
 });
+test('personalizado com KCl exige a ampola',()=>{
+  const r=M.calcular(12,Object.keys(M.SOROS||{sgnacl:1})[0]||'sgnacl',100,4,'');
+  assert.match(M.personalizar(r,{vol:'275',nacl:'0',kml:'2',h:'6'}).erro,/ampola/);
+});
+test('recém-nascido pela idade; o peso só decide sem idade',()=>{
+  for(const [kg,i,e] of [[4,'2 semanas',true],[3.2,'2 meses',false],[3.2,'',true],[3.3,'5 semanas',false]]) assert.equal(M.possivelNeonato(kg,i),e,i);
+});

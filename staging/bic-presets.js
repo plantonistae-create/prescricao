@@ -252,8 +252,16 @@
     $('bicVelocidade').value=''; $('bicDose').value=''; ultimo='taxa';
     trocarApresentacao();
   }
+  /* dose real da velocidade prescrita, também em mcg/kg/min quando houver peso */
+  function textoDose(k,conc,taxa,kg){
+    const cfg=DROGAS[k], mcg=kg && equivalentes(cfg,conc,taxa,kg).find(u=>u[0]==='mcg/kg/min');
+    return !usaPeso(cfg) || kg ? 'Dose: '+fmtDose(doseDaTaxa(cfg,conc,taxa,kg))+' '+cfg.dose+(mcg?' = '+fmtDose(mcg[1])+' mcg/kg/min':'')+
+      (usaPeso(cfg)||mcg?' ('+exato(kg)+' kg)':'') : '';
+  }
+  // velocidade editada na lista: refaz a dose; '' quando não dá para ler
+  const refazerDose=(c,texto)=>{const t=String(texto||'').match(/(\d+(?:[.,]\d+)?)\s*mL\/h/i);return t&&lerTaxa(t[1])?textoDose(c.bic,c.conc,lerTaxa(t[1]),c.kg):'';};
   function adicionarBIC(){
-    const d=ler(), {cfg,a,n,p}=d, msg=$('bicMensagem');
+    const k=$('bicMedicamento').value, d=ler(), {cfg,a,n,p}=d, msg=$('bicMensagem');
     const taxa=lerTaxa($('bicVelocidade').value);
     if(!p){ msg.textContent='Escolha a ampola e a solução, ou informe a quantidade e o volume.'; $('bicApresentacao').focus(); return; }
     if(!taxa){ msg.textContent='Informe a velocidade em mL/h, ou a dose'+(usaPeso(cfg)?' com o peso':'')+', maior que zero.'; $('bicVelocidade').focus(); return; }
@@ -269,11 +277,8 @@
     const m=meds[meds.length-1];
     m.aprazo='__custom__';
     m.aprazoTexto='BIC contínua — '+exato(taxa)+' mL/h';
-    // dose real da velocidade prescrita (já arredondada), também em mcg/kg/min quando houver peso
-    const mcg=d.kg && equivalentes(cfg,p.concentracao,taxa,d.kg).find(u=>u[0]==='mcg/kg/min');
-    const dose=!usaPeso(cfg) || d.kg ? fmtDose(doseDaTaxa(cfg,p.concentracao,taxa,d.kg))+' '+cfg.dose+(mcg?' = '+fmtDose(mcg[1])+' mcg/kg/min':'')+
-      (usaPeso(cfg)||mcg?' ('+exato(d.kg)+' kg)':'')+'' : '';
-    m.obs=dose?'Dose: '+dose:'';
+    m.obs=textoDose(k,p.concentracao,taxa,d.kg);
+    m.calc={bic:k,conc:p.concentracao,kg:d.kg,obs:m.obs,obsSem:''};
     renderMeds();
     $('bicVelocidade').value=''; $('bicDose').value=''; ultimo='taxa';
     mostrar();
@@ -319,7 +324,7 @@
     trocarMedicamento();
     PacienteCalculo.ligarPeso('bicPeso');
   }
-  if(typeof window!=='undefined')window.CalculoBIC={DROGAS,calcularPreparo,doseDaTaxa,taxaDaDose,solucoes,equivalentes};
+  if(typeof window!=='undefined')window.CalculoBIC={refazerDose,DROGAS,calcularPreparo,doseDaTaxa,taxaDaDose,solucoes,equivalentes};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);
   else iniciar();
 })();

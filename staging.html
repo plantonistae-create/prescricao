@@ -1421,17 +1421,17 @@ const MED_LIBRARY = [
 
   // Insulinas
   {name:"Insulina Regular (humana) 100UI/mL", dose:"conforme HGT / prescrição", via:"SC", dil:"", principal:true},
-  {name:"Insulina Regular (humana) 100UI/mL — EV", dose:"conforme protocolo", via:"EV", dil:"diluir em SF 0,9% (bomba de infusão) — cetoacidose/EHH, controle horário", principal:true},
+  {name:"Insulina Regular (humana) 100UI/mL — EV", dose:"conforme protocolo", via:"EV", dil:"diluir em SF 0,9% (bomba de infusão), controle horário", principal:true},
   {name:"Insulina NPH 100UI/mL", dose:"conforme prescrição", via:"SC", dil:"", principal:true},
   {name:"Insulina Glargina 100UI/mL", dose:"conforme prescrição", via:"SC", dil:"", principal:true},
 
   // Emergência / cardio / SNC
-  {name:"Adrenalina 1mg/mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição — anafilaxia", principal:true},
+  {name:"Adrenalina 1mg/mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição", principal:true},
   {name:"Glicose 50% hipertônica", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70", principal:true},
   {name:"Furosemida 10mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"completar 20mL com SF 0,9%, EV lento em 5min", principal:true},
   {name:"Diazepam 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento — não diluir", principal:true},
   {name:"Midazolam 5mg/mL", dose:"1 ampola (3mL), titular", via:"EV", dil:"diluir 1 ampola (15mg/3mL) em 12mL SF 0,9% (1mg/mL), titular lentamente", principal:true},
-  {name:"Sulfato de Magnésio 10%", dose:"conforme protocolo (ex: 4g ataque)", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 20min — eclâmpsia/broncoespasmo grave", principal:true},
+  {name:"Sulfato de Magnésio 10%", dose:"conforme protocolo (ex: 4g ataque)", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 20min", principal:true},
   {name:"Captopril 25mg", dose:"1 comprimido", via:"VO/SL", dil:"via oral ou sublingual, sem diluição", principal:true},
 
   // ==================== abaixo: lista de estoque da farmácia ====================
@@ -1519,7 +1519,7 @@ const MED_LIBRARY = [
   {name:"Deslanosídeo 0,2mg/mL", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Dobutamina 12,5mg/mL", dose:"conforme protocolo (mcg/kg/min)", via:"EV", dil:""},
   {name:"Dopamina 50mg", dose:"conforme protocolo (mcg/kg/min)", via:"EV", dil:""},
-  {name:"Epinefrina 1mg/1mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição — anafilaxia"},
+  {name:"Epinefrina 1mg/1mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição"},
   {name:"Enantato de Noretisterona 50mg/mL + Valerato de Estradiol 5mg/mL", dose:"1 ampola (1mL)", via:"IM", dil:""},
   {name:"Furosemida 20mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"completar 20mL com SF 0,9%, EV lento em 5min"},
   {name:"Glicose 50% 10mL", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70"},
@@ -1545,8 +1545,8 @@ const MED_LIBRARY = [
   {name:"Azitromicina 200mg/5mL suspensão", dose:"conforme prescrição", via:"VO", dil:""},
   {name:"Cefalexina 500mg", dose:"1 cápsula", via:"VO", dil:""},
   {name:"Cefalexina 250mg/5mL suspensão", dose:"conforme prescrição", via:"VO", dil:""},
-  {name:"Ceftriaxona 1g", dose:"1g de 12/12h", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 30min — protocolo GIF", principal:true},
-  {name:"Ceftriaxona 2g", dose:"2g 1x ao dia", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 30min — protocolo GIF", principal:true},
+  {name:"Ceftriaxona 1g", dose:"1g", aprazo:"12/12h", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 30min", principal:true},
+  {name:"Ceftriaxona 2g", dose:"2g", aprazo:"1x ao dia", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 30min", principal:true},
   {name:"Ciprofloxacino 500mg", dose:"1 comprimido", via:"VO", dil:""},
   {name:"Eritromicina 250mg/mL susp.", dose:"conforme prescrição", via:"VO", dil:""},
   {name:"Gentamicina 0,5% colírio", dose:"1 gota conforme prescrição", via:"Oftálmica", dil:""},
@@ -1579,7 +1579,7 @@ const MED_LIBRARY = [
   {name:"Naloxona 0,4mg/mL — ampola 1mL (uso interno da unidade)", dose:"conforme protocolo (reversão de opioide)", via:"EV/IM", dil:""},
   {name:"Petidina 50mg/mL (uso interno da unidade)", dose:"conforme prescrição", via:"EV/IM", dil:""},
   {name:"Proximetacaína colírio (uso interno da unidade)", dose:"1 gota conforme prescrição", via:"Oftálmica", dil:""},
-  {name:"Tramadol 50mg/mL — ampola 1mL (uso interno da unidade)", dose:"1 ampola (1-2mL)", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 30min"},
+  {name:"Tramadol 50mg/mL — ampola 1mL (uso interno da unidade)", dose:"1 ampola (1mL)", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 30min"},
 
   // === ESTOQUE DA FARMÁCIA — PSICOTRÓPICOS COMPRIMIDOS (dispensáveis) ===
   {name:"Ácido Valpróico 500mg", dose:"1 comprimido", via:"VO", dil:""},
@@ -1704,7 +1704,7 @@ function renderLib(){
     chip.className = 'med-chip';
     chip.textContent = '+ ' + nomeCurto(m.name);
     chip.title = [m.name, m.dose, m.via].filter(Boolean).join(' — ');
-    chip.onclick = ()=> SoroKCl.escolher(m) || addMed(m.name, m.dose, m.via, m.dil||'', m.aprazo||'AGORA', m.obs||'');
+    chip.onclick = ()=> SoroKCl.escolher(m) || addMedLib(m);
     lib.appendChild(chip);
   });
   emptyMsg.style.display = filtered.length ? 'none' : 'block';
@@ -1771,8 +1771,33 @@ function viaOptionsFor(via){
 }
 
 function addMed(name, dose='', via='EV', dil='', aprazo='AGORA', obs=''){
-  meds.push({id:'m'+(medSeq++), name, dose, via: viaPrimaria(via), dil, useDil: via==='Nebulização' && !!dil, aprazo, obs, ord: nextOrd()});
+  meds.push({id:'m'+(medSeq++), name, dose, via: viaPrimaria(via), dil, useDil: !!dil && (via==='Nebulização' || !ehCrianca()), aprazo, obs, ord: nextOrd()});
   renderMeds();
+}
+const ehCrianca = ()=> !!window.PacienteCalculo?.crianca();
+
+// Da biblioteca: as doses são de adulto. Na criança a dose com número entra em branco.
+const doseLib = m => ehCrianca() && /\d/.test(m.dose||'') ? '' : (m.dose||'');
+function addMedLib(m){
+  const n = meds.length, dose = doseLib(m);
+  addMed(m.name, dose, m.via||'EV', m.dil||'', m.aprazo||'AGORA', m.obs||'');
+  if(meds.length===n) return;
+  const novo = meds[meds.length-1];
+  if(m.dil) novo.dilVia = novo.via;
+  if(!ehCrianca()) novo.padrao = dose;
+  else if(dose!==(m.dose||'')) PacienteCalculo.avisar('A dose padrão é de adulto. Preencha a dose da criança.');
+  renderMeds();
+}
+
+/* Item calculado: guarda como saiu da conta. Editar à mão tira os números que deixaram de valer. */
+const itemCalculado = x => JSON.stringify(x.base ? [x.base, x.customName, x.customDose, x.aprazo, x.aprazoTexto, x.meds.map(m=>[m.name, m.dose])] : [x.name, x.dose, x.via]);
+function marcarCalculo(s, dados){ s.calc = {...dados, obs: s.obs, sig: itemCalculado(s)}; }
+function conferirCalculo(s){
+  if(!s?.calc || s.calc.editado || itemCalculado(s)===s.calc.sig) return;
+  s.calc.editado = true;
+  if(s.obs===s.calc.obs) s.obs = s.calc.obsSem;
+  PacienteCalculo.avisar('Soro editado depois do cálculo: confira volumes, tempo e mL/h.');
+  renderSolutions();
 }
 
 function addCustomMed(){
@@ -1868,7 +1893,26 @@ function removeMed(id){
 
 function updateMed(id, field, value){
   const m = meds.find(x=>x.id===id);
-  if(m) m[field] = value;
+  if(!m || m[field]===value) return;
+  m[field] = value;
+  if(field==='via' && m.dilVia && m.useDil && !m.prep && value!==m.dilVia){
+    m.useDil = false; PacienteCalculo.avisar('Via alterada: a diluição era para '+m.dilVia+' e foi desmarcada.');
+  }
+  if(m.prep && ['name','dose','via'].includes(field)){
+    if(field==='name') delete m.droga; else m.droga = m.prep.bolMed;
+    delete m.prep; delete m.calc; m.dil = ''; m.useDil = false;
+    PacienteCalculo.avisar('Preparo retirado porque a medicação mudou. Refaça o preparo.');
+    renderMeds();
+  }
+  if(m.calc?.bic){
+    const texto = field==='aprazoTexto' ? CalculoBIC.refazerDose(m.calc, value) : '';
+    if(['name','dose','via','aprazo'].includes(field)) m.calc.editado = true;
+    if(['name','dose','via','aprazo','aprazoTexto'].includes(field) && m.obs===m.calc.obs && m.obs){
+      m.obs = m.calc.editado ? '' : texto; m.calc.obs = m.obs;
+      PacienteCalculo.avisar(m.obs ? 'Dose recalculada pela nova velocidade.' : 'A dose calculada saiu porque a bomba foi editada.');
+      renderMeds();
+    }
+  }
 }
 
 function toggleObsTag(id, tag){
@@ -2006,11 +2050,12 @@ function updateSolutionBase(id, value){
   const [name, dose] = value.split('|');
   s.base.name = name;
   s.base.dose = dose;
+  conferirCalculo(s);
 }
 
 function updateSolutionField(id, field, value){
   const s = solutions.find(x=>x.id===id);
-  if(s) s[field] = value;
+  if(s){ s[field] = value; conferirCalculo(s); }
 }
 
 function addSolMed(solId){
@@ -2020,6 +2065,7 @@ function addSolMed(solId){
   const s = solutions.find(x=>x.id===solId);
   if(!s) return;
   s.meds.push({id:'sm'+(medSeq++), name: val, dose:'', dil:'', useDil:false});
+  conferirCalculo(s);
   input.value = '';
   renderSolutions();
 }
@@ -2028,6 +2074,7 @@ function removeSolMed(solId, medId){
   const s = solutions.find(x=>x.id===solId);
   if(!s) return;
   s.meds = s.meds.filter(m=>m.id!==medId);
+  conferirCalculo(s);
   renderSolutions();
 }
 
@@ -2036,6 +2083,7 @@ function updateSolMed(solId, medId, field, value){
   if(!s) return;
   const m = s.meds.find(x=>x.id===medId);
   if(m) m[field] = value;
+  conferirCalculo(s);
 }
 
 function renderSolLibChips(solId){
@@ -2078,10 +2126,12 @@ function addSolMedFromLib(solId, m){
   s.meds.push({
     id:'sm'+(medSeq++),
     name: m.name,
-    dose: m.dose || '',
+    dose: doseLib(m),
     dil: m.dil || '',
-    useDil: false
+    useDil: false,
+    ...(ehCrianca() ? {} : {padrao: m.dose||''})
   });
+  conferirCalculo(s);
   renderSolutions();
 }
 
@@ -2257,7 +2307,8 @@ function faixaTexto(f){
   else if(!min && max) faixa = `< ${max}`;
   else if(min && !max) faixa = `> ${min}`;
   else return null;
-  let txt = `HGT ${faixa}: ${ui || '0'} UI`;
+  if(!ui) return null; // sem dose, a faixa não sai: 0 UI seria uma ordem que ninguém escreveu
+  let txt = `HGT ${faixa}: ${ui} UI`;
   if((f.obs||'').trim()) txt += ` (${f.obs.trim()})`;
   return txt;
 }
@@ -3571,7 +3622,7 @@ window.addEventListener('beforeprint', function(){
         searchItems.push({
           type:'Medicação', title:m.name, sub:[m.dose,m.via].filter(Boolean).join(' · '),
           keywords:[m.name,m.dose,m.via].filter(Boolean).join(' '),
-          action:()=>SoroKCl.escolher(m)||addMed(m.name,m.dose||'',m.via||'EV',m.dil||'')
+          action:()=>SoroKCl.escolher(m)||addMedLib(m)
         });
       });
     }catch(e){}
@@ -3674,7 +3725,19 @@ window.addEventListener('beforeprint', function(){
       issues.push({msg:'Nome do paciente não informado.',el:q('pName')});
     }
 
+    const PC=window.PacienteCalculo, crianca=!!PC?.crianca(), kg=window.ManutencaoPediatrica?.lerPeso(q('pPeso')?.value)||null;
     if(!(q('pAge')?.value||'').trim()) issues.push({msg:'Idade não informada.',el:q('pAge')});
+    else if(PC && PC.idade()===null) issues.push({msg:'Idade não reconhecida. Escreva, por exemplo, "5 anos", "8 meses" ou "10 dias".',el:q('pAge')});
+    if(crianca && !kg && (solutions.length || meds.some(m=>!/Nebuliza|Inalat/i.test(m.via||'')))) issues.push({msg:'Criança sem peso informado.',el:q('pPeso')});
+    // cálculo feito com dados que mudaram depois
+    const br=n=>String(n).replace('.',',')+' kg';
+    meds.concat(solutions).forEach(x=>{
+      const c=x.calc, nome=x.base ? (x.customName||x.base.name) : x.name;
+      if(c?.editado) issues.push({msg:`${nome}: editado depois do cálculo. Confira volumes, tempo e velocidade.`});
+      if(c?.kg && c.kg!==kg) issues.push({msg:`${nome}: calculado com ${br(c.kg)}, mas o peso atual é ${kg?br(kg):'em branco'}. Refaça o cálculo.`});
+      if(typeof c?.crianca==='boolean' && PC?.idade()!==null && c.crianca!==crianca) issues.push({msg:`${nome}: preparado como ${c.crianca?'criança':'adulto'}, mas a idade atual é de ${crianca?'criança':'adulto'}.`});
+      (x.base ? x.meds : [x]).forEach(m=>{ if(crianca && m.padrao && m.dose===m.padrao && /\d/.test(m.dose)) issues.push({msg:`${m.name}: dose padrão de adulto em criança (${m.dose}).`}); });
+    });
     const dt=(q('pDate')?.value||'').trim(), pd=dt.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
     const dv=pd && new Date(+pd[3],+pd[2]-1,+pd[1]);
     if(!dv || dv.getDate()!==+pd[1] || dv.getMonth()!==+pd[2]-1) issues.push({msg:dt?`Data inválida: ${dt}.`:'Data não informada.',el:q('pDate')});
@@ -3682,7 +3745,7 @@ window.addEventListener('beforeprint', function(){
     if(q('insulinaCheck')?.checked){
       insulinaEscala.forEach((f,i)=>{
         if(!(f.min||'').trim() && !(f.max||'').trim()) issues.push({msg:`Insulina conforme HGT: faixa ${i+1} sem valores (não sairá na folha).`});
-        else if(!(f.ui||'').trim()) issues.push({msg:`Insulina conforme HGT: ${faixaTexto(f).split(':')[0]} sem dose (sairá 0 UI).`});
+        else if(!(f.ui||'').trim()) issues.push({msg:`Insulina conforme HGT: ${faixaTexto({...f,ui:'0'}).split(':')[0]} sem dose (não sairá na folha).`});
       });
       if(window.PacienteCalculo?.crianca()) issues.push({msg:'Insulina conforme HGT: a escala padrão é de adulto.'});
     }
@@ -3693,6 +3756,8 @@ window.addEventListener('beforeprint', function(){
       if(!(m.via||'').trim()) issues.push({msg:`${m.name||'Medicação '+(idx+1)}: via não informada.`});
       const ap=(m.aprazo==='__custom__' ? m.aprazoTexto : m.aprazo);
       if(!(ap||'').trim()) issues.push({msg:`${m.name||'Medicação '+(idx+1)}: aprazamento/frequência não informado.`});
+      const int=String(m.dose||'').match(/\d+\s*\/\s*\d+\s*h|\d\s*x\s*ao dia/i);
+      if(int && int[0].replace(/\s/g,'')!==String(ap||'').replace(/\s/g,'')) issues.push({msg:`${m.name}: a dose diz "${int[0]}" e o aprazamento diz "${ap}".`});
       if(m.useDil && !(m.dil||'').trim()) issues.push({msg:`${m.name||'Medicação '+(idx+1)}: diluição ativada, mas o campo está vazio.`});
     });
 

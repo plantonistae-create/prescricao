@@ -57,3 +57,8 @@ test('ficha GIF preenche só nome e idade',()=>{
   assert.match(html,/\(&nbsp;&nbsp;\) 1º Ceftriaxona 1g, EV, de 12\/12h por _______ dias/);
   assert.ok(!read('index.html').includes('documentos.js'));
 });
+test('ceftriaxona sem dose não inventa gramas',()=>{
+  const {D,ctx}=carregar();
+  const ler=dose=>{ctx.meds.splice(0,9,{id:'a',name:'Ceftriaxona 1g',via:'EV',dose,aprazo:'12/12h'});return D.ceftriaxona().g;};
+  assert.deepEqual(['','50 mg/kg','1 frasco-ampola','2 frascos','800 mg'].map(ler),['','','1','2','0,8']);
+});

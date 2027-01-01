@@ -293,7 +293,7 @@
       const lib=MED_LIBRARY.concat(customMedLibrary).find(m=>m.name===o.nome), n=meds.length;
       addMed(o.nome,x.dose.trim(),o.via||lib?.via||'EV',crianca?'':lib?.dil||'',x.ap,x.usaSe?o.se:'');
       if(meds.length===n)return;
-      const m=meds[meds.length-1];
+      const m=meds[meds.length-1]; if(!crianca&&m.dose)m.padrao=m.dose;
       if(!APRAZO_OPTS.includes(x.ap)){m.aprazo='__custom__';m.aprazoTexto=x.ap;}
       if(parseInt(x.dias,10)>0)m.atbDias=String(parseInt(x.dias,10));
     }else if(o.k==='soro'){

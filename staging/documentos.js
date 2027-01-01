@@ -98,21 +98,23 @@
     };
     return ler(x.aprazo)||ler(x.m.dose);
   }
+  // só a dose escrita vale; "1 frasco" usa a massa do nome. Sem dose, o cartão sai em branco.
   function gramas(m){
-    for(const t of [m.dose,m.name]){
+    const fr=norm(m.dose).trim().match(/^(\d+)\s*(?:frascos?|ampolas?|fa\b)/);
+    for(const t of fr?[m.dose,m.name]:[m.dose]){
       const p=norm(t).match(/(\d+(?:[.,]\d+)?)\s*(mg|g)\b(?!\s*\/)/);
       if(p){
         // "1.000 mg": ponto de milhar
         const n=Number(/^\d+\.\d{3}$/.test(p[1])?p[1].replace('.',''):p[1].replace(',','.'));
-        return p[2]==='mg'?n/1000:n;
+        return (p[2]==='mg'?n/1000:n)*(fr&&t===m.name?Number(fr[1]):1);
       }
     }
     return 0;
   }
   const br=n=>String(Math.round(n*1000)/1000).replace('.',',');
-  function ceftriaxona(){
-    const x=todas().find(x=>/ceftriaxona/.test(norm(x.m.name)));
-    if(!x)return null;
+  const ceftriaxonas=()=>todas().filter(x=>/ceftriaxona/.test(norm(x.m.name))).map(cartao);
+  const ceftriaxona=()=>ceftriaxonas()[0]||null;
+  function cartao(x){
     const g=gramas(x.m),h=intervalo(x);
     return {g:g?br(g):'',h,freq:h===24?'1x ao dia':h?h+'/'+h+'h':'',dias:total(x.m),dia:dia(x.m),m:x.m};
   }
@@ -195,17 +197,18 @@
     });
     return `<div class="cef-folha">${img}${html}</div>`;
   }
-  function montarCartoes(c){
+  function montarCartoes(cs){
     const base=$('cefCardSheet'); if(!base)return;
     document.querySelectorAll('.cef-extra').forEach(e=>e.remove());
     const img=base.querySelector('img').outerHTML;
-    base.innerHTML=c?folhaCartao(c,img,0):img;
-    // mais de 7 dias não cabem na tabela: continua em outra folha
-    for(let i=7;c&&c.dias&&i<Math.min(c.dias-c.dia+1,42);i+=7){
+    base.innerHTML=cs.length?folhaCartao(cs[0],img,0):img;
+    // um cartão para cada ceftriaxona; mais de 7 dias não cabem na tabela e continuam em outra folha
+    let n=1;
+    cs.forEach((c,j)=>{for(let i=j?0:7;i===0||c.dias&&i<Math.min(c.dias-c.dia+1,42);i+=7){
       const f=document.createElement('div');
-      f.id='cefCardSheet'+(i/7+1); f.className='gif-sheet doc-anexo cef-extra';
+      f.id='cefCardSheet'+(++n); f.className='gif-sheet doc-anexo cef-extra';
       f.innerHTML=folhaCartao(c,img,i); document.body.appendChild(f);
-    }
+    }});
   }
   // O restante da ficha é preenchido à mão pelo médico, enfermagem e farmácia.
   function montarGIF(){
@@ -228,7 +231,7 @@
 
   const montarOriginal=window.montarFichaGIF;
   window.montarFichaGIF=function(){
-    const r=montarOriginal.apply(this,arguments),c=ceftriaxona();
+    const r=montarOriginal.apply(this,arguments),c=ceftriaxonas();
     montarGIF(); montarCartoes(c); montarReceitas();
     return r;
   };

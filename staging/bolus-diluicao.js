@@ -122,6 +122,8 @@
     r.aspirar=dose/conc; r.unidades=Math.ceil(dose/amp.qtd-1e-9);
     if(modo.so&&(modo.so==='crianca')!==crianca)r.erro='Este modo é só para '+(modo.so==='crianca'?'criança':'adulto')+'.';
     if(crianca&&!kg&&!modo.neb)r.erro='Informe o peso da criança.';
+    const MINIMO='Dose pequena demais para medir neste preparo. Confira a dose ou dilua mais.';
+    if(!r.erro&&fml(r.aspirar)==='0')r.erro=MINIMO;
     // preparo
     const rec=amp.po?'reconstituir cada frasco-ampola com '+amp.po+(amp.vf?' até o volume final de '+fmt(amp.ml)+' mL; ':', '+fmt(amp.ml)+' mL; '):'';
     if(modo.neb){
@@ -149,6 +151,7 @@
       if(r.aspirar>=e.opcao)r.erro='O volume da medicação ('+fmt(r.aspirar)+' mL) não cabe em '+fmt(e.opcao)+' mL. Escolha um volume maior.';
       r.texto=rec+'aspirar '+fml(r.aspirar)+' mL e completar com '+e.dil+' até '+fmt(e.opcao)+' mL';
     }
+    if(!r.erro&&fml(r.volume)==='0')r.erro=MINIMO;
     r.conc=dose/r.volume;
     // tempo
     const quanto=e.tempo?e.tempoTexto||fmt(e.tempo)+' min':'';
@@ -269,7 +272,8 @@
     const dil=(e.modo.via==='EV'?e.modo.t+': ':'')+r.texto;
     const alvo=meds.find(m=>m.id===alvoId); if(!alvo)return;
     const prep={}; CAMPOS.forEach(id=>prep[id]=$(id).value);
-    Object.assign(alvo,{name:nome,dose,via:e.modo.via,dil,useDil:true,prep});
+    Object.assign(alvo,{name:nome,dose,via:e.modo.via,dil,useDil:true,prep,calc:{crianca:e.crianca,kg:e.crianca&&!e.modo.neb?e.kg:null}});
+    delete alvo.padrao; delete alvo.dilVia;
     fechar(); PacienteCalculo.avisar('Preparo de '+e.d.n+' incluído. Revise o aprazamento.');
   }
   // valores guardados na medicação para reabrir o preparo como foi feito
@@ -277,7 +281,7 @@
   function fechar(){alvoId=null; painel.remove(); renderMeds();}
   const achar=(nome,via='EV')=>D.ipratropio.re.test(String(nome||'').trim())&&/Nebuliza|Inalat/i.test(via)?'ipratropio':/ — BIC|gotas|xarope|elixir|oral|comprimido|nebuliza/i.test(nome)||!/EV|IM|SC/.test(via)?undefined:Object.keys(D).find(k=>D[k].re.test(String(nome||'').trim()));
   // Depois de preparada, a medicação guarda de qual droga veio (o nome passa a trazer a ampola).
-  const chave=m=>m.prep&&D[m.prep.bolMed]&&String(m.name).startsWith(D[m.prep.bolMed].n)&&(D[m.prep.bolMed].mg?/Nebuliza|Inalat/:/EV|IM|SC/).test(m.via)?m.prep.bolMed:achar(m.name,m.via);
+  const chave=m=>m.prep&&D[m.prep.bolMed]&&String(m.name).startsWith(D[m.prep.bolMed].n)&&(D[m.prep.bolMed].mg?/Nebuliza|Inalat/:/EV|IM|SC/).test(m.via)?m.prep.bolMed:achar(m.name,m.via)||(D[m.droga]&&!D[m.droga].mg&&String(m.name).startsWith(D[m.droga].n)&&/EV|IM|SC/.test(m.via)?m.droga:undefined);
   // Botão mostrado em cada medicação isolada reconhecida.
   function botao(m){
     return chave(m)?'<button type="button" class="med-preparar" aria-expanded="'+(alvoId===m.id)+'" onclick="BolusDiluicao.abrir(\''+m.id+'\')">'+(m.prep?'Alterar preparo':chave(m)==='ipratropio'?'Preparo da nebulização':'Preparo: bolus, infusão, IM…')+'</button>':'';
@@ -287,12 +291,12 @@
     const m=meds.find(x=>x.id===id),k=m&&chave(m); if(!k)return;
     const p=m.prep&&m.prep.bolMed===k?m.prep:null, d=D[k];
     alvoId=id; renderMeds();
-    $('bolMed').value=k; $('bolPaciente').value=p?p.bolPaciente:PacienteCalculo.crianca()?'crianca':'adulto';
+    $('bolMed').value=k; $('bolPaciente').value=p&&PacienteCalculo.idade()===null?p.bolPaciente:PacienteCalculo.crianca()?'crianca':'adulto';
     trocarMed();
     const via=d.m.findIndex(x=>x.via===m.via); $('bolModo').value=p?p.bolModo:String(Math.max(via,0)); trocarModo();
     if(p){
       // o peso vale o do paciente hoje, não o guardado
-      CAMPOS.slice(1).forEach(c=>{if(c!=='bolModo'&&c!=='bolPeso')if(p[c]!==undefined)$(c).value=p[c];});
+      CAMPOS.slice(1).forEach(c=>{if(!['bolModo','bolPeso','bolPaciente'].includes(c))if(p[c]!==undefined)$(c).value=p[c];});
       // preparo salvo antes do tempo personalizado
       if(p.bolTempoModo===undefined)p.tempoManual?$('bolTempoModo').value='manual':tempoPadrao();
     }

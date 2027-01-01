@@ -30,7 +30,12 @@
     const t = String(idade||'').toLowerCase();
     const dias = t.match(/(\d+)\s*(?:dias?|d)\b/);
     const temMesOuAno = /\d\s*(?:m[eê]s|meses|m\b|anos?|a\b)/.test(t);
-    return kg<3.5 || /\brn\b|rec[eé]m/.test(t) || (!!dias && !temMesOuAno && Number(dias[1])<=28);
+    const sem = t.match(/(\d+)\s*sem/);
+    if(/\brn\b|rec[eé]m/.test(t)) return true;
+    if(temMesOuAno) return false;
+    if(dias || sem) return (dias?Number(dias[1]):0)+(sem?Number(sem[1])*7:0)<=28;
+    // sem idade em dias, meses ou anos, o peso muito baixo é a única pista
+    return kg<3.5 && !/^\d/.test(t);
   }
   function calcular(kg, tipo, percentual, etapas, kcl=''){
     const soro = SOROS[tipo];
@@ -56,13 +61,15 @@
     if(!vol || !h || nacl===null || kml===null) return {erro:'Preencha volume, NaCl, KCl e tempo (use 0 para tirar).'};
     if(vol>3000) return {erro:'Confira o volume da etapa.'};
     if(h>r.horas) return {erro:'O tempo ('+fmt(h)+'h) não cabe no intervalo de '+r.horas+' em '+r.horas+' horas.'};
+    if(kml && !r.k) return {erro:'Escolha a ampola de KCl em "Potássio", ou deixe o KCl em 0.'};
     const base=Math.round((vol-nacl-kml)*10)/10;
     if(base<=0) return {erro:'NaCl e KCl passam do volume da etapa.'};
-    const k=kml ? r.k || KCL['19'] : null;
+    const k=kml ? r.k : null;
     return {...r, pers:true, porEtapa:vol, nacl, k, kml, base, h, dia:Math.round(vol*r.etapas*10)/10, taxa:Math.round(vol/h*10)/10,
       potassio:k ? kml*k.mEq : 0, glicose:base*r.soro.glic/100*r.etapas,
       sodio:((r.soro.na||0)*base/1000+nacl*NA_POR_ML_NACL20)/vol*1000, teto:false};
   }
+  const neonato = kg => possivelNeonato(kg, $('pAge')?.value);
   const campos = () => ({vol:$('manutVol').value, nacl:$('manutNacl').value, kml:$('manutKml').value, h:$('manutH').value});
   const personalizado = () => $('manutPreparo').value==='p';
   function padraoNosCampos(r){
@@ -73,6 +80,7 @@
     if(kg===null) return null;
     const r=calcular(kg, $('manutSoro').value,
       Number($('manutPercentual').value), Number($('manutEtapas').value), $('manutKcl').value);
+    if(neonato(kg) && !personalizado()) return {kg, r:{erro:'Até 28 dias de vida, Holliday-Segar não se aplica. Em "Preparo", escolha Personalizado e preencha o volume.'}};
     return {kg, r:personalizado() ? personalizar(r, campos()) : r};
   }
   const partes = r => [r.soro.nome+' '+fmt(r.base)+' mL'].concat(r.nacl ? 'NaCl 20% '+fmt(r.nacl)+' mL' : [], r.k ? r.k.nome+' '+fmt(r.kml)+' mL' : []);
@@ -107,6 +115,7 @@
     s.aprazoTexto=(r.etapas===1 ? '1 etapa de '+fmt(r.porEtapa)+' mL, correr em '+fmt(r.h)+'h' : 'de '+r.horas+' em '+r.horas+' horas ('+r.etapas+' etapas de '+fmt(r.porEtapa)+' mL), cada etapa em '+fmt(r.h)+'h')+
       ', a '+fmt(r.taxa)+' mL/h';
     s.obs='Manutenção'+(r.pers ? '' : (r.percentual===100?'':' '+r.percentual+'%')+' — Holliday-Segar')+', peso '+fmt(kg,3)+' kg';
+    marcarCalculo(s,{kg,obsSem:'Manutenção'});
     renderSolutions();
     mostrar();
     msg.textContent='Soro de manutenção adicionado. Revise antes de imprimir.';
@@ -128,15 +137,18 @@
       '<div id="manutMensagem" class="card-note" role="status" aria-live="polite"></div>'+
       '<details class="calc-ajuda"><summary>Como é calculado</summary>Holliday-Segar: 100 mL/kg até 10 kg, + 50 mL/kg de 10 a 20 kg, + 20 mL/kg acima de 20 kg, por dia (teto 2.400 mL). Vale a partir de 28 dias de vida. Potássio: 2 mEq para cada 100 mL.</details>';
     // mudar a receita volta os campos personalizados ao padrão novo, para não sobrar número do cálculo anterior
+    let eraNeo=false;
     const refazer=()=>{
       const kg=lerPeso($('manutPeso').value), p=personalizado(); $('manutPers').hidden=!p;
-      if(p&&kg!==null)padraoNosCampos(calcular(kg,$('manutSoro').value,Number($('manutPercentual').value),Number($('manutEtapas').value),$('manutKcl').value));
+      eraNeo=kg!==null&&neonato(kg);
+      if(p&&eraNeo)['manutVol','manutNacl','manutKml','manutH'].forEach(id=>{$(id).value='';});
+      else if(p&&kg!==null)padraoNosCampos(calcular(kg,$('manutSoro').value,Number($('manutPercentual').value),Number($('manutEtapas').value),$('manutKcl').value));
       mostrar();
     };
     $('manutPeso').addEventListener('input',refazer);
     ['manutSoro','manutKcl','manutEtapas','manutPercentual','manutPreparo'].forEach(id=>$(id).addEventListener('change',refazer));
     ['manutVol','manutNacl','manutKml','manutH'].forEach(id=>$(id).addEventListener('input',mostrar));
-    $('pAge')?.addEventListener('input',mostrar);
+    $('pAge')?.addEventListener('input',()=>{const kg=lerPeso($('manutPeso').value);kg!==null&&neonato(kg)!==eraNeo?refazer():mostrar();});
     $('manutAdicionar').addEventListener('click',adicionar);
     PacienteCalculo.ligarPeso('manutPeso');
     mostrar();
