@@ -5,8 +5,11 @@ import vm from 'node:vm';
 const window={};
 vm.runInNewContext(fs.readFileSync(new URL('../staging/bolus-diluicao.js',import.meta.url),'utf8'),{window,document:{readyState:'loading',addEventListener(){}}});
 const {D,calcular,achar,num}=window.BolusDiluicao;
+// passos numerados de volta à frase corrida, para conferir só números e materiais
+const frase=t=>t.replace(/; \d\) completar com/g,' e completar com').replace(/até dar/g,'até').replace(/ mL no total/g,' mL').replace(/ \(fica /g,' (').replace(/; \d\) (?:aplicar|correr) (?:tudo )?(em|só)/g,(m,a)=>a==='em'?', em':'; administrar').replace(/ dessa mistura em/g,' mL, em').replace(/ mL mL/g,' mL').replace(/\b\d\) /g,'').replace(/água destilada/g,'AD').replace(/misturar (\d+ [^(]+\([^)]+\)) com/,'diluir $1 em');
+const F=r=>{if(r.texto)r.texto=frase(r.texto);return r;};
 const c=(k,dose,o={})=>{const d=D[k],modo=d.m[o.m||0];
-  return calcular({d,modo,amp:d.ap[o.a||0],dose,crianca:!!o.kg&&!o.adulto,kg:o.kg||null,opcao:o.op??(modo.concs||modo.vols||[null])[0],dil:(modo.dils||[])[0],tempo:o.t||null});};
+  return F(calcular({d,modo,amp:d.ap[o.a||0],dose,opcao:o.op??(modo.concs||modo.vols||[null])[0],dil:(modo.dils||[])[0],tempo:o.t||null}));};
 test('dipirona: 1 g em 20 ou 10 mL, 5 min por padrão e no mínimo 2',()=>{
   const r=c('dipirona',1000); assert.equal(r.aspirar,2); assert.equal(r.tmin,2); assert.match(r.texto,/aspirar 2 mL e completar com SF 0,9% até 20 mL, em 5 min/);
   assert.match(c('dipirona',1000,{op:10}).texto,/até 10 mL/);
@@ -15,13 +18,11 @@ test('dipirona: 1 g em 20 ou 10 mL, 5 min por padrão e no mínimo 2',()=>{
 });
 test('velocidades máximas',()=>{
   assert.equal(c('furosemida',20).tmin,5); assert.equal(c('furosemida',40).tmin,10);
-  assert.equal(c('furosemida',10,{kg:5}).tmin,4);
-  assert.equal(c('diazepam',10).tmin,2); assert.equal(c('diazepam',3,{kg:10}).tmin,1.5);
-  assert.equal(c('fenobarbital',200,{kg:10}).tmin,20);
+  assert.equal(c('diazepam',10).tmin,2);
   assert.equal(c('composto',5).tmin,5);
 });
 test('fenitoína: concentração mínima, teto e velocidade',()=>{
-  const r=c('fenitoina',1000,{kg:70,adulto:true}); assert.equal(r.aspirar,20); assert.equal(r.tmin,20); assert.equal(r.taxa,300);
+  const r=c('fenitoina',1000,{}); assert.equal(r.aspirar,20); assert.equal(r.tmin,20); assert.equal(r.taxa,300);
   assert.equal(c('fenitoina',250,{op:100}).erro,undefined);
   assert.deepEqual([...D.fenitoina.m[0].dils],['SF 0,9%']);
 });
@@ -29,11 +30,10 @@ test('ampola diluída por inteiro e dose parcial',()=>{
   assert.match(c('morfina',3).texto,/diluir 1 ampola \(1 mL\) em 9 mL de AD \(1 mg\/mL\); administrar 3 mL/);
   assert.match(c('morfina',2,{a:1}).texto,/sem diluir/);
   assert.match(c('fentanil',50).texto,/em 8 mL de SF 0,9% \(10 mcg\/mL\); administrar 5 mL/);
-  assert.match(c('adrenalina',0.1,{m:2,kg:10}).texto,/em 9 mL de SF 0,9% \(0,1 mg\/mL\); administrar 1 mL/);
 });
-test('modo de PCR separa adulto e criança; criança exige peso',()=>{
-  assert.ok(c('adrenalina',0.1,{m:1,kg:10}).erro); assert.ok(c('adrenalina',1,{m:2}).erro);
-  const d=D.dipirona; assert.match(calcular({d,modo:d.m[0],amp:d.ap[0],dose:300,crianca:true,kg:null,opcao:20,dil:'SF 0,9%'}).erro,/peso/);
+test('preparo comum não usa idade nem peso; criança fica na aba própria',()=>{
+  const src=fs.readFileSync(new URL('../staging/bolus-diluicao.js',import.meta.url),'utf8');
+  assert.ok(!/bolPeso|bolPaciente|volCrianca/.test(src)); assert.ok(D.adrenalina.m.every(m=>!/criança/.test(m.t)));
 });
 test('o médico decide a dose: nada de dose sugerida, máxima ou fonte',()=>{
   for(const [k,d] of Object.entries(D)){ assert.equal(d.ad,undefined,k); assert.equal(d.pd,undefined,k); assert.ok(!/máx/i.test(d.c||''),k); }
@@ -59,16 +59,15 @@ test('leitura de números',()=>{assert.equal(num('1.200.000'),1200000);assert.eq
 
 test('correções da revisão de fontes',()=>{
   assert.match(c('hidrocortisona',500,{a:1}).texto,/em 10 min/); assert.match(c('hidrocortisona',100).texto,/em 2 min/);
-  assert.match(c('benzatina',600000).texto,/diluente próprio \(AD\) até o volume final de 4 mL; aplicar 2 mL/);
+  assert.match(c('benzatina',600000).texto,/diluente próprio \(AD\) até 4 mL; aplicar 2 mL/);
   assert.equal(c('petidina',50).tmin,3); assert.ok(D.petidina.m.every(m=>m.t!=='Infusão'));
-  assert.equal(c('fentanil',20,{kg:10}).tmin,2);
-  assert.match(c('amiodarona',300,{m:1,op:20}).texto,/SG 5% até 20 mL, em bolus/);
+  assert.match(c('amiodarona',300,{m:1,op:20}).texto,/SG 5% até 20 mL; aplicar tudo de uma vez \(bolus\)/);
 });
 
 test('diluentes: próprio, só fisiológico, só glicosado e água destilada',()=>{
   const dils=k=>[...new Set(D[k].m.flatMap(m=>m.dils||[]))].sort().join();
-  assert.match(c('omeprazol',40).texto,/diluente próprio, 10 mL/);
-  assert.match(c('metilprednisolona',500).texto,/diluente próprio, 8 mL/);
+  assert.match(c('omeprazol',40).texto,/10 mL de diluente próprio/);
+  assert.match(c('metilprednisolona',500).texto,/8 mL de diluente próprio/);
   assert.equal(dils('amiodarona'),'SG 5%'); assert.equal(dils('fenitoina'),'SF 0,9%'); assert.equal(dils('hidralazina'),'AD,SF 0,9%');
   assert.match(dils('dipirona'),/AD/);
 });
@@ -92,10 +91,10 @@ test('tempo personalizado: minutos, horas e segundos, sem mudar o padrão',()=>{
 test('ipratrópio: padrão de 4 mL, volume e tempo personalizados',()=>{
   const nome='Brometo de ipratrópio 0,25mg/mL (solução para nebulização / Atrovent)';
   assert.equal(achar(nome,'Nebulização'),'ipratropio'); assert.equal(achar(nome,'EV'),undefined);
-  const r=c('ipratropio',40); assert.equal(r.aspirar,2); assert.equal(r.texto,'completar com SF 0,9% até 4 mL');
-  assert.equal(c('ipratropio',20,{kg:12}).aspirar,1);
+  const r=c('ipratropio',40); assert.equal(r.aspirar,2); assert.match(r.texto,/^colocar 40 gotas \(2 mL\) no nebulizador e completar com SF 0,9% até 4 mL; /);
+  assert.equal(c('ipratropio',20).aspirar,1);
   const d=D.ipratropio,p=calcular({d,modo:d.m[0],amp:d.ap[0],dose:40,opcao:5,dil:'SF 0,9%',tempo:10,tempoTexto:'10 min'});
-  assert.equal(p.texto,'completar com SF 0,9% até 5 mL, em 10 min');
+  assert.equal(p.texto,'1) colocar 40 gotas (2 mL) no nebulizador; 2) completar com SF 0,9% até dar 5 mL no total; 3) fazer a nebulização em 10 min');
   assert.ok(calcular({d,modo:d.m[0],amp:d.ap[0],dose:40,opcao:2,dil:'SF 0,9%'}).erro);
 });
 

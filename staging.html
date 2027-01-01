@@ -880,6 +880,11 @@
       </details>
     </div>
 
+    <div class="card" id="pedCard" data-recolhido>
+      <h2>Bolus pediátrico</h2>
+      <div id="pedForm"></div>
+    </div>
+
     <div class="card" id="bicCard" data-recolhido>
       <h2>Infusão contínua (BIC)</h2>
       <div id="bicList"></div>
@@ -3439,6 +3444,7 @@ window.addEventListener('beforeprint', function(){
       else if(title.startsWith('soluções')) n=solutions.filter(s=>!s.manutencao).length;
       else if(title.startsWith('soro de manutenção')) n=solutions.filter(s=>s.manutencao).length;
       else if(title.startsWith('medicações')) n=meds.filter(m=>!ehBIC(m)).length;
+      else if(title.startsWith('bolus pediátrico')) n=meds.filter(m=>m.prep?.ped).length;
       else if(title.startsWith('infusão contínua')) n=meds.filter(ehBIC).length;
       else if(title.startsWith('observação geral')) n=(q('generalObs')?.value||'').trim()?1:0;
       else if(title.startsWith('medidas')) n=medidas.filter(x=>x.checked).length + (q('insulinaCheck')?.checked?1:0);
@@ -3635,6 +3641,8 @@ window.addEventListener('beforeprint', function(){
         keywords:'kcl cloreto de potássio hipocalemia hipopotassemia soro',action:()=>{SoroKCl.abrir();q('kclForm').scrollIntoView({block:'center'});}});
       searchItems.push({type:'Soro',title:'Soro de manutenção pediátrico',sub:'Holliday-Segar pelo peso',
         keywords:'soro manutenção pediátrico holliday segar criança',action:()=>abrirSecao('manutCard')});
+      Object.values(window.BolusPediatrico?.P||{}).forEach(d=>searchItems.push({type:'Pediátrico',title:d.n+' — bolus pediátrico',sub:'Concentração e tempo para criança',
+        keywords:d.n+' bolus pediátrico criança diluição',action:()=>BolusPediatrico.abrir(d.k)}));
     }catch(e){}
     try{
       DIET_LIBRARY.forEach(name=>searchItems.push({
@@ -3728,7 +3736,7 @@ window.addEventListener('beforeprint', function(){
     const PC=window.PacienteCalculo, crianca=!!PC?.crianca(), kg=window.ManutencaoPediatrica?.lerPeso(q('pPeso')?.value)||null;
     if(!(q('pAge')?.value||'').trim()) issues.push({msg:'Idade não informada.',el:q('pAge')});
     else if(PC && PC.idade()===null) issues.push({msg:'Idade não reconhecida. Escreva, por exemplo, "5 anos", "8 meses" ou "10 dias".',el:q('pAge')});
-    if(crianca && !kg && (solutions.length || meds.some(m=>!/Nebuliza|Inalat/i.test(m.via||'')))) issues.push({msg:'Criança sem peso informado.',el:q('pPeso')});
+    if(crianca && !kg && (solutions.length || meds.some(m=>!m.prep?.ped && !/Nebuliza|Inalat/i.test(m.via||'')))) issues.push({msg:'Criança sem peso informado.',el:q('pPeso')});
     // cálculo feito com dados que mudaram depois
     const br=n=>String(n).replace('.',',')+' kg';
     meds.concat(solutions).forEach(x=>{
@@ -4094,6 +4102,7 @@ window.addEventListener('beforeprint', function(){
 <script src="./staging/kcl.js"></script>
 <script src="./staging/bic-presets.js"></script>
 <script src="./staging/bolus-diluicao.js"></script>
+<script src="./staging/bolus-pediatrico.js"></script>
 <script src="./ceftriaxona-card.js"></script>
 <script src="./staging/prescription-word.js"></script>
 <script src="./staging/documentos.js"></script>

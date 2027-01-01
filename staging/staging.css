@@ -101,7 +101,7 @@
 }
 
 /* Atalhos do topo */
-.atalhos{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px;}
+.atalhos{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px;}
 .atalhos button{position:relative; text-align:left; border:1px solid var(--teal); border-radius:6px; background:var(--teal-tint); padding:12px; cursor:pointer; color:var(--ink); font:12.5px/1.4 Inter,sans-serif;}
 .atalhos button:hover{background:var(--teal-tint-2);}
 .atalhos b{display:block; font:600 16px/1.2 'Barlow Semi Condensed',sans-serif; color:var(--teal-dark); margin-bottom:3px; padding-right:46px;}
@@ -181,3 +181,10 @@
   .ins-row,.ins-head{grid-template-columns:46px 46px 40px minmax(0,1fr) 26px; gap:4px;}
   .card{padding-left:12px; padding-right:12px;}
 }
+
+#pedCard [hidden]{display:none;}
+#bpdFontes{font-size:11px;}
+#bpdFontes a{color:var(--teal-dark);}
+.dark-mode #bpdFontes a{color:#b7d8d3;}
+#bpdCorpo .calc-grade{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));}
+#bpdCorpo select{font-size:13px; padding-left:8px;}
