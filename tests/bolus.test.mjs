@@ -7,8 +7,8 @@ vm.runInNewContext(fs.readFileSync(new URL('../staging/bolus-diluicao.js',import
 const {D,calcular,achar,num}=window.BolusDiluicao;
 const c=(k,dose,o={})=>{const d=D[k],modo=d.m[o.m||0];
   return calcular({d,modo,amp:d.ap[o.a||0],dose,crianca:!!o.kg&&!o.adulto,kg:o.kg||null,opcao:o.op??(modo.concs||modo.vols||[null])[0],dil:(modo.dils||[])[0],tempo:o.t||null});};
-test('dipirona: 1 g em 20 ou 10 mL, no mínimo 2 min',()=>{
-  const r=c('dipirona',1000); assert.equal(r.aspirar,2); assert.equal(r.tmin,2); assert.match(r.texto,/aspirar 2 mL e completar com SF 0,9% até 20 mL, em 2 min/);
+test('dipirona: 1 g em 20 ou 10 mL, 5 min por padrão e no mínimo 2',()=>{
+  const r=c('dipirona',1000); assert.equal(r.aspirar,2); assert.equal(r.tmin,2); assert.match(r.texto,/aspirar 2 mL e completar com SF 0,9% até 20 mL, em 5 min/);
   assert.match(c('dipirona',1000,{op:10}).texto,/até 10 mL/);
   assert.equal(c('dipirona',2500,{a:1}).tmin,5);
   assert.match(c('dipirona',1000,{t:1}).texto,/em 1 min/);
@@ -56,3 +56,19 @@ test('reconhece os nomes da biblioteca do site',()=>{
   if(process.env.LISTA) for(const m of inj) console.log(achar(m.name,m.via)||'-',m.name);
 });
 test('leitura de números',()=>{assert.equal(num('1.200.000'),1200000);assert.equal(num('0,25'),0.25);assert.equal(num('0'),null);assert.equal(num('abc'),null);});
+
+test('correções da revisão de fontes',()=>{
+  assert.match(c('hidrocortisona',500,{a:1}).texto,/em 10 min/); assert.match(c('hidrocortisona',100).texto,/em 3 min/);
+  assert.match(c('benzatina',600000).texto,/diluente próprio \(AD\) até o volume final de 4 mL; aplicar 2 mL/);
+  assert.equal(c('petidina',50).tmin,3); assert.ok(D.petidina.m.every(m=>m.t!=='Infusão'));
+  assert.equal(c('fentanil',20,{kg:10}).tmin,2);
+  assert.match(c('amiodarona',300,{m:1,op:20}).texto,/SG 5% até 20 mL, em bolus/);
+});
+
+test('diluentes: próprio, só fisiológico, só glicosado e água destilada',()=>{
+  const dils=k=>[...new Set(D[k].m.flatMap(m=>m.dils||[]))].sort().join();
+  assert.ok(D.omeprazol.m.every(m=>m.vols[0]===0)); assert.match(c('omeprazol',40).texto,/diluente próprio, 10 mL/);
+  assert.match(c('metilprednisolona',500).texto,/diluente próprio, 8 mL/);
+  assert.equal(dils('amiodarona'),'SG 5%'); assert.equal(dils('fenitoina'),'SF 0,9%'); assert.equal(dils('hidralazina'),'SF 0,9%');
+  assert.match(dils('dipirona'),/AD/);
+});

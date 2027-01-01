@@ -31,7 +31,7 @@
       med('Tramadol EV','Tramadol 50mg/mL','50 mg (1mL)','8/8h',DOR),
       med('Morfina EV','Morfina 10mg/mL','','',DOR)]},
     {id:'antiemetico',t:'Antiemético',re:/bromoprida|metoclopramida|ondansetrona|dimenidrinato/i,outra:true,ops:[
-      med('Bromoprida 10 mg EV','Bromoprida 5mg/mL','1 ampola (2mL)','8/8h',NAUSEA),
+      med('Bromoprida 10 mg EV','Bromoprida 5mg/mL','1 ampola (2mL)','12/12h',NAUSEA),
       med('Ondansetrona 4 mg EV','Ondansetrona 2mg/mL','1 ampola (4mg/2mL)','8/8h',NAUSEA),
       med('Metoclopramida 10 mg EV','Metoclopramida 5mg/mL','1 ampola (2mL)','8/8h',NAUSEA),
       med('Dimenidrinato EV','Dimenidrinato EV (Dramin B6 DL)','1 ampola','8/8h',NAUSEA)]},
