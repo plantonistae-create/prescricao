@@ -19,27 +19,27 @@
   const FLUSH='seguido de flush de 20 mL de SF 0,9%';
   const D={
     dipirona:{n:'Dipirona',re:/^dipirona/i,u:'mg',ap:[a(1000,2),a(2500,5)],
-      m:[bolus([20,10],{volCrianca:10,max:500,tmin:2,sug:5,dils:[SF,SG,AD]}),infusao([100,50],15,{max:500}),IM],c:'Paciente deitado: risco de hipotensão.',f:'Guia p. 137–141; bula Novalgina; Joinville; HU-UNIVASF'},
+      m:[bolus([20,10],{volCrianca:10,max:500,tmin:2,sug:5,dils:[SF,SG,AD]}),infusao([100,50],15,{max:500}),IM],c:'',f:'Guia p. 137–141; bula Novalgina; Joinville; HU-UNIVASF'},
     escopolamina:{n:'Escopolamina',re:/^escopolamina(?!.*dipirona)/i,u:'mg',ap:[a(20,1)],
-      m:[bolus([20],{tmin:2,sug:3,dils:[SF,SG,AD]}),infusao([100],30),IM,SC],c:'Taquicardia se rápida.',f:'Guia p. 160–164; Joinville'},
+      m:[bolus([20],{tmin:2,sug:3,dils:[SF,SG,AD]}),infusao([100],30),IM,SC],c:'',f:'Guia p. 160–164; Joinville'},
     composto:{n:'Escopolamina + dipirona (20 mg + 2.500 mg)',re:/buscopan composto|escopolamina.*dipirona/i,u:'mL',ap:[a(5,5)],
-      m:[bolus([20,10,0],{max:1,tmin:5,dils:[SF,SG,RL]}),infusao([100,50,200],15,{dils:[SF,SG,RL]}),IM],c:'Paciente deitado. Nunca SC. Já contém dipirona.',f:'Guia p. 167–172; bula Buscopan Composto'},
+      m:[bolus([20,10,0],{max:1,tmin:5,dils:[SF,SG,RL]}),infusao([100,50,200],15,{dils:[SF,SG,RL]}),IM],c:'Já contém dipirona.',f:'Guia p. 167–172; bula Buscopan Composto'},
     tramadol:{n:'Tramadol',re:/^tramadol.*(mL|inj)/i,u:'mg',ap:[a(50,1),a(100,2)],
-      m:[infusao([100,50],20,{sug:30}),bolus([20,0],{max:50,tmin:2,sug:3}),IM],c:'Náusea se rápido; reduz limiar convulsivo.',f:'Guia p. 329–335; SMS-SP; HU-UNIVASF'},
+      m:[infusao([100,50],20,{sug:30}),bolus([20,0],{max:50,tmin:2,sug:3}),IM],c:'',f:'Guia p. 329–335; SMS-SP; HU-UNIVASF'},
     morfina:{n:'Morfina',re:/^morfina.*(mL|inj)/i,u:'mg',ap:[a(10,1),a(2,2)],
-      m:[titulado([1],{max:5,tmin:3,sug:5,dils:[AD,SF,SG]}),IM,SC],c:'Ter naloxona.',f:'Guia p. 277–282; Joinville; SMS-SP'},
+      m:[titulado([1],{max:5,tmin:3,sug:5,dils:[AD,SF,SG]}),IM,SC],c:'',f:'Guia p. 277–282; Joinville; SMS-SP'},
     petidina:{n:'Petidina',re:/^petidina/i,u:'mg',ap:[a(100,2)],
-      m:[titulado([10],{tmin:3,sug:5,dils:[SF,SG]}),IM],c:'Nunca EV sem diluir.',f:'HUPE 2025; Guia p. 143–152; SMS-SP'},
+      m:[titulado([10],{tmin:3,sug:5,dils:[SF,SG]}),IM],c:'Para EV, diluir.',f:'HUPE 2025; Guia p. 143–152; SMS-SP'},
     cetoprofeno:{n:'Cetoprofeno EV',re:/^cetoprofeno.*100/i,u:'mg',ap:[po(100,5,'AD ou SF 0,9%')],
-      m:[infusao([100,150],20,{sug:30})],c:'Não fazer em bolus. A ampola de 100 mg/2 mL é só IM.',f:'Guia p. 83–90; Joinville; SMS-SP'},
+      m:[infusao([100,150],20,{sug:30})],c:'A ampola de 100 mg/2 mL é só IM.',f:'Guia p. 83–90; Joinville; SMS-SP'},
     paracetamol:{n:'Paracetamol EV',re:/^paracetamol.*frasco/i,u:'mg',ap:[a(1000,100,{fr:1}),a(500,50,{fr:1})],
       m:[infusao([0],15)],c:'Pronto para uso.',f:'Guia p. 304–306'},
     ondansetrona:{n:'Ondansetrona',re:/^ondansetrona.*mL/i,u:'mg',ap:[a(4,2),a(8,4)],
-      m:[bolus([0],{tmin:2,sug:3}),infusao([50,100],15),IM],c:'Prolonga QT.',f:'Guia p. 299–303; SMS-SP; HU-UNIVASF'},
+      m:[bolus([0],{tmin:2,sug:3}),infusao([50,100],15),IM],c:'',f:'Guia p. 299–303; SMS-SP; HU-UNIVASF'},
     metoclopramida:{n:'Metoclopramida',re:/^metoclopramida.*mL/i,u:'mg',ap:[a(10,2)],
-      m:[bolus([20,50],{tmin:3,sug:5}),infusao([50],15),IM],c:'Acatisia se rápida.',f:'Guia p. 263–268; Joinville; SMS-SP'},
+      m:[bolus([20,50],{tmin:3,sug:5}),infusao([50],15),IM],c:'',f:'Guia p. 263–268; Joinville; SMS-SP'},
     bromoprida:{n:'Bromoprida',re:/^bromoprida.*mL/i,u:'mg',ap:[a(10,2)],
-      m:[bolus([20],{tmin:3,sug:5}),infusao([100,50],15,{sug:30}),IM],c:'Não fazer EV sem diluir.',f:'HUPE 2025; Guia p. 71–75; HU-UNIVASF'},
+      m:[bolus([20],{tmin:3,sug:5}),infusao([100,50],15,{sug:30}),IM],c:'Para EV, diluir.',f:'HUPE 2025; Guia p. 71–75; HU-UNIVASF'},
     dimenidrinato:{n:'Dimenidrinato EV (B6 DL)',re:/^(dimenidrinato|dramin).*(DL|EV)/i,u:'mg',ap:[a(30,10)],
       m:[bolus([20],{tmin:2,sug:5,dils:[SF]}),infusao([100],30,{dils:[SF]})],c:'Só a ampola DL é EV; a B6 comum é só IM.',f:'Guia p. 154–159; Joinville'},
     omeprazol:{n:'Omeprazol',re:/^omeprazol 40mg$/i,u:'mg',ap:[po(40,10,'diluente próprio')],
@@ -49,60 +49,60 @@
     hidrocortisona:{n:'Hidrocortisona',re:/^hidrocortisona/i,u:'mg',ap:[po(100,2,'diluente próprio ou AD'),po(500,4,'diluente próprio ou AD')],
       m:[bolus([20],{max:50,tmin:2,dils:[SF]}),infusao([100,50],15,{sug:30}),IM],f:'Bulas; HUPE 2025; Guia p. 241–249'},
     dexametasona:{n:'Dexametasona',re:/^dexametasona.*mL/i,u:'mg',ap:[a(10,2.5),a(2,1)],
-      m:[bolus([10,0],{tmin:1,sug:5}),infusao([100,50],15,{sug:30}),IM],c:'Ardor perineal se rápida.',f:'Guia p. 108–115; Joinville'},
+      m:[bolus([10,0],{tmin:1,sug:5}),infusao([100,50],15,{sug:30}),IM],c:'',f:'Guia p. 108–115; Joinville'},
     metilprednisolona:{n:'Metilprednisolona',re:/^metilprednisolona/i,u:'mg',ap:[po(500,8,'diluente próprio'),po(125,2,'diluente próprio')],
       m:[infusao([250,100],30,{sug:120})],f:'SMS-SP; HU-UNIVASF (não consta no guia)'},
     salbutamol:{n:'Salbutamol EV',re:/^salbutamol 0,5mg\/mL/i,u:'mg',ap:[a(0.5,1)],
-      ped:{tmin:10},m:[bolus([5.5],{tmin:1,sug:3,dils:[AD,SF,SG]})],c:'Nunca EV sem diluir. Monitor e potássio.',f:'Guia p. 316–322; bula Aerolin'},
+      ped:{tmin:10},m:[bolus([5.5],{tmin:1,sug:3,dils:[AD,SF,SG]})],c:'Para EV, diluir.',f:'Guia p. 316–322; bula Aerolin'},
     terbutalina:{n:'Terbutalina',re:/^terbutalina/i,u:'mg',ap:[a(0.5,1)],
-      m:[SC],c:'Taquicardia.',f:'Guia p. 323–326'},
+      m:[SC],c:'',f:'Guia p. 323–326'},
     adrenalina:{n:'Adrenalina',re:/^(adrenalina|epinefrina)/i,u:'mg',ap:[a(1,1)],
       m:[IM,rapido('em bolus — somente PCR',{t:'PCR adulto (pura)',flush:1,so:'adulto'}),
          {t:'PCR criança (1:10.000)',via:'EV',concs:[0.1],dils:[SF],tempo:'em bolus — somente PCR',flush:1,so:'crianca'}],
-      c:'Fora da PCR, a ampola pura nunca é EV.',f:'Guia p. 21–31'},
+      c:'Fora da PCR, diluir para EV.',f:'Guia p. 21–31'},
     amiodarona:{n:'Amiodarona',re:/^amiodarona.*mL/i,u:'mg',ap:[a(150,3)],
       ped:{tmin:20},m:[infusao([100,250],10,{sug:20,dils:[SG]}),rapido('em bolus — somente PCR',{t:'PCR',flush:1,vols:[0,20],dils:[SG]})],c:'Diluir só em SG 5%. Manutenção: usar o cartão da bomba.',f:'Guia p. 33–39; HU-UNIVASF'},
     adenosina:{n:'Adenosina',re:/^adenosina/i,u:'mg',ap:[a(6,2)],
-      m:[rapido('em 1 a 2 segundos, veia calibrosa',{flush:1,fixo:1})],c:'ECG contínuo.',f:'Guia p. 10–17; Joinville'},
+      m:[rapido('em 1 a 2 segundos, veia calibrosa',{flush:1,fixo:1})],c:'',f:'Guia p. 10–17; Joinville'},
     atropina:{n:'Atropina',re:/^atropina.*mL/i,u:'mg',ap:[a(0.25,1),a(0.5,1),a(1,1)],
-      m:[rapido('em bolus rápido')],c:'Lenta pode causar bradicardia paradoxal.',f:'Guia p. 47–54'},
+      m:[rapido('em bolus rápido')],c:'',f:'Guia p. 47–54'},
     lidocaina:{n:'Lidocaína 2% sem vasoconstritor',re:/^lidoca[ií]na.*sem vaso/i,u:'mg',ap:[a(100,5),a(400,20,{fr:1})],
-      m:[bolus([0],{max:50,tmin:1,sug:3})],c:'ECG. Conferir que é SEM vasoconstritor.',f:'Guia p. 256–260'},
+      m:[bolus([0],{max:50,tmin:1,sug:3})],c:'Usar a SEM vasoconstritor.',f:'Guia p. 256–260'},
     bicarbonato:{n:'Bicarbonato de sódio 8,4% — PCR',re:/^bicarbonato/i,u:'mEq',ap:[a(10,10),a(250,250,{fr:1})],
       m:[rapido('puro — somente PCR',{t:'PCR'})],c:'Não misturar com cálcio nem catecolaminas.',f:'Guia p. 64–69; Joinville'},
     gliconato:{n:'Gliconato de cálcio 10%',re:/^glu?i?conato de c/i,u:'mg',ap:[a(1000,10)],
-      m:[bolus([0,20],{max:200,tmin:5,sug:10}),infusao([100],10,{max:100})],c:'Monitor. Cuidado com digoxina. Nunca IM/SC.',f:'Guia p. 220–226; Joinville; MSF'},
+      m:[bolus([0,20],{max:200,tmin:5,sug:10}),infusao([100],10,{max:100})],c:'Só EV.',f:'Guia p. 220–226; Joinville; MSF'},
     furosemida:{n:'Furosemida',re:/^furosemida.*mL/i,u:'mg',ap:[a(20,2)],
-      m:[bolus([20,0],{max:4,maxKg:0.5,tmin:2,dils:[SF,RL]})],c:'Ototoxicidade se rápida. Proteger da luz.',f:'Guia p. 213–218; HU-UNIVASF; SMS-SP'},
+      m:[bolus([20,0],{max:4,maxKg:0.5,tmin:2,dils:[SF,RL]})],c:'Proteger da luz.',f:'Guia p. 213–218; HU-UNIVASF; SMS-SP'},
     hidralazina:{n:'Hidralazina',re:/^hidralazina.*mL/i,u:'mg',ap:[a(20,1)],
-      m:[titulado([1,2],{tmin:3,sug:5,dils:[SF,AD]}),IM],c:'Nunca em SG 5%. PA a cada 5 min.',f:'Guia p. 233–240; SMS-SP; HU-UNIVASF'},
+      m:[titulado([1,2],{tmin:3,sug:5,dils:[SF,AD]}),IM],c:'Não diluir em SG 5%.',f:'Guia p. 233–240; SMS-SP; HU-UNIVASF'},
     enoxaparina:{n:'Enoxaparina',re:/^enoxaparina/i,u:'mg',ap:[20,40,60,80,100].map(x=>a(x,x/100,{sr:1})),
       m:[SC],f:'Guia p. 174–180'},
     midazolam:{n:'Midazolam',re:/^midazolam.*mL/i,u:'mg',ap:[a(15,3),a(50,10),a(5,5)],
-      m:[titulado([1],{tmin:2,sug:3,dils:[SF,SG]}),IM],c:'Nunca rápido. Ter flumazenil.',f:'Guia p. 270–276'},
+      m:[titulado([1],{tmin:2,sug:3,dils:[SF,SG]}),IM],c:'',f:'Guia p. 270–276'},
     fentanil:{n:'Fentanil',re:/^fentanil/i,u:'mcg',ap:[a(100,2),a(250,5),a(500,10)],
-      ped:{tmin:2},m:[titulado([10],{tmin:1,sug:2,dils:[SF,SG]})],c:'Rigidez torácica se rápido. Ter naloxona.',f:'Guia p. 198–204; Joinville'},
+      ped:{tmin:2},m:[titulado([10],{tmin:1,sug:2,dils:[SF,SG]})],c:'',f:'Guia p. 198–204; Joinville'},
     diazepam:{n:'Diazepam',re:/^diazepam.*mL/i,u:'mg',ap:[a(10,2)],
       ped:{vmax:2},m:[bolus([0],{max:5,tmin:1})],c:'Não diluir.',f:'Guia p. 117–125; Joinville'},
     fenitoina:{n:'Fenitoína',re:/^fenito[ií]na.*mL/i,u:'mg',ap:[a(250,5)],
-      m:[infusao([100,50,250],5,{max:50,maxKg:1,concMin:5,dils:[SF]})],c:'Nunca em glicose. Via exclusiva, filtro, ECG.',f:'Guia p. 189–196; SMS-SP; MSF'},
+      m:[infusao([100,50,250],5,{max:50,maxKg:1,dils:[SF]})],c:'Diluir só em SF 0,9%.',f:'Guia p. 189–196; SMS-SP; MSF'},
     fenobarbital:{n:'Fenobarbital',re:/^fenobarbital.*mL/i,u:'mg',ap:[a(200,2)],
-      ped:{tmin:10},m:[bolus([10,0],{max:60,maxKg:1,tmin:3,sug:10,dils:[SF]}),IM],c:'Via exclusiva; depressão respiratória.',f:'Guia p. 181–188; Joinville; SMS-SP'},
+      ped:{tmin:10},m:[bolus([10,0],{max:60,maxKg:1,tmin:3,sug:10,dils:[SF]}),IM],c:'',f:'Guia p. 181–188; Joinville; SMS-SP'},
     flumazenil:{n:'Flumazenil',re:/^flumazenil/i,u:'mg',ap:[a(0.5,5)],
-      m:[rapido('em 15 a 30 segundos',{t:'Bolus'})],c:'Convulsão em usuário crônico.',f:'Guia p. 206–212; SMS-SP'},
+      m:[rapido('em 15 a 30 segundos',{t:'Bolus'})],c:'',f:'Guia p. 206–212; SMS-SP'},
     haloperidol:{n:'Haloperidol',re:/^haloperidol.*mL/i,u:'mg',ap:[a(5,1)],
-      m:[IM],c:'Prolonga QT.',f:'Guia p. 227–231; HU-UNIVASF'},
+      m:[IM],c:'',f:'Guia p. 227–231; HU-UNIVASF'},
     diclofenaco:{n:'Diclofenaco',re:/^diclofenaco.*mL/i,u:'mg',ap:[a(75,3)],
-      m:[IM],c:'IM profundo; nunca EV.',f:'Guia p. 126–133'},
+      m:[IM],c:'Só IM profundo.',f:'Guia p. 126–133'},
     prometazina:{n:'Prometazina',re:/^prometazina.*mL/i,u:'mg',ap:[a(50,2)],
-      m:[IM],c:'IM profundo; não fazer EV nem SC.',f:'Guia p. 310–315'},
+      m:[IM],c:'Só IM profundo.',f:'Guia p. 310–315'},
     benzatina:{n:'Penicilina G benzatina',re:/^(benzil)?penicilina.*benzatina/i,u:'UI',ap:[po(1200000,4,'diluente próprio (AD)'),po(600000,4,'diluente próprio (AD)')].map(x=>Object.assign(x,{vf:1})),
-      m:[IM],c:'Nunca EV. Observar 15–30 min.',f:'Guia p. 57–63'},
+      m:[IM],c:'Só IM.',f:'Guia p. 57–63'},
     // Bula: completar com SF 0,9% até 3-4 mL; HC-FMRP/USP usa 5 mL. 1 mL = 20 gotas = 0,25 mg.
     ipratropio:{n:'Brometo de ipratrópio 0,25 mg/mL (Atrovent)',re:/^(brometo de )?ipratr[oó]pio(?!.*(spray|jato|dose))/i,u:'gotas',ap:[a(20,1,{fr:1})],mg:0.25,
-      m:[{t:'Nebulização',via:'Nebulização',neb:1,vols:[4,3],dils:[SF],tempo:'até terminar'}],c:'Evitar contato com os olhos. Se for junto com salbutamol, o volume final vale para a mistura.',f:'Bula Atrovent; HC-FMRP/USP'},
+      m:[{t:'Nebulização',via:'Nebulização',neb:1,vols:[4,3],dils:[SF],tempo:'até terminar'}],c:'Se for junto com salbutamol, o volume final vale para a mistura.',f:'Bula Atrovent; HC-FMRP/USP'},
     tranexamico:{n:'Ácido tranexâmico',re:/^[áa]cido tranex.*(mL|250mg$)/i,u:'mg',ap:[a(250,5)],
-      m:[infusao([100,50],30,{max:50})],c:'Hipotensão ou bradicardia se rápido.',f:'SMS-SP (não consta no guia)'}
+      m:[infusao([100,50],30,{max:50})],c:'',f:'SMS-SP (não consta no guia)'}
   };
 
   const $=id=>document.getElementById(id);
@@ -115,9 +115,9 @@
 
   /* e: {droga, amp, modo, dose, crianca, kg, opcao (volume final ou concentração), dil,
          tempo (minutos, só quando personalizado), tempoTexto (como o médico digitou)}
-     Devolve o preparo, o tempo e os avisos de diluição; erro impede prescrever. */
+     Devolve o preparo e o tempo; erro impede prescrever. */
   function calcular(e){
-    const {d,amp,modo,dose,crianca,kg}=e, r={avisos:[]};
+    const {d,amp,modo,dose,crianca,kg}=e, r={};
     const conc=amp.qtd/amp.ml, u=d.u;
     r.aspirar=dose/conc; r.unidades=Math.ceil(dose/amp.qtd-1e-9);
     if(modo.so&&(modo.so==='crianca')!==crianca)r.erro='Este modo é só para '+(modo.so==='crianca'?'criança':'adulto')+'.';
@@ -150,7 +150,6 @@
       r.texto=rec+'aspirar '+fml(r.aspirar)+' mL e completar com '+e.dil+' até '+fmt(e.opcao)+' mL';
     }
     r.conc=dose/r.volume;
-    if(modo.concMin&&r.conc<modo.concMin*0.9999)r.avisos.push('Solução muito diluída ('+fmt(r.conc)+' '+u+'/mL): risco de precipitar.');
     // tempo
     const quanto=e.tempo?e.tempoTexto||fmt(e.tempo)+' min':'';
     if(modo.tempo){r.texto+=', '+(quanto?'em '+quanto:modo.tempo); if(quanto)r.tempo=e.tempo;}
@@ -226,7 +225,6 @@
         if(e.kg&&d.u!=='mL'&&!modo.neb)prep+='\nDose pelo peso: '+sig(e.dose/e.kg)+' '+d.u+'/kg ('+fmt(e.kg)+' kg).';
         if(r.tempo&&d.u!=='mL'&&!modo.neb)prep+='\nVelocidade: '+sig(e.dose/r.tempo)+' '+d.u+'/min.';
       }
-      r.avisos.forEach(x=>al.push('⚠️ '+x));
     }else prep=e.amp?'Digite a dose para calcular o preparo.':'Escolha a ampola que existe na sua unidade.';
     $('bolTempoModo').options[0].textContent='Padrão'+(modo.tempo?' ('+modo.tempo+')':padrao?' ('+padrao+')':'');
     if(r&&!r.erro&&e.manual&&!e.tempo)prep='Informe o tempo personalizado.';
@@ -266,7 +264,6 @@
     if(!r){msg.textContent='Escolha a ampola e informe a dose'+(e.opcao===null?' e o volume final':'')+'.';return;}
     if(r.erro){msg.textContent=r.erro;return;}
     if(e.manual&&!e.tempo){msg.textContent='Informe o tempo personalizado ou volte para o padrão.';$('bolTempo').focus();return;}
-    if(r.avisos.length&&!confirm('Confira antes de prescrever:\n\n• '+r.avisos.join('\n• ')+'\n\nPrescrever mesmo assim?'))return;
     const nome=e.d.mg?e.d.n:e.d.n+' '+rotulo(e.d,e.amp);
     const dose=e.modo.neb?equivale(e.d,e.amp,e.dose):(e.d.u==='mL'?'':fmt(e.dose)+' '+e.d.u+' = ')+fml(r.aspirar)+' mL'+(e.amp.po?' do reconstituído':'')+' ('+(r.aspirar<e.amp.ml*0.9999?'parte de 1 '+forma(e.amp):plural(r.unidades,e.amp))+')';
     const dil=(e.modo.via==='EV'?e.modo.t+': ':'')+r.texto;

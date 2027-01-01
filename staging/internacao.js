@@ -21,8 +21,7 @@
     {id:'alergia',t:'Alergias',re:/^alergias?:/i,ops:[cuid('Nega alergias','Alergias: nega',{um:'al'}),{k:'alergia',t:'Tem alergia',um:'al'}]},
     {id:'dieta',t:'Dieta',re:/^(dieta|jejum)/i,ops:[
       ...['Dieta zero','Dieta livre','Dieta branda','Dieta pastosa','Dieta para diabético (DM)','Dieta hipossódica','Dieta para renal crônico','Dieta enteral','Dieta parenteral'].map(n=>({k:'dieta',t:n.replace(/^Dieta (.)/,(_,c)=>c.toUpperCase()),nome:n,um:/livre|branda|pastosa/.test(n)?'cons':''})),
-      cuid('Sonda nasoentérica','Passar sonda nasoentérica')],
-      nota:s=>s.has('Enteral')&&!s.has('Sonda nasoentérica')?'Dieta enteral: lembrar da sonda nasoentérica.':s.has('Parenteral')?'Parenteral: exige acesso venoso central.':s.has('Zero')?'Dieta zero: avaliar hidratação e glicemia nas próximas etapas.':''},
+      cuid('Sonda nasoentérica','Passar sonda nasoentérica')]},
     {id:'analgesia',t:'Analgesia e antitérmico',re:/dipirona|cetoprofeno|cetorolaco|tramadol|morfina|paracetamol|escopolamina|diclofenaco/i,outra:true,ops:[
       med('Dipirona 1 g EV','Dipirona 500mg/mL','1 ampola (2mL)','6/6h',DORFEBRE),
       med('Paracetamol 500 mg VO','Paracetamol 500mg comprimido','1 comprimido (500mg)','6/6h',DORFEBRE),
@@ -36,14 +35,12 @@
       med('Metoclopramida 10 mg EV','Metoclopramida 5mg/mL','1 ampola (2mL)','8/8h',NAUSEA),
       med('Dimenidrinato EV','Dimenidrinato EV (Dramin B6 DL)','1 ampola','8/8h',NAUSEA)]},
     {id:'uso',t:'Medicações de uso contínuo',teste:()=>meds.filter(m=>m.obs===USO).map(m=>m.name),outra:true,manual:true,
-      sub:'O que o paciente já toma em casa e vai manter. Confirmar dose e horário com ele ou com a família.',
-      ops:[uso('Losartana 50mg'),uso('Enalapril 10mg'),uso('Anlodipino 5mg'),uso('Hidroclorotiazida 25mg'),uso('Furosemida 40mg'),uso('Atenolol 50mg'),uso('AAS 100mg'),uso('Clopidogrel 75mg comprimido revestido','1 comprimido (75mg)'),uso('Sinvastatina 20mg'),uso('Metformina 850mg'),uso('Insulina NPH 100UI/mL','')],
-      nota:s=>[s.has('Metformina 850mg')&&'Metformina: rever se houver contraste, sepse, hipóxia ou piora renal.',(s.has('AAS 100mg')||s.has('Clopidogrel 75mg comprimido revestido'))&&'Antiagregante: rever se houver sangramento ou cirurgia prevista.'].filter(Boolean).join(' ')},
-    {id:'sedacao',t:'Sedação',sub:'Para paciente grave ou intubado. O preparo e os mL/h são calculados na bomba, no final.',
+      sub:'O que o paciente já toma em casa e vai manter.',
+      ops:[uso('Losartana 50mg'),uso('Enalapril 10mg'),uso('Anlodipino 5mg'),uso('Hidroclorotiazida 25mg'),uso('Furosemida 40mg'),uso('Atenolol 50mg'),uso('AAS 100mg'),uso('Clopidogrel 75mg comprimido revestido','1 comprimido (75mg)'),uso('Sinvastatina 20mg'),uso('Metformina 850mg'),uso('Insulina NPH 100UI/mL','')]},
+    {id:'sedacao',t:'Sedação',sub:'O preparo e os mL/h são calculados na bomba, no final.',
       reTexto:/(midazolam|fentanil|propofol|cetamina|dexmedetomidina) — BIC/i,
       ops:['midazolam','fentanil','propofol','cetamina','dexmedetomidina'].map(d=>({k:'bic',t:d[0].toUpperCase()+d.slice(1),droga:d}))},
-    {id:'trombo',t:'Tromboprofilaxia',re:/enoxaparina|heparina|meias elásticas|compressão pneumática/i,adulto:true,
-      sub:'Avaliar o risco e as contraindicações antes de escolher.',ops:[
+    {id:'trombo',t:'Tromboprofilaxia',re:/enoxaparina|heparina|meias elásticas|compressão pneumática/i,adulto:true,ops:[
       med('Enoxaparina 40 mg SC','Enoxaparina injetável','40 mg','1x ao dia','',{um:'hep',via:'SC'}),
       med('Heparina 5.000 UI SC','Heparina sódica (não fracionada)','5.000 UI','8/8h','',{um:'hep',via:'SC'}),
       cuid('Meias elásticas','Meias elásticas de compressão gradual'),
@@ -51,7 +48,7 @@
     {id:'hidratacao',t:'Hidratação venosa',re:/^(sf 0|sg |sgf|ringer)|acesso venoso salinizado/i,ops:[
       soro('Ringer Lactato 500 mL','Ringer Lactato'),soro('SF 0,9% 500 mL','SF 0,9%'),soro('SGF 500 mL','SGF (glicofisiológico)'),
       cuid('Acesso salinizado','Acesso venoso salinizado',{um:'soro'})]},
-    {id:'gastrica',t:'Úlcera de estresse',re:/omeprazol|pantoprazol|ranitidina/i,sub:'Para paciente mais grave ou com história de úlcera.',ops:[
+    {id:'gastrica',t:'Úlcera de estresse',re:/omeprazol|pantoprazol|ranitidina/i,ops:[
       med('Omeprazol 40 mg EV','Omeprazol 40mg','1 frasco-ampola','1x ao dia','pela manhã, em jejum',{um:'ibp'}),
       med('Omeprazol 20 mg VO','Omeprazol 20mg','1 cápsula','1x ao dia','pela manhã, em jejum',{um:'ibp'})]},
     {id:'glicemia',t:'Glicemia capilar',re:/glicemia capilar|glicose 50%.*HGT/i,ops:[
@@ -73,8 +70,8 @@
     {id:'balanco',t:'Balanço e eliminações',re:/balanço hídrico|evacuaç|controle de diurese|sonda vesical/i,ops:[
       cuid('Balanço hídrico','Balanço hídrico (quantificar entradas e saídas)'),cuid('Controle de diurese'),cuid('Controle de evacuações'),
       cuid('Sonda vesical de demora','Passar sonda vesical de demora')]},
-    {id:'cabeceira',t:'Cabeceira elevada',re:/cabeceira/i,sub:'Sobretudo se houver desconforto respiratório ou risco de broncoaspiração.',ops:[cuid('30 a 45°','Cabeceira elevada (30-45°)')]},
-    {id:'pressao',t:'Prevenção de lesão por pressão',re:/decúbito|calcâneos|colchão|pele/i,sub:'Para paciente acamado ou com mobilidade reduzida.',ops:[
+    {id:'cabeceira',t:'Cabeceira elevada',re:/cabeceira/i,ops:[cuid('30 a 45°','Cabeceira elevada (30-45°)')]},
+    {id:'pressao',t:'Prevenção de lesão por pressão',re:/decúbito|calcâneos|colchão|pele/i,ops:[
       cuid('Mudança de decúbito 2/2h','Mudança de decúbito 2/2h',{um:'dec'}),cuid('Mudança de decúbito 3/3h','Mudança de decúbito 3/3h',{um:'dec'}),
       cuid('Proteger calcâneos','Manter calcâneos elevados, sem apoio no colchão'),cuid('Colchão de alívio de pressão'),
       cuid('Inspecionar a pele','Inspecionar a pele e as proeminências ósseas 1x ao dia')]},
@@ -184,12 +181,12 @@
       sel('hid.kcl',est.hid.kcl,[['','Sem potássio'],...Object.entries(KCL).map(([a,k])=>[a,k.t])],'Potássio: ampola da unidade')+
       '<label class="int-se"><input type="checkbox" data-c="hid.g50"'+(est.hid.g50?' checked':'')+'> + Glicose 50%, 5 ampolas de 10 mL por etapa</label></div>'+
       '<div class="calc-resultado">'+hd.n+' etapas por dia, '+hd.taxa+' mL/h.'+(est.hid.g50?' Glicose: '+hd.n*25+' g/dia.':'')+
-      (hd.k?' Potássio: '+n1(hd.k.mEq*hd.n)+' mEq/dia'+(/Ringer/.test(hd.s.o.nome)?', sem contar o do Ringer':'')+'. Conferir K⁺, função renal e diurese antes.':'')+'</div>';
+      (hd.k?' Potássio: '+n1(hd.k.mEq*hd.n)+' mEq/dia'+(/Ringer/.test(hd.s.o.nome)?', sem contar o do Ringer':'')+'.':'')+'</div>';
     if(r.sel.some(x=>/hgt|insulina/.test(x.o.k)))h+='<div class="int-campos">'+sel('hgt',est.hgt,['4/4h','6/6h','8/8h'].map(x=>[x,x]),'Intervalo')+'</div>';
     if(r.sel.some(x=>x.o.k==='alergia'))h+='<div class="int-campos"><label class="int-dose">Alergia a<input data-c="alergia" value="'+esc(est.alergia)+'" placeholder="ex: dipirona, penicilina"></label></div>';
     const o2=r.sel.find(x=>x.o.k==='o2');
     if(o2)h+='<div class="int-campos"><label>L/min<input data-c="o2.l" inputmode="decimal" value="'+esc(est.o2.l)+'" placeholder="ex: 3"></label>'+
-      sel('o2.alvo',est.o2.alvo,[['','Sem alvo'],['≥ 94%','≥ 94%'],['≥ 90%','≥ 90%'],['88–92%','88–92% (risco de reter CO₂)']],'Alvo de SatO2')+'</div>';
+      sel('o2.alvo',est.o2.alvo,[['','Sem alvo'],['≥ 94%','≥ 94%'],['≥ 90%','≥ 90%'],['88–92%','88–92%']],'Alvo de SatO2')+'</div>';
     return h;
   }
 
@@ -198,11 +195,13 @@
     let h='';
     if(e.sub)h+='<p class="int-sub">'+e.sub+'</p>';
     if(ja.length)h+='<p class="int-ja"><b>Já na prescrição:</b> '+ja.map(esc).join('; ')+'</p>';
-    if(crianca&&e.adulto)h+='<p class="int-sub">As doses fixas desta etapa são de adulto. Na criança, avaliar caso a caso e prescrever em Medicações.</p>';
+    if(crianca&&e.adulto)h+='<p class="int-sub">As doses fixas desta etapa são de adulto. Na criança, prescrever em Medicações.</p>';
     if(crianca&&!e.manual&&ops.some(o=>o.k==='med'))h+='<p class="int-sub">Criança: a dose não vem preenchida. Depois, use “Preparo” na medicação para calcular pelo peso.</p>';
     h+='<div class="int-ops">'+ops.map(o=>{
       const p=presente(o),s=nomes.has(o.t);
-      return '<button type="button" class="diet-chip'+(s?' selected':'')+'" data-o="'+e.ops.indexOf(o)+'" aria-pressed="'+s+'"'+(p?' disabled':'')+'>'+(p||s?'✓ ':'+ ')+esc(rot(o))+'</button>';}).join('')+'</div>';
+      return '<button type="button" class="diet-chip'+(s?' selected':'')+'" data-o="'+e.ops.indexOf(o)+'" aria-pressed="'+s+'"'+(p&&o.k!=='med'?' disabled':'')+'>'+(p||s?'✓ ':'+ ')+esc(rot(o))+'</button>';}).join('')+'</div>';
+    const rep=r.sel.filter((x,i)=>x.o.k==='med'&&(presente(x.o)||r.sel.findIndex(y=>y.o.nome===x.o.nome)<i)).map(x=>rot(x.o));
+    if(rep.length)h+='<p class="int-nota"><b>Repetida:</b> '+[...new Set(rep)].map(esc).join('; ')+' já está na prescrição e vai entrar de novo.</p>';
     const sai=[...new Set(r.sel.flatMap(x=>substituir(e,x.o)))];
     if(sai.length)h+='<p class="int-nota"><b>Vai substituir:</b> '+sai.map(esc).join('; ')+'</p>';
     h+=r.sel.map((x,i)=>x.o.k==='med'?linhaMed(x,i,e):'').join('');
@@ -257,7 +256,6 @@
   }
   function incluirOutra(e,r){
     const t=$('intOutra').value.trim(); if(!t){$('intOutra').focus();return;}
-    if(meds.some(m=>m.name.toLowerCase()===t.toLowerCase()||mesmaMed(m,MED_LIBRARY.find(l=>l.name.toLowerCase()===t.toLowerCase())?.name||t))||r.sel.some(x=>x.o.nome?.toLowerCase()===t.toLowerCase())){$('intErro').textContent='Essa medicação já está na prescrição.';return;}
     const m=MED_LIBRARY.concat(customMedLibrary).find(x=>x.name.toLowerCase()===t.toLowerCase());
     const vaga=/conforme/i.test(m?.dose||'');
     r.sel.push(escolher(med(m?m.name:t,m?m.name:t,m&&!vaga?m.dose:'','',/analgesia|antiemetico/.test(e.id)&&e.re.test(t)?(e.id==='analgesia'?DOR:NAUSEA):e.manual?USO:'',e.manual&&!m?{via:'VO'}:{})));

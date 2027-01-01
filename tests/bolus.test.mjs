@@ -21,8 +21,8 @@ test('velocidades máximas',()=>{
   assert.equal(c('composto',5).tmin,5);
 });
 test('fenitoína: concentração mínima, teto e velocidade',()=>{
-  const r=c('fenitoina',1000,{kg:70,adulto:true}); assert.equal(r.aspirar,20); assert.equal(r.tmin,20); assert.equal(r.taxa,300); assert.equal(r.avisos.length,0);
-  assert.match(c('fenitoina',250,{op:100}).avisos.join(),/risco de precipitar/); assert.equal(c('fenitoina',250,{op:100}).erro,undefined);
+  const r=c('fenitoina',1000,{kg:70,adulto:true}); assert.equal(r.aspirar,20); assert.equal(r.tmin,20); assert.equal(r.taxa,300);
+  assert.equal(c('fenitoina',250,{op:100}).erro,undefined);
   assert.deepEqual([...D.fenitoina.m[0].dils],['SF 0,9%']);
 });
 test('ampola diluída por inteiro e dose parcial',()=>{
@@ -37,7 +37,7 @@ test('modo de PCR separa adulto e criança; criança exige peso',()=>{
 });
 test('o médico decide a dose: nada de dose sugerida, máxima ou fonte',()=>{
   for(const [k,d] of Object.entries(D)){ assert.equal(d.ad,undefined,k); assert.equal(d.pd,undefined,k); assert.ok(!/máx/i.test(d.c||''),k); }
-  assert.equal(c('dipirona',9000,{op:50}).avisos.length,0);
+  assert.equal(c('dipirona',9000,{op:50}).erro,undefined);
   const src=fs.readFileSync(new URL('../staging/bolus-diluicao.js',import.meta.url),'utf8');
   assert.ok(!/Fonte: |Dose acima|bolRef/.test(src));
 });

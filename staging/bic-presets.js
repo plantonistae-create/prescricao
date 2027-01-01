@@ -24,7 +24,7 @@
       apres:[amp(10,1),amp(2,2),amp(0.2,1)],sol:[sol(100,100,H)]},
     cetamina: {g:0,nome:'Cetamina',unidade:'mg',dose:'mg/kg/h',soro:'SF 0,9%',maxC:2,
       apres:[amp(100,2),amp(500,10)],sol:[sol(500,500,H+' e bula da escetamina'),sol(500,250,H+' e bula da escetamina')],
-      nota:'Conferir no rótulo: a escetamina é mais potente que a cetamina.'},
+      nota:'Vale para cetamina, não para escetamina.'},
     propofol: {g:0,nome:'Propofol',unidade:'mg',dose:'mg/kg/h',soro:'puro',soroDil:'SG 5%',minC:2,
       apres:[amp(200,20),amp(500,50,'frasco'),amp(1000,100,'frasco'),amp(1000,50,'frasco')],
       sol:[puro(H),sol(200,100,H,'SG 5%')],nota:'Se diluir, só em SG 5%.'},
@@ -33,12 +33,12 @@
 
     atracurio: {g:1,nome:'Atracúrio',unidade:'mg',dose:'mcg/kg/min',soro:'SF 0,9%',maxC:0.5,
       apres:[amp(25,2.5),amp(50,5)],sol:[sol(50,100,B),sol(50,250,B)],
-      nota:'Só com via aérea garantida e paciente sedado. Não diluir em Ringer lactato.'},
+      nota:'Não diluir em Ringer lactato.'},
     cisatracurio: {g:1,nome:'Cisatracúrio',unidade:'mg',dose:'mcg/kg/min',soro:'SF 0,9%',minC:0.1,maxC:2,
       apres:[amp(10,5),amp(20,10)],sol:[puro(B)],
-      nota:'Só com via aérea garantida e paciente sedado. Não diluir em Ringer lactato.'},
+      nota:'Não diluir em Ringer lactato.'},
     rocuronio: {g:1,nome:'Rocurônio',unidade:'mg',dose:'mg/kg/h',soro:'SF 0,9%',minC:0.5,maxC:2,
-      apres:[amp(50,5,'frasco')],sol:[sol(500,250,H),sol(125,250,H)],nota:'Só com via aérea garantida e paciente sedado.'},
+      apres:[amp(50,5,'frasco')],sol:[sol(500,250,H),sol(125,250,H)]},
 
     noradrenalina: {g:2,nome:'Noradrenalina (base)',unidade:'mg',dose:'mcg/kg/min',soro:'SG 5%',
       apres:[amp(4,4,'ampola','4 mg de base em 4 mL (= 8 mg de hemitartarato)')],
@@ -47,7 +47,7 @@
     adrenalina: {g:2,nome:'Adrenalina',unidade:'mg',dose:'mcg/kg/min',soro:'SF 0,9%',maxC:0.016,
       apres:[amp(1,1)],sol:[sol(1,1000,I),sol(4,250,H+', concentração máxima')]},
     vasopressina: {g:2,nome:'Vasopressina',unidade:'UI',dose:'UI/min',soro:'SF 0,9%',maxC:1,
-      apres:[amp(20,1)],sol:[sol(100,100,H),sol(50,500,H)],nota:'Preferir acesso central: risco de necrose se extravasar.'},
+      apres:[amp(20,1)],sol:[sol(100,100,H),sol(50,500,H)]},
     dobutamina: {g:2,nome:'Dobutamina',unidade:'mg',dose:'mcg/kg/min',soro:'SF 0,9%',maxC:5,
       apres:[amp(250,20)],sol:[sol(250,250,B+' e InCor'),sol(1250,250,H+', concentração máxima')]},
     dopamina: {g:2,nome:'Dopamina',unidade:'mg',dose:'mcg/kg/min',soro:'SF 0,9%',maxC:3.2,
@@ -56,26 +56,26 @@
       apres:[amp(10,10)],sol:[sol(20,100,H)],nota:'Não correr junto com furosemida.'},
 
     nitroglicerina: {g:3,nome:'Nitroglicerina',unidade:'mg',dose:'mcg/min',soro:'SG 5%',maxC:0.4,
-      apres:[amp(25,5),amp(50,10)],sol:[sol(25,250,B+' e HUPE/UERJ'),sol(50,250,B+' e HUPE/UERJ'),sol(100,250,B+' e HUPE/UERJ')],nota:'Usar frasco e equipo sem PVC (adsorção da nitroglicerina).'},
+      apres:[amp(25,5),amp(50,10)],sol:[sol(25,250,B+' e HUPE/UERJ'),sol(50,250,B+' e HUPE/UERJ'),sol(100,250,B+' e HUPE/UERJ')],nota:'Usar frasco e equipo sem PVC.'},
     nitroprussiato: {g:3,nome:'Nitroprussiato de sódio',unidade:'mg',dose:'mcg/kg/min',soro:'SG 5%',soSG:true,maxC:0.4,
       apres:[amp(50,2)],sol:[sol(50,250,H+' e bula'),sol(50,500,H+' e bula')],
       nota:'Diluir só em SG 5% e proteger da luz.'},
     esmolol: {g:3,nome:'Esmolol',unidade:'mg',dose:'mcg/kg/min',soro:'SF 0,9%',maxC:10,
-      apres:[amp(100,10,'frasco'),amp(2500,10),amp(2500,250,'bolsa')],sol:[puro(B),sol(2500,250,B+' e HUPE/UERJ')],nota:'A ampola de 250 mg/mL nunca vai direto na veia: diluir.'},
+      apres:[amp(100,10,'frasco'),amp(2500,10),amp(2500,250,'bolsa')],sol:[puro(B),sol(2500,250,B+' e HUPE/UERJ')],nota:'A ampola de 250 mg/mL precisa ser diluída.'},
     amiodarona: {g:3,nome:'Amiodarona',unidade:'mg',dose:'mg/min',soro:'SG 5%',soSG:true,minC:1,maxC:6,
-      apres:[amp(150,3)],sol:[sol(600,250,I),sol(900,250,'Protocolo HC-UFTM 2026')],nota:'Diluir em SG 5%; não usar SF 0,9%. Preferir acesso central.'},
+      apres:[amp(150,3)],sol:[sol(600,250,I),sol(900,250,'Protocolo HC-UFTM 2026')],nota:'Diluir só em SG 5%.'},
     lidocaina: {g:3,nome:'Lidocaína (arritmia)',unidade:'mg',dose:'mg/min',soro:'SG 5%',maxC:8,
-      apres:[amp(100,5),amp(400,20,'frasco'),amp(200,20,'frasco')],sol:[sol(1000,250,I),sol(1000,500,I),sol(800,100,H,'SF 0,9%')],nota:'Usar só lidocaína SEM vasoconstritor.'},
+      apres:[amp(100,5),amp(400,20,'frasco'),amp(200,20,'frasco')],sol:[sol(1000,250,I),sol(1000,500,I),sol(800,100,H,'SF 0,9%')],nota:'Usar a SEM vasoconstritor.'},
 
     insulina: {g:4,nome:'Insulina Regular',unidade:'UI',dose:'UI/kg/h',soro:'SF 0,9%',maxC:1,
       apres:[amp(100,1,'mL','Frasco de 100 UI/mL')],sol:[sol(100,100,H)],
       nota:'Equipo sem PVC, ou saturar o equipo com a solução antes de ligar.'},
     heparina: {g:4,nome:'Heparina sódica',unidade:'UI',dose:'UI/kg/h',soro:'SF 0,9%',
       apres:[amp(25000,5,'frasco')],sol:[sol(25000,250,H)],
-      nota:'A ampola de 5.000 UI/0,25 mL é só subcutânea: não usar na bomba.'},
+      nota:'A ampola de 5.000 UI/0,25 mL é só subcutânea.'},
     magnesio: {g:4,nome:'Sulfato de magnésio',unidade:'g',dose:'g/h',soro:'SG 5%',maxC:0.2,
       apres:[amp(5,10,'ampola','50%: 5 g / 10 mL (500 mg/mL)'),amp(1,10,'ampola','10%: 1 g / 10 mL (100 mg/mL)')],
-      sol:[sol(5,500,'Fiocruz/MS'),sol(20,500,'Protocolo HC-UFMG')],nota:'Conferir se a ampola é 10% ou 50%.'},
+      sol:[sol(5,500,'Fiocruz/MS'),sol(20,500,'Protocolo HC-UFMG')],nota:'Há ampola de 10% e de 50%.'},
     octreotida: {g:4,nome:'Octreotida',unidade:'mcg',dose:'mcg/h',soro:'SF 0,9%',
       apres:[amp(100,1),amp(50,1),amp(500,1)],sol:[sol(500,60,H)]},
     omeprazol: {g:4,nome:'Omeprazol',unidade:'mg',dose:'mg/h',soro:'SF 0,9%',
@@ -194,9 +194,9 @@
       linhas.push('Concentração da solução: '+fmtConc(cfg,p.concentracao));
       linhas.push(textoQtd(a,d.n,d.ml)+(d.puro?', sem diluir':' + '+exato(d.soro)+' mL de '+$('bicDiluente').value)+' = '+fmt(p.quantidade)+' '+cfg.unidade+' em '+exato(p.volume)+' mL');
       if(a.forma!=='mL' && !inteiro(d.n)) linhas.push('Não fecha em '+plural(a.forma,2)+' inteir'+(a.forma==='frasco'?'os':'as')+': abrir '+Math.ceil(d.n)+' e aspirar '+exato(d.ml)+' mL no total.');
-    } else if(d.excede) linhas.push('⚠️ O volume da medicação já passa do volume final. Aumente o volume final ou diminua a quantidade.');
+    } else if(d.excede) linhas.push('O volume da medicação já passa do volume final. Aumente o volume final ou diminua a quantidade.');
     else linhas.push(a ? 'Escolha a solução ou informe a quantidade e o volume.' : 'Escolha a ampola do serviço.');
-    if(cfg.soSG && $('bicDiluente').value!=='SG 5%') linhas.push('⚠️ Esta medicação deve ser diluída em SG 5%.');
+    if(cfg.soSG && $('bicDiluente').value!=='SG 5%') linhas.push('Diluir em SG 5%.');
     $('bicResultado').textContent=linhas.join('\n');
 
     const entra=$('bicEntrando'), taxa=lerTaxa($('bicVelocidade').value);
@@ -212,8 +212,8 @@
     entra.innerHTML=h; entra.style.display=h?'':'none';
 
     const ref=[];
-    if(PacienteCalculo.crianca && PacienteCalculo.crianca()) ref.push('⚠️ Criança: as soluções prontas são de adulto. Conferir dose e concentração pediátricas.');
-    if(cfg.nota) ref.push('⚠️ '+cfg.nota);
+    if(PacienteCalculo.crianca && PacienteCalculo.crianca()) ref.push('As soluções prontas são de adulto.');
+    if(cfg.nota) ref.push(cfg.nota);
     $('bicReferencia').textContent=ref.join('\n');
   }
   function aplicarSolucao(){

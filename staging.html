@@ -1427,9 +1427,9 @@ const MED_LIBRARY = [
 
   // Emergência / cardio / SNC
   {name:"Adrenalina 1mg/mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição — anafilaxia", principal:true},
-  {name:"Glicose 50% hipertônica", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento — conferir protocolo local e acesso venoso", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70", principal:true},
+  {name:"Glicose 50% hipertônica", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70", principal:true},
   {name:"Furosemida 10mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"completar 20mL com SF 0,9%, EV lento em 5min", principal:true},
-  {name:"Diazepam 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento — não diluir (risco de precipitação)", principal:true},
+  {name:"Diazepam 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento — não diluir", principal:true},
   {name:"Midazolam 5mg/mL", dose:"1 ampola (3mL), titular", via:"EV", dil:"diluir 1 ampola (15mg/3mL) em 12mL SF 0,9% (1mg/mL), titular lentamente", principal:true},
   {name:"Sulfato de Magnésio 10%", dose:"conforme protocolo (ex: 4g ataque)", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 20min — eclâmpsia/broncoespasmo grave", principal:true},
   {name:"Captopril 25mg", dose:"1 comprimido", via:"VO/SL", dil:"via oral ou sublingual, sem diluição", principal:true},
@@ -1522,7 +1522,7 @@ const MED_LIBRARY = [
   {name:"Epinefrina 1mg/1mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição — anafilaxia"},
   {name:"Enantato de Noretisterona 50mg/mL + Valerato de Estradiol 5mg/mL", dose:"1 ampola (1mL)", via:"IM", dil:""},
   {name:"Furosemida 20mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"completar 20mL com SF 0,9%, EV lento em 5min"},
-  {name:"Glicose 50% 10mL", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento — conferir protocolo local e acesso venoso", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70"},
+  {name:"Glicose 50% 10mL", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70"},
   {name:"Gluconato de Cálcio 10% 10mL", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Hidralazina 20mg/mL", dose:"conforme prescrição", via:"EV/IM", dil:""},
   {name:"Nitroprusseto de Sódio 25mg/mL", dose:"conforme protocolo (mcg/kg/min, proteger da luz)", via:"EV", dil:""},
@@ -1566,8 +1566,8 @@ const MED_LIBRARY = [
 
   // === ESTOQUE DA FARMÁCIA — PSICOTRÓPICOS INJETÁVEIS (uso interno da unidade) ===
   {name:"Biperideno 5mg/mL (uso interno da unidade)", dose:"1 ampola", via:"EV/IM", dil:""},
-  {name:"Diazepam 10mg/2mL (uso interno da unidade)", dose:"1 ampola", via:"EV", dil:"EV direto lento — não diluir (risco de precipitação)"},
-  {name:"Fenitoína 250mg/5mL (50mg/mL) (uso interno da unidade)", dose:"conforme protocolo (impregnação)", via:"EV", dil:"diluir somente em SF 0,9%, infusão lenta; nunca em glicose"},
+  {name:"Diazepam 10mg/2mL (uso interno da unidade)", dose:"1 ampola", via:"EV", dil:"EV direto lento — não diluir"},
+  {name:"Fenitoína 250mg/5mL (50mg/mL) (uso interno da unidade)", dose:"conforme protocolo (impregnação)", via:"EV", dil:"diluir somente em SF 0,9%, infusão lenta"},
   {name:"Fenobarbital 200mg/2mL (uso interno da unidade)", dose:"conforme protocolo", via:"EV/IM", dil:""},
   {name:"Fentanila 0,05mg/mL (frasco-ampola 10mL, uso interno da unidade)", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Flumazenil 0,5mg/5mL (uso interno da unidade)", dose:"conforme protocolo (reversão de benzodiazepínico)", via:"EV", dil:""},
@@ -2213,7 +2213,7 @@ function renderInsulina(){
 
   body.innerHTML = `
     <div class="card-note" style="margin-top:8px;">
-      Escala editável — confira e ajuste conforme o protocolo do serviço e o paciente (peso, uso prévio de insulina, função renal, jejum). Deixe o campo em branco para "abaixo de" / "acima de".
+      Escala editável conforme o serviço. Deixe o campo em branco para "abaixo de" / "acima de".
     </div>
     <div class="ins-head">
       <div>HGT de</div><div>HGT até</div><div>UI</div><div>Observação</div><div></div>
@@ -3493,9 +3493,8 @@ window.addEventListener('beforeprint', function(){
     const oldAddMed=window.addMed;
     window.addMed=function(name,dose,via,dil){
       const duplicate=meds.some(m=>(m.name||'').trim().toLowerCase()===(name||'').trim().toLowerCase());
-      if(duplicate && !confirm(`"${name}" já está na prescrição.\n\nDeseja adicionar outra ocorrência mesmo assim?`)) return;
       const r=oldAddMed.apply(this,arguments);
-      toast(`${name} adicionada à prescrição.`);
+      toast(duplicate ? `Repetida: ${name} já estava na prescrição e entrou de novo.` : `${name} adicionada à prescrição.`);
       markDirty();
       return r;
     };
@@ -3685,7 +3684,7 @@ window.addEventListener('beforeprint', function(){
         if(!(f.min||'').trim() && !(f.max||'').trim()) issues.push({msg:`Insulina conforme HGT: faixa ${i+1} sem valores (não sairá na folha).`});
         else if(!(f.ui||'').trim()) issues.push({msg:`Insulina conforme HGT: ${faixaTexto(f).split(':')[0]} sem dose (sairá 0 UI).`});
       });
-      if(window.PacienteCalculo?.crianca()) issues.push({msg:'Insulina conforme HGT: a escala padrão é de adulto. Confira para a criança.'});
+      if(window.PacienteCalculo?.crianca()) issues.push({msg:'Insulina conforme HGT: a escala padrão é de adulto.'});
     }
 
     meds.forEach((m,idx)=>{
@@ -3696,6 +3695,14 @@ window.addEventListener('beforeprint', function(){
       if(!(ap||'').trim()) issues.push({msg:`${m.name||'Medicação '+(idx+1)}: aprazamento/frequência não informado.`});
       if(m.useDil && !(m.dil||'').trim()) issues.push({msg:`${m.name||'Medicação '+(idx+1)}: diluição ativada, mas o campo está vazio.`});
     });
+
+    // repetir pode ser intencional: só avisa
+    const vistas=new Map();
+    meds.forEach(m=>{
+      const nome=(m.name||'').trim(), k=m.prep?.bolMed || window.BolusDiluicao?.achar(m.name,m.via) || nome.toLowerCase();
+      if(nome) vistas.set(k,(vistas.get(k)||[]).concat(nome));
+    });
+    vistas.forEach(v=>{ if(v.length>1) issues.push({msg:`Medicação repetida (${v.length}x): ${v[0]}.`}); });
 
     solutions.forEach((s,idx)=>{
       const nome=s.base?.name==='__custom__' ? (s.customName||'') : (s.base?.name||'');

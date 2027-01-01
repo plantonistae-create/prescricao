@@ -17,13 +17,10 @@
     const n=p?p[0]*(k.amp==='10'?2:1):numero(k.n), vol=p?p[1]:numero(k.vol), h=p?p[2]:numero(k.h);
     if(!n||!vol||!h)return {erro:'Informe ampolas, volume final e horas.'};
     const ml=n*10, mEq=a.mEq*n, int=parseInt(k.vezes,10);
-    if(ml*2>vol)return {erro:'KCl nunca sem diluir: '+n1(ml)+' mL de KCl em '+n1(vol)+' mL está concentrado demais.'};
+    if(ml*2>vol)return {erro:'Aumente o volume final: são '+n1(ml)+' mL de KCl em '+n1(vol)+' mL.'};
     if(vol>1000||h>24)return {erro:'Confira o volume final e as horas.'};
     if(int>1&&h>int)return {erro:'O tempo ('+n1(h)+'h) não cabe no intervalo '+k.vezes+'.'};
     const r={a,n,vol,h,mEq,soro:vol-ml,taxa:Math.round(vol/h*10)/10,porHora:mEq/h,porLitro:Math.round(mEq/vol*1000),porKg:crianca&&kg?mEq/h/kg:null};
-    const lim=k.veia==='central'?40:10;
-    if(r.porKg>0.25)r.aviso=n2(r.porKg)+' mEq/kg/h na criança: acima de 0,25 mEq/kg/h, risco de arritmia.';
-    else if(r.porHora>lim)r.aviso=n1(r.porHora)+' mEq/h em veia '+k.veia+': acima de '+lim+' mEq/h, risco de arritmia.';
     return r;
   }
   const ler=()=>({amp:$('kclAmp').value,veia:$('kclVeia').value,modo:$('kclModo').value,n:$('kclN').value,vol:$('kclVol').value,h:$('kclH').value,vezes:$('kclVezes').value});
@@ -41,13 +38,11 @@
     $('kclMensagem').textContent='';
     $('kclResultado').innerHTML=(crianca?'As soluções padrão são de adulto. Na criança, só personalizado.<br>':'')+(c.erro?c.erro:
       '<strong>'+amps(c.n)+' ('+n1(c.mEq)+' mEq) + '+n1(c.soro)+' mL de SF 0,9%, '+n1(c.taxa)+' mL/h</strong><br>Entrando: '+n1(c.porHora)+' mEq/h'+
-      (c.porKg?' ('+n2(c.porKg)+' mEq/kg/h)':crianca?' (informe o peso para ver por kg)':'')+'. Concentração: '+c.porLitro+' mEq/L.'+
-      (c.aviso?'<br><b>⚠️ '+c.aviso+'</b>':''));
+      (c.porKg?' ('+n2(c.porKg)+' mEq/kg/h)':crianca?' (informe o peso para ver por kg)':'')+'. Concentração: '+c.porLitro+' mEq/L.');
   }
   function adicionar(){
     const c=conta(), k=ler(); mostrar();
     if(c.erro){$('kclMensagem').textContent=c.erro;return;}
-    if(c.aviso&&!confirm(c.aviso+'\n\nPrescrever mesmo assim?'))return;
     addSolution(); const s=solutions[solutions.length-1];
     s.base={name:'__custom__',dose:'',via:'EV'}; s.customName='SF 0,9%'; s.customDose=n1(c.soro)+' mL';
     s.meds.push({id:'sm'+(medSeq++),name:c.a.nome,dose:amps(c.n)+' de 10 mL ('+n1(c.mEq)+' mEq), volume final '+n1(c.vol)+' mL',dil:'',useDil:false});
@@ -81,7 +76,7 @@
     s.meds.push({id:'sm'+(medSeq++),name:KCL[m.kcl].nome,dose:c?'':m.dose,dil:'',useDil:false});
     if(!c&&s.aprazo==='AGORA'){s.aprazo='__custom__';s.aprazoTexto='dose única, em 3h';}
     renderSolutions();
-    PacienteCalculo.avisar(c?'Preencha a dose de KCl da criança.':'KCl incluído: 1 ampola. Confira o tempo de infusão.');
+    PacienteCalculo.avisar(c?'Preencha a dose de KCl da criança.':'KCl incluído: 1 ampola.');
     return true;
   }
   function iniciar(){
@@ -95,7 +90,6 @@
       sel('kclVezes','Repetir',['dose única','6/6h','8/8h','12/12h','1x ao dia'].map(x=>'<option>'+x+'</option>').join(''))+
       '</div><div class="calc-grade" id="kclPers" hidden>'+cx('kclN','Ampolas','1')+cx('kclVol','Volume final (mL)','250')+cx('kclH','Horas','4')+'</div>'+
       '<div id="kclResultado" class="calc-resultado" aria-live="polite"></div>'+
-      '<div class="calc-cuidados">Conferir K⁺, função renal e diurese antes.</div>'+
       '<button class="btn btn-teal" type="button" id="kclAdicionar">+ Adicionar soro com KCl</button>'+
       '<div id="kclMensagem" class="card-note" role="status" aria-live="polite"></div>';
     ['kclAmp','kclVeia'].forEach(id=>$(id).addEventListener('change',solucoes));

@@ -9,10 +9,8 @@
   const SOROS = {
     sgnacl: {rotulo:'SG 5% + NaCl 20% (com glicose e sódio)', nome:'SG 5%', nacl:true, glic:5},
     sgf:    {rotulo:'SGF pronto: glicose 5% + NaCl 0,9%', glic:5, nome:'SGF (glicose 5% + NaCl 0,9%)', na:154},
-    sf:     {rotulo:'SF 0,9% (sem glicose)', glic:0, nome:'SF 0,9%', na:154,
-             aviso:'SF 0,9% não contém glicose: risco de hipoglicemia em criança em jejum, sobretudo lactente. Monitorar glicemia capilar.'},
-    sg:     {rotulo:'SG 5% puro (sem sódio — não recomendado)', glic:5, nome:'SG 5%', na:0, confirmar:true,
-             aviso:'SG 5% puro não contém sódio: risco de hiponatremia grave. Não é recomendado como manutenção.'}
+    sf:     {rotulo:'SF 0,9% (sem glicose)', glic:0, nome:'SF 0,9%', na:154},
+    sg:     {rotulo:'SG 5% puro (sem sódio)', glic:5, nome:'SG 5%', na:0}
   };
   const $ = id => document.getElementById(id);
   const fmt = (x,casas=1) => String(Number(x.toFixed(casas))).replace('.',',');
@@ -77,16 +75,6 @@
       Number($('manutPercentual').value), Number($('manutEtapas').value), $('manutKcl').value);
     return {kg, r:personalizado() ? personalizar(r, campos()) : r};
   }
-  function avisosDe(kg, r){
-    const avisos=[];
-    if(possivelNeonato(kg, $('pAge')?.value))
-      avisos.push('Possível recém-nascido: Holliday-Segar não se aplica até 28 dias de vida. Usar protocolo neonatal.');
-    if(r.soro.aviso) avisos.push(r.soro.aviso);
-    if(r.k && r.potassio/r.h/kg>0.25) avisos.push('KCl a '+fmt(r.potassio/r.h/kg,2)+' mEq/kg/h: acima de 0,25 mEq/kg/h, risco de arritmia.');
-    if(r.k && r.potassio/r.porEtapa*1000>40) avisos.push('KCl concentrado: '+Math.round(r.potassio/r.porEtapa*1000)+' mEq/L, acima de 40 mEq/L para veia periférica.');
-    if(r.teto) avisos.push('Volume limitado ao teto de '+TETO_ML_DIA+' mL/dia.');
-    return avisos;
-  }
   const partes = r => [r.soro.nome+' '+fmt(r.base)+' mL'].concat(r.nacl ? 'NaCl 20% '+fmt(r.nacl)+' mL' : [], r.k ? r.k.nome+' '+fmt(r.kml)+' mL' : []);
   function mostrar(){
     const alvo=$('manutResultado'), dados=lerFormulario();
@@ -98,8 +86,7 @@
       (r.etapas===1 ? '1 etapa de '+fmt(r.porEtapa)+' mL, correr em '+fmt(r.h)+'h' : r.etapas+' etapas de '+fmt(r.porEtapa)+' mL, de '+r.horas+' em '+r.horas+' horas, cada uma em '+fmt(r.h)+'h')+
       '<br>Cada etapa: '+partes(r).join(' + ')+
       '<br>Em 24h: glicose '+Math.round(r.glicose)+' g, sódio '+Math.round(r.sodio*r.dia/1000)+' mEq ('+Math.round(r.sodio)+' mEq/L), potássio '+fmt(r.potassio*r.etapas)+' mEq'+(r.k ? ' ('+Math.round(r.potassio/r.porEtapa*1000)+' mEq/L)' : '')+
-      (r.k ? '<br>KCl: só com diurese presente, conferindo K⁺ e função renal.' : '')+
-      avisosDe(kg,r).map(a=>'<br>⚠️ '+a).join('');
+      (r.teto ? '<br>Volume no teto de '+TETO_ML_DIA+' mL/dia.' : '');
   }
   function adicionar(){
     const dados=lerFormulario(), msg=$('manutMensagem');
@@ -108,9 +95,6 @@
     if(solutions.some(s=>s.manutencao) &&
        !confirm('Já existe um soro de manutenção nesta prescrição.\n\nAdicionar outro mesmo assim?')) return;
     if(r.erro){ msg.textContent=r.erro; return; }
-    const neonato=possivelNeonato(kg, $('pAge')?.value);
-    if((neonato || r.soro.confirmar || avisosDe(kg,r).some(a=>a.startsWith('KCl'))) &&
-       !confirm('ATENÇÃO\n\n'+avisosDe(kg,r).join('\n\n')+'\n\nPrescrever mesmo assim?')) return;
     addSolution();
     const s=solutions[solutions.length-1];
     s.manutencao=true;
@@ -142,7 +126,7 @@
       '</div><div id="manutResultado" class="calc-resultado" aria-live="polite"></div>'+
       '<button class="btn btn-teal" type="button" id="manutAdicionar">+ Adicionar manutenção</button>'+
       '<div id="manutMensagem" class="card-note" role="status" aria-live="polite"></div>'+
-      '<details class="calc-ajuda"><summary>Regra e limites</summary>Holliday-Segar: 100 mL/kg até 10 kg, + 50 mL/kg de 10 a 20 kg, + 20 mL/kg acima de 20 kg, por dia (teto 2.400 mL). Só manutenção: não inclui expansão nem reposição de perdas. Não usar até 28 dias de vida. Avaliar à parte cardiopatia, doença renal ou hepática, cetoacidose e neurocirurgia. Potássio: 2 mEq para cada 100 mL. Não corrige hipocalemia.</details>';
+      '<details class="calc-ajuda"><summary>Como é calculado</summary>Holliday-Segar: 100 mL/kg até 10 kg, + 50 mL/kg de 10 a 20 kg, + 20 mL/kg acima de 20 kg, por dia (teto 2.400 mL). Vale a partir de 28 dias de vida. Potássio: 2 mEq para cada 100 mL.</details>';
     // mudar a receita volta os campos personalizados ao padrão novo, para não sobrar número do cálculo anterior
     const refazer=()=>{
       const kg=lerPeso($('manutPeso').value), p=personalizado(); $('manutPers').hidden=!p;
