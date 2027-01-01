@@ -6,7 +6,7 @@ const window={};
 vm.runInNewContext(fs.readFileSync(new URL('../staging/bolus-diluicao.js',import.meta.url),'utf8'),{window,document:{readyState:'loading',addEventListener(){}}});
 const {D,calcular,achar,num}=window.BolusDiluicao;
 // frase da folha em forma curta, para conferir só números e materiais
-const frase=t=>t.replace(/, completar com/g,' e completar com').replace(/até dar/g,'até').replace(/ mL no total/g,' mL').replace(/ \(fica /g,' (').replace(/ e (?:aplicar|correr) tudo em/g,', em').replace(/ e (?:aplicar|correr) só/g,'; administrar').replace(/ e aplicar/g,'; aplicar').replace(/ dessa mistura em/g,', em').replace(/água destilada/g,'AD').replace(/misturar (\d+ [^(]+\([^)]+\)) com/,'diluir $1 em');
+const frase=t=>t.replace(/ \(usar [^)]*\)/g,'').replace(/, completar com/g,' e completar com').replace(/até dar/g,'até').replace(/ mL no total/g,' mL').replace(/ \(fica /g,' (').replace(/ e (?:aplicar|correr) tudo em/g,', em').replace(/ e (?:aplicar|correr) só/g,'; administrar').replace(/ e aplicar/g,'; aplicar').replace(/ dessa mistura em/g,', em').replace(/água destilada/g,'AD').replace(/misturar (\d+ [^(]+\([^)]+\)) com/,'diluir $1 em');
 const F=r=>{if(r.texto)r.texto=frase(r.texto);return r;};
 const c=(k,dose,o={})=>{const d=D[k],modo=d.m[o.m||0];
   return F(calcular({d,modo,amp:d.ap[o.a||0],dose,opcao:o.op??(modo.concs||modo.vols||[null])[0],dil:(modo.dils||[])[0],tempo:o.t||null}));};

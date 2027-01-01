@@ -124,7 +124,12 @@
   const CRITICAS=['morfina','petidina','fentanil','midazolam','adrenalina'];
   const naFolha=(p,k)=>juntar(CRITICAS.includes(k)?p:p.map(x=>x.replace(/ \((?:fica )?[\d.,]+ [^\s()]+\/mL\)/g,'')));
   const naTela=p=>p.map((x,i)=>(p.length>1?(i+1)+') ':'')+x[0].toUpperCase()+x.slice(1)+'.').join('\n');
-  const doPo=amp=>amp.po?['misturar o pó de cada frasco-ampola com '+(amp.vf?agua(amp.po)+' até dar '+fmt(amp.ml)+' mL':fmt(amp.ml)+' mL de '+agua(amp.po))]:[];
+  const doPo=(amp,n)=>amp.po?['misturar o pó de '+(n>1?'cada um dos '+n+' frascos-ampola':'1 frasco-ampola')+' com '+(amp.vf?agua(amp.po)+' até dar '+fmt(amp.ml)+' mL':fmt(amp.ml)+' mL de '+agua(amp.po))]:[];
+
+  // de onde sai a dose: só fala em ampolas quando precisa de mais de uma
+  const origem=(amp,n)=>amp.po?(n>1?' dos frascos já misturados':' do frasco já misturado'):n>1?' (usar '+plural(n,amp)+')':'';
+  // na folha, o nome leva a apresentação e a dose sai uma vez só; o resto está na tela
+  const nomeFolha=(d,amp)=>d.n+' '+rotulo(d,amp).replace(/ \([^()]*\)$/,'');
 
   /* e: {droga, amp, modo, dose, opcao (volume final ou concentração), dil,
          tempo (minutos, só quando personalizado), tempoTexto (como o médico digitou)}
@@ -136,7 +141,7 @@
     const MINIMO='Dose pequena demais para medir neste preparo. Confira a dose ou dilua mais.';
     if(!r.erro&&fml(r.aspirar)==='0')r.erro=MINIMO;
     // preparo
-    const passos=doPo(amp), de=amp.po?' do frasco já misturado':''; let fim='aplicar';
+    const passos=doPo(amp,r.unidades), de=origem(amp,r.unidades); let fim='aplicar';
     if(modo.neb){
       r.volume=e.opcao;
       if(r.aspirar>=e.opcao)r.erro='A medicação ('+fml(r.aspirar)+' mL) não cabe em '+fmt(e.opcao)+' mL. Escolha um volume maior.';
@@ -265,8 +270,8 @@
     if(!r){msg.textContent='Escolha a ampola e informe a dose'+(e.opcao===null?' e o volume final':'')+'.';return;}
     if(r.erro){msg.textContent=r.erro;return;}
     if(e.manual&&!e.tempo){msg.textContent='Informe o tempo personalizado ou volte para o padrão.';$('bolTempo').focus();return;}
-    const nome=e.d.mg?e.d.n:e.d.n+' '+rotulo(e.d,e.amp);
-    const dose=e.modo.neb?equivale(e.d,e.amp,e.dose):(e.d.u==='mL'?'':fmt(e.dose)+' '+e.d.u+' = ')+fml(r.aspirar)+' mL'+(e.amp.po?' do reconstituído':'')+' ('+(r.aspirar<e.amp.ml*0.9999?'parte de 1 '+forma(e.amp):plural(r.unidades,e.amp))+')';
+    const nome=e.d.mg?e.d.n:nomeFolha(e.d,e.amp);
+    const dose=fmt(e.dose)+' '+e.d.u;
     const dil=(e.modo.via==='EV'?e.modo.t+': ':'')+r.texto;
     const alvo=meds.find(m=>m.id===alvoId); if(!alvo)return;
     const prep={}; CAMPOS.forEach(id=>prep[id]=$(id).value);
@@ -342,7 +347,7 @@
     painel.remove(); painel.style.display='';
     renderMeds();
   }
-  if(typeof window!=='undefined')window.BolusDiluicao={D,calcular,converter,equivale,achar,botao,abrir,num,guardarPainel,devolverPainel,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo}};
+  if(typeof window!=='undefined')window.BolusDiluicao={D,calcular,converter,equivale,achar,botao,abrir,num,guardarPainel,devolverPainel,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo,origem,nomeFolha}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);
   else iniciar();
 })();

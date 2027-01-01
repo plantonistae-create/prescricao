@@ -20,7 +20,7 @@
     amiodarona:{df:34,ein:1,m:[M('Infusão',1.5,30,{min:0.6,max:2,dils:[SG],ref:'20 a 60 min',nota:'Máximo de 2 mg/mL é para veia periférica; em veia central, até 6.'})]},
     atropina:{df:51,m:[M('Bolus rápido',0,'de uma vez',{ref:'menos de 1 min'})]},
     bicarbonato:{df:56,ein:1,m:[M('PCR até 2 anos',0.5,'devagar (bolus lento) — somente PCR',{max:0.5,dils:[AD]}),M('PCR acima de 2 anos',0,'devagar (bolus lento) — somente PCR',{max:1}),M('Infusão',0.5,120,{max:0.5,dils:[AD,SG,SF],ref:'30 a 120 min, até 1 mEq/kg/h'})]},
-    bromoprida:{ein:1,m:[M('Infusão',1,15,{max:5,ref:'15 min'})]},
+    bromoprida:{ein:1,m:[M('Bolus lento',1,5,{max:5,ref:'5 min é o padrão do site; Einstein cita aplicação direta em menos de 1 min'}),M('Infusão',1,15,{max:5,ref:'15 min'})]},
     ceftriaxona:{n:'Ceftriaxona',u:'mg',ap:[{qtd:1000,ml:10,po:'AD'}],df:68,ein:1,m:[M('Infusão',10,30,{min:10,max:40,ref:'10 a 30 min'})],c:'Não misturar com soro que tenha cálcio.'},
     cetoprofeno:{ein:1,m:[M('Infusão',1,30,{max:1,ref:'20 a 60 min'})]},
     dexametasona:{df:83,ein:1,m:[M('Bolus até 10 mg',0,4,{ref:'1 a 4 min',ate:10.001}),M('Infusão',1,20,{min:0.1,max:1,dils:[SF],ref:'15 a 30 min'})]},
@@ -29,7 +29,7 @@
     dipirona:{df:92,ein:1,m:[M('Bolus lento',25,5,{max:50,vmax:500,ref:'até 500 mg/min'}),M('Infusão',25,15,{max:50,vmax:500,ref:'10 a 20 min'})]},
     escopolamina:{df:109,ein:1,m:[M('Bolus lento',1,5,{max:1,ref:'2 a 5 min',nota:'DF aceita também sem diluir.'})]},
     fenitoina:{df:110,ein:1,m:[M('Infusão',10,20,{min:5,max:10,vmax:50,dils:[SF],ref:'1 a 3 mg/kg/min, até 50 mg/min',nota:'Abaixo de 5 mg/mL pode precipitar (DF).'})],c:'Diluir só em SF 0,9%.'},
-    fenobarbital:{df:113,ein:1,m:[M('Infusão lenta',10,20,{max:10,vmax:30,ref:'até 1 mg/kg/min e 30 mg/min'})]},
+    fenobarbital:{df:113,ein:1,m:[M('Bolus lento',10,20,{max:10,vmax:30,ref:'até 1 mg/kg/min e 30 mg/min'}),M('Infusão',10,20,{max:10,vmax:30,ref:'até 1 mg/kg/min e 30 mg/min'})]},
     fentanil:{df:115,ein:1,m:[M('Bolus lento',10,5,{amp:1,ref:'3 a 5 min'})]},
     flumazenil:{ein:1,m:[M('Bolus',0,'em 15 a 30 segundos',{ref:'15 a 30 segundos, até 0,2 mg/min'})]},
     furosemida:{df:125,ein:1,m:[M('Bolus lento',1,5,{max:2,vmax:4,dils:[SF],ref:'0,5 mg/kg/min, até 4 mg/min',nota:'DF aceita até 10 mg/mL (sem diluir).'})]},
@@ -37,18 +37,18 @@
     hidralazina:{df:136,ein:1,m:[M('Bolus lento',1,5,{amp:1,max:20,vmax:5,dils:[SF],ref:'0,2 mg/kg/min, até 5 mg/min'})],c:'Não diluir em SG 5%.'},
     hidrocortisona:{df:138,ein:1,m:[M('Bolus lento',50,5,{max:50,ref:'3 a 5 min; 500 mg ou mais, 10 min',t2:[500,10]}),M('Infusão',1,30,{min:1,max:5,ref:'20 a 30 min'})]},
     metilprednisolona:{df:157,ein:1,m:[M('Infusão',null,null,{ref:'15 a 60 min',nota:'Concentração: Einstein, até 1 mg/mL; DF, de 2,5 a 20 mg/mL.'})]},
-    metoclopramida:{df:159,ein:1,m:[M('Infusão',0.2,15,{ref:'15 a 30 min',nota:'DF aceita até 10 mg sem diluir, em 1 a 2 min.'})]},
+    metoclopramida:{df:159,ein:1,m:[M('Infusão',0.2,15,{ref:'15 a 30 min'}),M('Bolus lento',0,5,{ref:'1 a 2 min, até 10 mg (DF); 5 min é o padrão do site'})]},
     midazolam:{df:165,ein:1,m:[M('Bolus lento',1,5,{amp:1,min:0.5,max:1,ref:'2 a 5 min',nota:'DF aceita até 5 mg/mL.'})]},
     morfina:{df:169,ein:1,m:[M('Bolus lento',1,5,{amp:1,min:0.5,max:5,ref:'5 min'}),M('Infusão',1,30,{amp:1,min:0.5,max:5,ref:'15 a 30 min'})]},
     omeprazol:{df:182,ein:1,m:[M('Bolus lento',0,5,{ref:'2,5 a 5 min'})],c:'Usar só o diluente próprio.'},
-    ondansetrona:{df:184,ein:1,m:[M('Infusão',1,15,{max:1,ref:'15 min'}),M('Bolus lento',0,5,{ref:'2 a 5 min (DF)'})]},
+    ondansetrona:{df:184,ein:1,m:[M('Bolus lento',1,5,{max:1,ref:'2 a 5 min (DF)',nota:'DF aceita também sem diluir.'}),M('Infusão',1,15,{max:1,ref:'15 min'})]},
     petidina:{df:197,m:[M('Bolus lento',10,5,{amp:1,max:10,ref:'no mínimo 5 min'})]},
     ranitidina:{df:207,m:[M('Bolus lento',2.5,5,{max:2.5,ref:'no mínimo 5 min'})]},
     salbutamol:{df:210,m:[M('Bolus lento',null,null,{dils:[AD,SF,SG],ref:'lento',nota:'DF usa 0,05 mg/mL (1 mL + 9 mL de AD).'})]},
     magnesio:{n:'Sulfato de magnésio',u:'mg',ap:[{qtd:1000,ml:10},{qtd:5000,ml:10}],df:214,ein:1,m:[M('Infusão',null,null,{max:200,ref:'20 a 60 min na asma (DF)'})]},
     tramadol:{df:220,ein:1,m:[M('Infusão',1,30,{max:1,ref:'15 a 60 min',nota:'DF aceita até 5 mg/mL.'})]}
   };
-  const B=window.BolusDiluicao,{num,converter,equivale,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo}}=B;
+  const B=window.BolusDiluicao,{num,converter,equivale,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo,origem,nomeFolha}}=B;
   Object.entries(P).forEach(([id,p])=>{p.k=p.k||id;const d=B.D[p.k];if(d){p.n=d.n.replace(' — PCR','');p.u=d.u;p.ap=d.ap;}});
   const FLUSH='logo depois, injetar SF 0,9% para lavar a veia', perto=(a,b)=>Math.abs(a-b)<=b*0.011;
 
@@ -56,7 +56,7 @@
   function calcular(e){
     const {p,modo,amp,dose}=e,u=p.u,pura=amp.qtd/amp.ml,r={avisos:[]};
     r.aspirar=dose/pura; r.unidades=Math.ceil(dose/amp.qtd-1e-9);
-    const passos=doPo(amp), de=amp.po?' do frasco já misturado':'', inf=/^Infusão/.test(modo.n); let fim;
+    const passos=doPo(amp,r.unidades), de=origem(amp,r.unidades), inf=/^Infusão/.test(modo.n); let fim;
     let alvo=e.conc||(e.vol?dose/e.vol:0);
     if(!alvo){
       if(modo.c===0)alvo=pura;
@@ -160,8 +160,8 @@
     const {e,r,t}=mostrar(),msg=$('bpdMsg');
     if(!r){msg.textContent=t;return;} if(r.erro){msg.textContent=r.erro;return;}
     const {p,modo,amp}=e,prep={bolMed:p.k,ped:{}}; CAMPOS.forEach(id=>prep.ped[id]=$(id).value);
-    const dados={name:p.n+' '+rotulo(p,amp),via:'EV',useDil:true,prep,
-      dose:fmt(e.dose)+' '+p.u+' = '+fml(r.aspirar)+' mL'+(amp.po?' do reconstituído':'')+' ('+(r.aspirar<amp.ml*0.9999?'parte de 1 '+forma(amp):plural(r.unidades,amp))+')',
+    const dados={name:nomeFolha(p,amp),via:'EV',useDil:true,prep,
+      dose:fmt(e.dose)+' '+p.u,
       dil:modo.n.replace(/^(0,6|Menos|Diluído|Sem diluir|Bolus até).*/,'Bolus')+': '+r.texto};
     let m=alvoId&&meds.find(x=>x.id===alvoId);
     if(m){Object.assign(m,dados);delete m.padrao;delete m.dilVia;delete m.calc;renderMeds();}
