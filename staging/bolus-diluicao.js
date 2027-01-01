@@ -63,7 +63,7 @@
     amiodarona:{n:'Amiodarona',re:/^amiodarona.*mL/i,u:'mg',ap:[a(150,3)],
       ped:{tmin:20},m:[infusao([100,250],10,{sug:20,dils:[SG]}),rapido('em bolus — somente PCR',{t:'PCR',flush:1,vols:[0,20],dils:[SG]})],c:'Diluir só em SG 5%. Manutenção: usar o cartão da bomba.',f:'Guia p. 33–39; HU-UNIVASF'},
     adenosina:{n:'Adenosina',re:/^adenosina/i,u:'mg',ap:[a(6,2)],
-      m:[rapido('em 1 a 2 segundos, veia calibrosa',{flush:1})],c:'ECG contínuo.',f:'Guia p. 10–17; Joinville'},
+      m:[rapido('em 1 a 2 segundos, veia calibrosa',{flush:1,fixo:1})],c:'ECG contínuo.',f:'Guia p. 10–17; Joinville'},
     atropina:{n:'Atropina',re:/^atropina.*mL/i,u:'mg',ap:[a(0.25,1),a(0.5,1),a(1,1)],
       m:[rapido('em bolus rápido')],c:'Lenta pode causar bradicardia paradoxal.',f:'Guia p. 47–54'},
     lidocaina:{n:'Lidocaína 2% sem vasoconstritor',re:/^lidoca[ií]na.*sem vaso/i,u:'mg',ap:[a(100,5),a(400,20,{fr:1})],
@@ -106,11 +106,12 @@
   const fmt=x=>{const n=Number(Number(x).toFixed(3));return n>=10000?String(n).replace(/\B(?=(\d{3})+$)/g,'.'):String(n).replace('.',',');};
   const fml=x=>fmt(Number(Number(x).toFixed(x<1?2:1)));
   const num=t=>{t=String(t||'').trim();if(/^\d{1,3}(\.\d{3}){2,}$/.test(t))t=t.replace(/\./g,'');return /^\d+(?:[.,]\d{1,3})?$/.test(t)&&Number(t.replace(',','.'))>0?Number(t.replace(',','.')):null;};
-  const sig=x=>fmt(x>=100?Math.round(x):Number(Number(x).toPrecision(3)));
+  const sig=x=>x>=100?fmt(Math.round(x)):x<1e-5?'menos de 0,00001':String(Number(Number(x).toPrecision(3))).replace('.',',');
   const forma=x=>x.po?'frasco-ampola':x.fr?'frasco':x.sr?'seringa':'ampola';
   const plural=(n,x)=>n+' '+(n>1?forma(x).replace('ampola','ampolas').replace(/^frasco/,'frascos').replace('seringa','seringas'):forma(x));
 
-  /* e: {droga, amp, modo, dose, crianca, kg, opcao (volume final ou concentração), dil, tempo}
+  /* e: {droga, amp, modo, dose, crianca, kg, opcao (volume final ou concentração), dil,
+         tempo (minutos, só quando personalizado), tempoTexto (como o médico digitou)}
      Devolve o preparo, o tempo e os avisos de diluição; erro impede prescrever. */
   function calcular(e){
     const {d,amp,modo,dose,crianca,kg}=e, r={avisos:[]};
@@ -141,7 +142,8 @@
     r.conc=dose/r.volume;
     if(modo.concMin&&r.conc<modo.concMin*0.9999)r.avisos.push('Solução muito diluída ('+fmt(r.conc)+' '+u+'/mL): risco de precipitar.');
     // tempo
-    if(modo.tempo){r.texto+=', '+modo.tempo;}
+    const quanto=e.tempo?e.tempoTexto||fmt(e.tempo)+' min':'';
+    if(modo.tempo){r.texto+=', '+(quanto?'em '+quanto:modo.tempo); if(quanto)r.tempo=e.tempo;}
     else{
       const v=[]; if(modo.max)v.push(modo.max); if(crianca&&d.ped&&d.ped.vmax)v.push(d.ped.vmax); if(crianca&&kg&&modo.maxKg)v.push(modo.maxKg*kg);
       const vmax=v.length?Math.min(...v):0;
@@ -149,14 +151,19 @@
       r.tmin=Math.ceil(Math.max(base,vmax?dose/vmax:0)*10-1e-6)/10;
       r.sugerido=Math.max(Math.ceil(r.tmin),modo.sug||0);
       const t=e.tempo||r.sugerido; r.tempo=t;
-      r.texto+=', em '+fmt(t)+' min';
+      r.texto+=', em '+(quanto||fmt(t)+' min');
       if(modo.t==='Infusão'){r.taxa=Math.round(r.volume/t*600)/10; r.texto+=' ('+fmt(r.taxa)+' mL/h)';}
     }
     if(modo.flush)r.texto+=', '+FLUSH;
     return r;
   }
 
-  let tempoManual=false, alvoId=null, painel=null;
+  // Tempo: padrão da medicação ou personalizado pelo médico. PCR e adenosina têm tempo próprio.
+  const UNIDADES={min:['min',1],h:['h',60],s:['segundos',1/60]};
+  const tempoLivre=m=>m.via==='EV'&&!m.fixo&&!/^PCR/.test(m.t);
+  let alvoId=null, painel=null;
+  const personalizado=()=>$('bolTempoModo').value==='manual';
+  const tempoPadrao=()=>{$('bolTempoModo').value='padrao';$('bolTempo').value='';$('bolTempoUn').value='min';};
   function ler(){
     const d=D[$('bolMed').value], modo=d.m[Number($('bolModo').value)||0];
     let amp=null; const s=$('bolAmp').value;
@@ -164,8 +171,9 @@
     else if(s!=='')amp=d.ap[Number(s)];
     let kg=num($('bolPeso').value); if(kg&&(kg<0.5||kg>300))kg=null;
     const op=$('bolVolume').value, opcao=op==='outro'?num($('bolOutroVol').value):Number(op);
-    return {d,modo,amp,kg,opcao,dose:num($('bolDose').value),crianca:$('bolPaciente').value==='crianca',
-      dil:$('bolDiluente').value,tempo:tempoManual?num($('bolTempo').value):null};
+    const manual=tempoLivre(modo)&&personalizado(), tv=manual?num($('bolTempo').value):null, un=UNIDADES[$('bolTempoUn').value];
+    return {d,modo,amp,kg,opcao,manual,dose:num($('bolDose').value),crianca:$('bolPaciente').value==='crianca',
+      dil:$('bolDiluente').value,tempo:tv?tv*un[1]:null,tempoTexto:tv?fmt(tv)+' '+(tv===1&&un[0]==='segundos'?'segundo':un[0]):''};
   }
   function mostrar(){
     const e=ler(),{d,modo}=e,al=[];
@@ -175,12 +183,14 @@
     const ev=modo.via==='EV';
     $('bolVolBox').style.display=ev?'':'none';
     $('bolDilBox').style.display=ev&&e.opcao!==0?'':'none';
-    $('bolTempoBox').style.display=ev&&!modo.tempo?'':'none';
+    $('bolTempoModoBox').style.display=tempoLivre(modo)?'':'none';
+    $('bolTempoBox').style.display=$('bolTempoUnBox').style.display=e.manual?'':'none';
+    let padrao='';
     $('bolModos').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(String(i)===$('bolModo').value)));
     let r=null, prep;
     if(e.amp&&e.dose&&(!ev||e.opcao!==null)){
       r=calcular(e);
-      if(ev&&!modo.tempo&&!tempoManual)$('bolTempo').value=fmt(r.sugerido);
+      padrao=modo.tempo||r.sugerido&&fmt(r.sugerido)+' min';
       prep=r.texto[0].toUpperCase()+r.texto.slice(1)+'.';
       if(r.erro)al.push('⛔ '+r.erro);
       if(!r.erro){
@@ -189,12 +199,14 @@
       }
       r.avisos.forEach(x=>al.push('⚠️ '+x));
     }else prep=e.amp?'Digite a dose para calcular o preparo.':'Escolha a ampola que existe na sua unidade.';
+    $('bolTempoModo').options[0].textContent='Padrão'+(modo.tempo?' ('+modo.tempo+')':padrao?' ('+padrao+')':'');
+    if(r&&!r.erro&&e.manual&&!e.tempo)prep='Informe o tempo personalizado.';
     $('bolResultado').textContent=[r&&r.erro?'':prep].concat(al).filter(Boolean).join('\n');
     $('bolCuidados').textContent=d.c||'';
     return {e,r};
   }
   function trocarModo(){
-    const e=ler(),{modo,d}=e; tempoManual=false; $('bolTempo').value='';
+    tempoPadrao(); const {modo,d}=ler();
     const ops=modo.concs?modo.concs.map(c=>[c,'Até '+fmt(c)+' '+d.u+'/mL'])
       :(modo.vols||[]).map(v=>[v,v?'Até '+fmt(v)+' mL':'Sem diluir']).concat(modo.tempo||modo.vols&&modo.vols.every(v=>!v)?[]:[['outro','Outro volume']]);
     $('bolVolume').innerHTML=ops.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');
@@ -219,27 +231,29 @@
     const {e,r}=mostrar(),msg=$('bolMsg');
     if(!r){msg.textContent='Escolha a ampola e informe a dose'+(e.opcao===null?' e o volume final':'')+'.';return;}
     if(r.erro){msg.textContent=r.erro;return;}
-    if(e.modo.via==='EV'&&!e.modo.tempo&&tempoManual&&!e.tempo){msg.textContent='Informe o tempo em minutos.';$('bolTempo').focus();return;}
+    if(e.manual&&!e.tempo){msg.textContent='Informe o tempo personalizado ou volte para o padrão.';$('bolTempo').focus();return;}
     if(r.avisos.length&&!confirm('Confira antes de prescrever:\n\n• '+r.avisos.join('\n• ')+'\n\nPrescrever mesmo assim?'))return;
     const nome=e.d.n+' '+rotulo(e.d,e.amp);
     const dose=fmt(e.dose)+' '+e.d.u+(e.crianca?' ('+fmt(e.kg)+' kg)':'')+' = '+fml(r.aspirar)+' mL'+(e.amp.po?' do reconstituído':'')+' ('+(r.aspirar<e.amp.ml*0.9999?'parte de 1 '+forma(e.amp):plural(r.unidades,e.amp))+')';
     const dil=(e.modo.via==='EV'?e.modo.t+': ':'')+r.texto;
     const alvo=meds.find(m=>m.id===alvoId); if(!alvo)return;
-    const prep={}; CAMPOS.forEach(id=>prep[id]=$(id).value); prep.tempoManual=tempoManual;
+    const prep={}; CAMPOS.forEach(id=>prep[id]=$(id).value);
     Object.assign(alvo,{name:nome,dose,via:e.modo.via,dil,useDil:true,prep});
     fechar(); PacienteCalculo.avisar('Preparo de '+e.d.n+' incluído. Revise o aprazamento.');
   }
   // valores guardados na medicação para reabrir o preparo como foi feito
-  const CAMPOS=['bolMed','bolAmp','bolOutraQtd','bolOutraMl','bolModo','bolPaciente','bolPeso','bolDose','bolVolume','bolOutroVol','bolDiluente','bolTempo'];
+  const CAMPOS=['bolMed','bolAmp','bolOutraQtd','bolOutraMl','bolModo','bolPaciente','bolPeso','bolDose','bolVolume','bolOutroVol','bolDiluente','bolTempoModo','bolTempo','bolTempoUn'];
   function fechar(){alvoId=null; painel.remove(); renderMeds();}
   const achar=(nome,via='EV')=>/ — BIC|gotas|xarope|elixir|oral|comprimido|nebuliza/i.test(nome)||!/EV|IM|SC/.test(via)?undefined:Object.keys(D).find(k=>D[k].re.test(String(nome||'').trim()));
+  // Depois de preparada, a medicação guarda de qual droga veio (o nome passa a trazer a ampola).
+  const chave=m=>m.prep&&D[m.prep.bolMed]&&String(m.name).startsWith(D[m.prep.bolMed].n)&&/EV|IM|SC/.test(m.via)?m.prep.bolMed:achar(m.name,m.via);
   // Botão mostrado em cada medicação isolada reconhecida.
   function botao(m){
-    return achar(m.name,m.via)?'<button type="button" class="med-preparar" aria-expanded="'+(alvoId===m.id)+'" onclick="BolusDiluicao.abrir(\''+m.id+'\')">'+(m.prep?'Alterar preparo':'Preparo: bolus, infusão, IM…')+'</button>':'';
+    return chave(m)?'<button type="button" class="med-preparar" aria-expanded="'+(alvoId===m.id)+'" onclick="BolusDiluicao.abrir(\''+m.id+'\')">'+(m.prep?'Alterar preparo':'Preparo: bolus, infusão, IM…')+'</button>':'';
   }
   function abrir(id){
     if(alvoId===id){fechar();return;}
-    const m=meds.find(x=>x.id===id),k=m&&achar(m.name,m.via); if(!k)return;
+    const m=meds.find(x=>x.id===id),k=m&&chave(m); if(!k)return;
     const p=m.prep&&m.prep.bolMed===k?m.prep:null, d=D[k];
     alvoId=id; renderMeds();
     $('bolMed').value=k; $('bolPaciente').value=p?p.bolPaciente:PacienteCalculo.crianca()?'crianca':'adulto';
@@ -247,8 +261,9 @@
     const via=d.m.findIndex(x=>x.via===m.via); $('bolModo').value=p?p.bolModo:String(Math.max(via,0)); trocarModo();
     if(p){
       // o peso vale o do paciente hoje, não o guardado
-      CAMPOS.slice(1).forEach(c=>{if(c!=='bolModo'&&c!=='bolPeso')$(c).value=p[c];});
-      tempoManual=!!p.tempoManual;
+      CAMPOS.slice(1).forEach(c=>{if(c!=='bolModo'&&c!=='bolPeso')if(p[c]!==undefined)$(c).value=p[c];});
+      // preparo salvo antes do tempo personalizado
+      if(p.bolTempoModo===undefined)p.tempoManual?$('bolTempoModo').value='manual':tempoPadrao();
     }
     mostrar();
     painel.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -258,7 +273,7 @@
   function devolverPainel(){
     if(!alvoId||!painel)return;
     const m=meds.find(x=>x.id===alvoId);
-    const linha=m&&achar(m.name,m.via)&&document.querySelector('.med-row[data-id="'+alvoId+'"]');
+    const linha=m&&chave(m)&&document.querySelector('.med-row[data-id="'+alvoId+'"]');
     if(linha)linha.querySelector('.med-acoes').after(painel); else alvoId=null;
   }
   function iniciar(){
@@ -270,7 +285,7 @@
       '<div id="bolModos" class="med-grupos" role="group" aria-label="Como administrar"></div>'+
       '<div class="calc-grade">'+sel('bolAmp','Ampola da unidade')+sel('bolPaciente','Paciente','<option value="adulto">Adulto</option><option value="crianca">Criança</option>')+inp('bolPeso','Peso / peso estimado (kg)','')+inp('bolDose','Dose','','bolDoseRot')+'</div>'+
       '<div id="bolOutraBox"><div class="calc-grade">'+inp('bolOutraQtd','Quantidade na ampola','')+inp('bolOutraMl','Volume da ampola (mL)','Ex: 2')+'</div></div>'+
-      '<div class="calc-grade"><div id="bolVolBox">'+sel('bolVolume','Diluição')+'</div>'+inp('bolOutroVol','Volume final (mL)','Ex: 30')+'<div id="bolDilBox">'+sel('bolDiluente','Diluente')+'</div>'+inp('bolTempo','Tempo (min)','')+'</div>'+
+      '<div class="calc-grade"><div id="bolVolBox">'+sel('bolVolume','Diluição')+'</div>'+inp('bolOutroVol','Volume final (mL)','Ex: 30')+'<div id="bolDilBox">'+sel('bolDiluente','Diluente')+'</div>'+'<div id="bolTempoModoBox">'+sel('bolTempoModo','Tempo','<option value="padrao">Padrão</option><option value="manual">Personalizado</option>')+'</div>'+inp('bolTempo','Tempo personalizado','Ex: 10')+'<div id="bolTempoUnBox">'+sel('bolTempoUn','Unidade','<option value="min">minutos</option><option value="h">horas</option><option value="s">segundos</option>')+'</div></div>'+
       '<div id="bolResultado" class="calc-resultado" aria-live="polite"></div>'+
       '<div id="bolCuidados" class="calc-cuidados"></div>'+
       '<div id="bolMsg" class="form-msg error" role="status" aria-live="polite"></div>'+
@@ -279,10 +294,12 @@
     painel.style.display='none'; document.body.appendChild(painel);
     $('bolModos').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){$('bolModo').value=b.dataset.i;trocarModo();}});
     $('bolModo').addEventListener('change',trocarModo);
-    $('bolPaciente').addEventListener('change',()=>{tempoManual=false;trocarPaciente();});
+    $('bolPaciente').addEventListener('change',trocarPaciente);
     ['bolAmp','bolVolume','bolDiluente'].forEach(i=>$(i).addEventListener('change',mostrar));
-    ['bolOutraQtd','bolOutraMl','bolPeso','bolDose','bolOutroVol'].forEach(i=>$(i).addEventListener('input',()=>{tempoManual=false;if($('bolDose'))mostrar();}));
-    $('bolTempo').addEventListener('input',()=>{tempoManual=true;mostrar();});
+    ['bolOutraQtd','bolOutraMl','bolPeso','bolDose','bolOutroVol'].forEach(i=>$(i).addEventListener('input',()=>{if($('bolDose'))mostrar();}));
+    $('bolTempoModo').addEventListener('change',()=>{mostrar();if(personalizado())$('bolTempo').focus();});
+    $('bolTempo').addEventListener('input',mostrar);
+    $('bolTempoUn').addEventListener('change',mostrar);
     $('bolAdicionar').addEventListener('click',adicionar);
     $('bolFechar').addEventListener('click',fechar);
     PacienteCalculo.ligarPeso('bolPeso',painel);

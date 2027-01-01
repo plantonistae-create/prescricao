@@ -232,7 +232,7 @@
      verso" ligado, um não pode sair no verso do outro. */
   function folhas(){
     const ids=['printSheet','printSheet2'];
-    if(!$('printSheet3').classList.contains('vazia'))ids.push('printSheet3');
+    ids.push(...Array.from(document.querySelectorAll('.folha-cont:not(.vazia)'),e=>e.id));
     const anexos=[];
     if(temCeftriaxona())anexos.push('cefCardSheet',...Array.from(document.querySelectorAll('.cef-extra'),e=>e.id));
     anexos.push(...Array.from(document.querySelectorAll('.rec-sheet'),e=>e.id));

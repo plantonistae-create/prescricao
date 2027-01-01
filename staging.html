@@ -460,7 +460,7 @@
      fixas (igual ao .docx padrão), para caber sempre em 1 folha. */
   #printSheet{display:none;}
   #printSheet2{display:none;}
-  #printSheet3{display:none;}
+  .folha-cont{display:none;}
   @page{ size: A4 landscape; margin: 5mm 8mm; }
   @media print{
     html, body{width:100%; height:100%; margin:0; padding:0;}
@@ -471,7 +471,7 @@
        (nunca "after" junto com "before", pois os dois somados geram uma
        página em branco entre as folhas). overflow:hidden impede que uma
        sobra de 1-2mm empurre conteúdo para uma página extra vazia. */
-    #printSheet, #printSheet2, #printSheet3{
+    #printSheet, #printSheet2, .folha-cont{
       display:flex !important;
       flex-direction:column;
       width:100%;
@@ -485,8 +485,8 @@
       page-break-after:avoid;
     }
     #printSheet2{page-break-before:always;}
-    #printSheet3{page-break-before:always;}
-    #printSheet3.vazia{display:none !important;}
+    .folha-cont{page-break-before:always;}
+    .folha-cont.vazia{display:none !important;}
 
     /* Ficha GIF: A4 retrato (usa "named pages"; se o navegador não suportar,
        ainda imprime, apenas com o layout mais estreito). */
@@ -499,16 +499,24 @@
     #printSheet2.girado{transform:rotate(180deg); transform-origin:center center;}
 
     /* altura de linha e fonte fixas: o layout impresso é sempre idêntico */
-    #printSheet .ps-main, #printSheet3 .ps-main{flex:0 0 auto; height:auto; font-size:10px;}
-    #printSheet .ps-main tr, #printSheet3 .ps-main tr{height:5mm;}
-    #printSheet .ps-main td, #printSheet3 .ps-main td{
+    #printSheet .ps-main, .folha-cont .ps-main{flex:0 0 auto; height:auto; font-size:10px;}
+    #printSheet .ps-main tr, .folha-cont .ps-main tr{height:5mm;}
+    #printSheet .ps-main td, .folha-cont .ps-main td{
       height:5mm; overflow:visible; white-space:normal; word-wrap:break-word;
     }
     /* a assinatura é empurrada para o pé da folha, ocupando a sobra */
-    #printSheet .ps-sign, #printSheet3 .ps-sign{flex:0 0 auto; margin-top:auto; padding-top:8px;}
+    #printSheet .ps-sign, .folha-cont .ps-sign{flex:0 0 auto; margin-top:auto; padding-top:8px;}
 
     .no-print{display:none !important;}
   }
+  /* Cópia invisível da folha, com as medidas da impressão (A4 paisagem menos as
+     margens), usada para saber quantos itens cabem. */
+  .folha-medida{position:absolute; left:-9999px; top:0; width:281mm; visibility:hidden; font-family:Calibri,'Segoe UI',Arial,sans-serif; color:#000; -webkit-text-size-adjust:none; text-size-adjust:none;}
+  .folha-medida .ps-main{height:auto; font-size:10px;}
+  .folha-medida .ps-main tr{height:5mm;}
+  .folha-medida .ps-main td{height:5mm; overflow:visible;}
+  .folha-medida .ps-sign{margin-top:0; padding-top:8px;}
+  @media print{.folha-medida{display:none !important;}}
   .ps-headtable{width:100%; border-collapse:collapse; font-size:11px; margin-bottom:0;}
   .ps-headtable td{border:1px solid #000; padding:3px 7px; vertical-align:middle;}
   .ps-headtable .ps-bold{font-weight:700; text-align:center;}
@@ -1125,7 +1133,7 @@
 </div>
 
 <!-- ============ FOLHA 3: CONTINUAÇÃO DA PRESCRIÇÃO (só imprime se houver excedente) ============ -->
-<div id="printSheet3" class="vazia">
+<div id="printSheet3" class="folha-cont vazia">
   <!-- cabeçalho clonado da folha 1 pelo JS -->
   <div id="ps3_head"></div>
 
@@ -1404,8 +1412,8 @@ const MED_LIBRARY = [
 
   // Respiratório
   {name:"Salbutamol 100mcg/jato (spray)", dose:"6-10 jatos", via:"Inalatória", dil:"usar com espaçador, 1 jato por vez", principal:true},
-  {name:"Salbutamol solução para nebulização 5mg/mL", dose:"2,5-5mg (10-20 gotas)", via:"Inalatória", dil:"diluir em 3-5mL SF 0,9% para nebulização", principal:true},
-  {name:"Brometo de ipratrópio 0,25mg/mL (solução para nebulização / Atrovent)", dose:"20-40 gotas", via:"Inalatória", dil:"diluir em 3-5mL SF 0,9%, associar ao salbutamol se prescrito", principal:true},
+  {name:"Salbutamol solução para nebulização 5mg/mL", dose:"2,5-5mg (10-20 gotas)", via:"Nebulização", dil:"diluir em 3-5mL SF 0,9% para nebulização", principal:true},
+  {name:"Brometo de ipratrópio 0,25mg/mL (solução para nebulização / Atrovent)", dose:"20-40 gotas", via:"Nebulização", dil:"diluir em 3-5mL SF 0,9%, associar ao salbutamol se prescrito", principal:true},
 
   // Insulinas
   {name:"Insulina Regular (humana) 100UI/mL", dose:"conforme HGT / prescrição", via:"SC", dil:"", principal:true},
@@ -1735,7 +1743,7 @@ const ehBIC = m => / — BIC$/.test(m.name||'');
    Itens da biblioteca podem trazer duas vias (ex: "EV/IM"). Ao adicionar,
    assumimos a primeira como padrão — para não imprimir a prescrição com as
    duas — e o seletor continua oferecendo a alternativa para trocar. */
-const VIA_BASE = ['EV','IM','SC','VO','SL','VO/SL','Inalatória','Retal','Tópica','Oftálmica'];
+const VIA_BASE = ['EV','IM','SC','VO','SL','VO/SL','Nebulização','Inalatória','Retal','Tópica','Oftálmica'];
 
 function viaPrimaria(via){
   if(!via) return 'EV';
@@ -2428,22 +2436,57 @@ function buildPrescriptionItems(){
     items.push(Object.assign({key: ''}, L('ALTA APÓS' + (altaObs ? ' — ' + altaObs : ''))));
   }
 
-  // Limite de LINHAS_FOLHA itens: mantém fonte e espaçamento constantes e
-  // garante que a prescrição caiba inteira na frente da folha.
-  // Os itens que passarem de LINHAS_FOLHA são impressos em uma folha de
-  // continuação (3ª página), para que nada deixe de ser prescrito.
-  itensExcedentes = Math.max(0, items.length - LINHAS_FOLHA);
+  // O que não couber na frente da folha vai para folhas de continuação,
+  // para que nada deixe de ser prescrito (ver quebrarFolhas).
+  itensExcedentes = items.length - quebrarFolhas(items)[0].itens.length;
   return items;
 }
 
-/* Número fixo de linhas da folha de prescrição. É também o limite de itens:
-   assim a fonte e o espaçamento ficam sempre iguais, e a folha 2 (ficha de
-   observação) permanece garantidamente no verso. */
+/* Número de linhas da folha de prescrição quando os itens são curtos. Itens com
+   mais de uma linha ocupam mais altura: quem decide quantos cabem é quebrarFolhas. */
 const LINHAS_FOLHA = 28;
 let itensExcedentes = 0; // itens que não couberam na folha
 let ordemManual = [];    // chaves dos grupos na ordem definida por arraste
 
-function renderRowsInto(tbodyEl, items, padTo30, offset){
+/* Divide os itens em folhas pela altura real de cada um, com fonte e espaçamento
+   constantes e sempre com espaço para assinar. Devolve [{itens, vazias}]. */
+function quebrarFolhas(items){
+  const caixa = document.createElement('div');
+  caixa.className = 'folha-medida';
+  const origem = document.getElementById('printSheet');
+  ['.ps-headtable','.ps-patient','.ps-main','.ps-sign'].forEach(q=>{
+    const c = origem.querySelector(q).cloneNode(true);
+    c.querySelectorAll('[id]').forEach(e=> e.removeAttribute('id'));
+    caixa.appendChild(c);
+  });
+  document.body.appendChild(caixa);
+  const mm = caixa.getBoundingClientRect().width / 281;
+  const alt = e => e.getBoundingClientRect().height;
+  caixa.querySelector('.ps-patient span').textContent = document.getElementById('pName').value;
+  const tbody = caixa.querySelector('.ps-main tbody');
+  renderRowsInto(tbody, items.concat({texto:'', horario:'', obs:''}));
+  const linhas = Array.from(tbody.rows, alt);
+  const vazia = linhas.pop();
+  // 200 mm de página útil; 6 mm livres acima da linha para assinar e carimbar
+  const livre = 200*mm - Math.max(alt(caixa.querySelector('.ps-headtable')), 18.5*mm)
+    - alt(caixa.querySelector('.ps-patient')) - 2*mm - alt(caixa.querySelector('.ps-main thead'))
+    - alt(caixa.querySelector('.ps-sign')) - 6*mm;
+  caixa.remove();
+  const folhas = [{itens:[], usado:0}];
+  items.forEach((it, i)=>{
+    let f = folhas[folhas.length-1];
+    if(f.itens.length && (f.itens.length >= LINHAS_FOLHA || f.usado + linhas[i] > livre)){
+      f = {itens:[], usado:0}; folhas.push(f);
+    }
+    f.itens.push(it); f.usado += linhas[i];
+  });
+  folhas.forEach(f=>{
+    f.vazias = Math.max(0, Math.min(LINHAS_FOLHA - f.itens.length, Math.floor((livre - f.usado)/vazia)));
+  });
+  return folhas;
+}
+
+function renderRowsInto(tbodyEl, items, vazias, offset){
   const base = offset || 0;
   tbodyEl.innerHTML = '';
   items.forEach((it, idx)=>{
@@ -2455,13 +2498,9 @@ function renderRowsInto(tbodyEl, items, padTo30, offset){
         <td>${escapeHtml(it.obs)}</td>
       </tr>`;
   });
-  if(padTo30){
-    // A folha da prescrição tem SEMPRE 28 linhas, com altura de linha e
-    // tamanho de fonte constantes — o layout impresso nunca muda de aparência.
-    // O verso é reservado para a ficha de observação, então nada transborda.
-    for(let i = items.length; i < LINHAS_FOLHA; i++){
-      tbodyEl.innerHTML += `<tr><td></td><td></td><td></td><td></td></tr>`;
-    }
+  // completa com linhas em branco até o pé da folha
+  for(let i = 0; i < (vazias || 0); i++){
+    tbodyEl.innerHTML += `<tr><td></td><td></td><td></td><td></td></tr>`;
   }
 }
 
@@ -2484,7 +2523,7 @@ function atualizarPreview(){
   const aviso = document.getElementById('previewOverflow');
   if(aviso){
     if(itensExcedentes > 0){
-      aviso.textContent = `⚠️ A folha comporta ${LINHAS_FOLHA} itens. `
+      aviso.textContent = `⚠️ A prescrição não cabe em uma folha só. `
         + `${itensExcedentes} ${itensExcedentes === 1 ? 'item será impresso' : 'itens serão impressos'} `
         + 'em uma FOLHA DE CONTINUAÇÃO (3ª página) — anexe-a ao prontuário e assine também.';
       aviso.style.display = 'block';
@@ -2605,8 +2644,9 @@ function montarContinuacao(items){
   const tbody = document.getElementById('ps_rows3');
   if(!folha || !tbody) return;
 
-  const excedentes = items.slice(LINHAS_FOLHA);
-  if(!excedentes.length){
+  document.querySelectorAll('.folha-cont-extra').forEach(e=> e.remove());
+  const paginas = quebrarFolhas(items), cont = paginas.slice(1);
+  if(!cont.length){
     folha.classList.add('vazia');
     tbody.innerHTML = '';
     return;
@@ -2621,8 +2661,21 @@ function montarContinuacao(items){
   }
   updateHeaderFields('3');
 
-  // numeração continua de onde a folha 1 parou
-  renderRowsInto(tbody, excedentes, true, LINHAS_FOLHA);
+  // numeração continua de onde a folha anterior parou
+  let feitos = paginas[0].itens.length, ultima = folha;
+  cont.forEach((pg, i)=>{
+    let destino = tbody;
+    if(i){
+      const extra = folha.cloneNode(true);
+      extra.querySelectorAll('[id]').forEach(e=> e.removeAttribute('id'));
+      extra.id = 'printSheet3_' + (i+1);
+      extra.classList.add('folha-cont-extra');
+      ultima.after(extra); ultima = extra;
+      destino = extra.querySelector('.ps-main tbody');
+    }
+    renderRowsInto(destino, pg.itens, pg.vazias, feitos);
+    feitos += pg.itens.length;
+  });
 }
 
 /* ============ FICHA GIF (anexa automaticamente quando há ceftriaxona) ============ */
@@ -2696,8 +2749,9 @@ function restaurarGiroVerso(){
 function gerarImpressao(modo='impressao'){
   updateHeaderFields('');
   const items = buildPrescriptionItems();
-  // folha 1: os primeiros LINHAS_FOLHA itens; o excedente vai para a folha 3
-  renderRowsInto(document.getElementById('ps_rows'), items.slice(0, LINHAS_FOLHA), true);
+  // folha 1: o que couber; o restante vai para as folhas de continuação
+  const primeira = quebrarFolhas(items)[0];
+  renderRowsInto(document.getElementById('ps_rows'), primeira.itens, primeira.vazias);
   montarFichaObservacao();
   montarContinuacao(items);
   montarFichaGIF();
@@ -2845,7 +2899,7 @@ ${estilos}
 
 body{background:#e8e8e4; margin:0; padding:14mm 0;}
 
-#printSheet, #printSheet2, #printSheet3, .gif-sheet, .ecg-form-sheet{
+#printSheet, #printSheet2, .folha-cont, .gif-sheet, .ecg-form-sheet{
   display:flex !important;
   flex-direction:column;
   width:${larguraMM}mm;
@@ -2858,7 +2912,7 @@ body{background:#e8e8e4; margin:0; padding:14mm 0;}
   overflow:hidden;
   color:#000;
 }
-#printSheet, #printSheet2, #printSheet3{font-family: Calibri, 'Segoe UI', Arial, sans-serif;}
+#printSheet, #printSheet2, .folha-cont{font-family: Calibri, 'Segoe UI', Arial, sans-serif;}
 .ecg-form-sheet{padding:0 !important;}
 .ecg-form-sheet img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;}
 
@@ -2876,11 +2930,11 @@ body{background:#e8e8e4; margin:0; padding:14mm 0;}
 @media print{
   body{background:#fff; padding:0;}
   .aviso-impressao{display:none !important;}
-  #printSheet, #printSheet2, #printSheet3, .gif-sheet, .ecg-form-sheet{
+  #printSheet, #printSheet2, .folha-cont, .gif-sheet, .ecg-form-sheet{
     box-shadow:none; margin:0; width:100%; height:100vh; padding:0;
     page-break-inside:avoid; page-break-after:avoid;
   }
-  #printSheet2, #printSheet3, .gif-sheet + .gif-sheet{page-break-before:always;}
+  #printSheet2, .folha-cont, .gif-sheet + .gif-sheet{page-break-before:always;}
 }
 </style>
 </head>
@@ -3009,7 +3063,8 @@ restaurarGiroVerso();
 window.addEventListener('beforeprint', function(){
   updateHeaderFields('');
   const its = buildPrescriptionItems();
-  renderRowsInto(document.getElementById('ps_rows'), its.slice(0, LINHAS_FOLHA), true);
+  const primeira = quebrarFolhas(its)[0];
+  renderRowsInto(document.getElementById('ps_rows'), primeira.itens, primeira.vazias);
   montarFichaObservacao();
   montarContinuacao(its);
   montarFichaGIF();
@@ -3379,7 +3434,7 @@ window.addEventListener('beforeprint', function(){
       const altaIndex=items.findIndex(it=>(it.texto||'').toUpperCase().startsWith('ALTA APÓS'));
       const item={key:'generalObs',texto:'OBSERVAÇÃO GERAL — '+obs,horario:'',obs:''};
       if(altaIndex>=0) items.splice(altaIndex,0,item); else items.push(item);
-      itensExcedentes=Math.max(0,items.length-LINHAS_FOLHA);
+      itensExcedentes=items.length-quebrarFolhas(items)[0].itens.length;
       return items;
     };
   }

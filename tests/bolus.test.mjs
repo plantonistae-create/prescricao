@@ -80,3 +80,11 @@ test('conferência com o guia: infusões, vias e volumes',()=>{
   for(const k of ['cetoprofeno','petidina']) assert.ok(!modos(k).includes(k==='cetoprofeno'?'Bolus lento':'Infusão'),k);
   assert.ok(D.composto.m[0].vols.includes(0)); assert.ok(D.amiodarona.m[0].vols.includes(250));
 });
+
+test('tempo personalizado: minutos, horas e segundos, sem mudar o padrão',()=>{
+  const p=(k,dose,tempo,tempoTexto,m=0)=>{const d=D[k],modo=d.m[m];return calcular({d,modo,amp:d.ap[0],dose,kg:null,opcao:(modo.concs||modo.vols)[0],dil:(modo.dils||[])[0],tempo,tempoTexto});};
+  assert.match(p('dipirona',1000,10,'10 min').texto,/em 10 min$/); assert.match(p('dipirona',1000).texto,/em 5 min$/);
+  const h=p('cetoprofeno',100,120,'2 h'); assert.match(h.texto,/em 2 h \(50 mL\/h\)$/); assert.equal(h.taxa,50);
+  const s=p('flumazenil',.2,.5,'30 segundos'); assert.match(s.texto,/em 30 segundos$/); assert.equal(s.tempo,.5);
+  assert.match(p('flumazenil',.2).texto,/em 15 a 30 segundos$/);
+});
