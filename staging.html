@@ -525,6 +525,8 @@
   .ps-patient{width:100%; border-collapse:collapse; font-size:11px; margin-bottom:3px; border-top:none;}
   .ps-patient td{border:1px solid #000; border-top:none; padding:3px 7px; font-weight:700; font-size:10.5px; text-transform:uppercase;}
   .ps-patient td span{font-weight:400; margin-left:4px;}
+  /* metade da borda fica fora da tabela: sem esta folga, a linha da direita some na impressão */
+  #printSheet table,#printSheet2 table,.folha-cont table,.folha-medida table{width:calc(100% - 2px) !important; margin-left:1px; margin-right:1px;}
   .ps-main{width:100%; height:100%; table-layout:fixed; border-collapse:collapse; font-size:10px; text-transform:uppercase;}
   .ps-main th{border:1px solid #000; padding:2px 6px; font-weight:700; font-size:10px; text-align:left;}
   .ps-main td{border:1px solid #000; padding:1px 6px; vertical-align:top; height:3.4mm; line-height:1.15; overflow:hidden; white-space:normal; word-wrap:break-word;}
@@ -932,12 +934,12 @@
       <div class="wait-item">
         <input type="checkbox" id="vagaCore" onchange="marcarOrdem('vagaCore')">
         <label for="vagaCore">Aguarda vaga CORE</label>
-        <input type="text" id="vagaCoreObs" placeholder="observação (opcional)">
+        <input type="text" id="vagaCoreObs" oninput="marcarPeloTexto('vagaCoreObs','vagaCore')" placeholder="observação (opcional)">
       </div>
       <div class="wait-item">
         <input type="checkbox" id="vagaEnfermaria" onchange="marcarOrdem('vagaEnfermaria')">
         <label for="vagaEnfermaria">Aguarda vaga em enfermaria</label>
-        <input type="text" id="vagaEnfermariaObs" placeholder="observação (opcional)">
+        <input type="text" id="vagaEnfermariaObs" oninput="marcarPeloTexto('vagaEnfermariaObs','vagaEnfermaria')" placeholder="observação (opcional)">
       </div>
       <div class="wait-item" style="border-bottom:none;">
         <input type="checkbox" id="vagaOutroCheck" onchange="marcarOrdem('vagaOutroCheck')">
@@ -951,12 +953,12 @@
       <div class="wait-item">
         <input type="checkbox" id="reavaliacaoCheck" onchange="marcarOrdem('reavaliacaoCheck')">
         <label for="reavaliacaoCheck">Reavaliação médica</label>
-        <input type="text" id="reavaliacaoIntervalo" placeholder="ex: em 1h / se piora">
+        <input type="text" id="reavaliacaoIntervalo" oninput="marcarPeloTexto('reavaliacaoIntervalo','reavaliacaoCheck')" placeholder="ex: em 1h / se piora">
       </div>
       <div class="wait-item">
         <input type="checkbox" id="obsNeuroCheck" onchange="marcarOrdem('obsNeuroCheck')">
         <label for="obsNeuroCheck">Observação neurológica</label>
-        <input type="text" id="obsNeuroIntervalo" placeholder="ex: de 1/1h (Glasgow, pupilas)">
+        <input type="text" id="obsNeuroIntervalo" oninput="marcarPeloTexto('obsNeuroIntervalo','obsNeuroCheck')" placeholder="ex: de 1/1h (Glasgow, pupilas)">
       </div>
       <div class="wait-item" style="border-bottom:none;">
         <input type="checkbox" id="reavalOutroCheck" onchange="marcarOrdem('reavalOutroCheck')">
@@ -1679,6 +1681,7 @@ let insulinaEscala = [
   {id:'ie7', min:'400', max:'', ui:'10', obs:'comunicar médico'},
 ];
 let insulinaSeq = 8;
+const INSULINA_PADRAO = JSON.stringify(insulinaEscala);
 
 /* ============ RENDER: med library chips ============ */
 function renderLib(){
@@ -2295,6 +2298,13 @@ function onRxTextoInput(){
   const txt = document.getElementById('rxTexto').value.trim();
   if(txt) document.getElementById('rxCheck').checked = true;
   marcarOrdem('rxCheck');
+}
+
+// escrever a observação já marca o item: sem isso, o texto não sairia na folha
+function marcarPeloTexto(texto, caixa){
+  const cb = document.getElementById(caixa);
+  if(!document.getElementById(texto).value.trim() || cb.checked) return;
+  cb.checked = true; marcarOrdem(caixa);
 }
 
 function onVagaOutroInput(){
@@ -2979,7 +2989,7 @@ function limparItens(){
     document.getElementById('reavaliacaoCheck').checked ||
     document.getElementById('obsNeuroCheck').checked ||
     document.getElementById('reavalOutroCheck').checked ||
-    document.getElementById('altaCheck').checked;
+    document.getElementById('altaCheck').checked || buildPrescriptionItems().length;
 
   if(temItens){
     if(!confirm('Isto vai APAGAR todos os itens prescritos (dieta, soluções, medicações, medidas, exames, vaga, reavaliação e alta).\n\nOs dados do paciente serão mantidos.\n\nTem certeza?')) return;
@@ -2992,6 +3002,8 @@ function limparItens(){
   medidas.forEach(m => { m.checked = false; delete m.ord; });
   ordemManual = [];
   ords = {};
+  insulinaEscala = JSON.parse(INSULINA_PADRAO);
+  document.getElementById('insulinaFreq').value = '6/6h';
 
   ['coletaLabsCheck','insulinaCheck','ecgCheck','rxCheck','vagaCore',
    'vagaEnfermaria','vagaOutroCheck','reavaliacaoCheck','obsNeuroCheck',
@@ -3000,7 +3012,7 @@ function limparItens(){
     if(el) el.checked = false;
   });
   ['coletaLabsTexto','rxTexto','vagaCoreObs','vagaEnfermariaObs','vagaOutroTexto',
-   'reavaliacaoIntervalo','obsNeuroIntervalo','reavalOutroTexto','altaObs'].forEach(id=>{
+   'reavaliacaoIntervalo','obsNeuroIntervalo','reavalOutroTexto','altaObs','generalObs'].forEach(id=>{
     const el = document.getElementById(id);
     if(el) el.value = '';
   });
@@ -3073,6 +3085,7 @@ window.addEventListener('beforeprint', function(){
   montarFichaObservacao();
   montarContinuacao(its);
   montarFichaGIF();
+  montarFormularioECG();
 });
 </script>
 
@@ -3212,6 +3225,7 @@ window.addEventListener('beforeprint', function(){
         medidas: JSON.parse(JSON.stringify(medidas)),
         ords: JSON.parse(JSON.stringify(ords)),
         ordemManual: JSON.parse(JSON.stringify(ordemManual)),
+        insulinaEscala: JSON.parse(JSON.stringify(insulinaEscala)), insulinaSeq,
         ordSeq, medSeq, solSeq,
         inputs: serializeInputs()
       };
@@ -3240,6 +3254,8 @@ window.addEventListener('beforeprint', function(){
       }
       if(s.ords && typeof s.ords==='object') ords=s.ords;
       if(Array.isArray(s.ordemManual)) ordemManual=s.ordemManual;
+      if(Array.isArray(s.insulinaEscala)) insulinaEscala=s.insulinaEscala;
+      if(Number.isFinite(s.insulinaSeq)) insulinaSeq=s.insulinaSeq;
       if(Number.isFinite(s.ordSeq)) ordSeq=s.ordSeq;
       if(Number.isFinite(s.medSeq)) medSeq=s.medSeq;
       if(Number.isFinite(s.solSeq)) solSeq=s.solSeq;
@@ -3394,7 +3410,7 @@ window.addEventListener('beforeprint', function(){
       const bar=document.createElement('div');
       bar.className='quick-presets';
       const via=['EV','VO','IM','SC'];
-      const freq=['AGORA','6/6h','8/8h','12/12h','24/24h'];
+      const freq=['AGORA','6/6h','8/8h','12/12h','1x ao dia'];
       via.forEach(v=>{
         const b=document.createElement('button');b.type='button';b.textContent=v;
         b.onclick=()=>setSelectValue(viaSelect,v);
@@ -3436,7 +3452,11 @@ window.addEventListener('beforeprint', function(){
       const items=oldBuild.apply(this,arguments);
       const obs=(q('generalObs')?.value||'').trim();
       if(!obs) return items;
-      const altaIndex=items.findIndex(it=>(it.texto||'').toUpperCase().startsWith('ALTA APÓS'));
+      // respeita a posição escolhida ao arrastar na prévia
+      const pos=ordemManual.indexOf('generalObs');
+      const depois=new Set(ordemManual.slice(pos+1));
+      const manual=pos<0?-1:items.findIndex(it=>depois.has(it.key));
+      const altaIndex=manual>=0?manual:items.findIndex(it=>(it.texto||'').toUpperCase().startsWith('ALTA APÓS'));
       const item={key:'generalObs',texto:'OBSERVAÇÃO GERAL — '+obs,horario:'',obs:''};
       if(altaIndex>=0) items.splice(altaIndex,0,item); else items.push(item);
       itensExcedentes=items.length-quebrarFolhas(items)[0].itens.length;
@@ -3655,6 +3675,19 @@ window.addEventListener('beforeprint', function(){
       issues.push({msg:'Nome do paciente não informado.',el:q('pName')});
     }
 
+    if(!(q('pAge')?.value||'').trim()) issues.push({msg:'Idade não informada.',el:q('pAge')});
+    const dt=(q('pDate')?.value||'').trim(), pd=dt.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    const dv=pd && new Date(+pd[3],+pd[2]-1,+pd[1]);
+    if(!dv || dv.getDate()!==+pd[1] || dv.getMonth()!==+pd[2]-1) issues.push({msg:dt?`Data inválida: ${dt}.`:'Data não informada.',el:q('pDate')});
+    if(!buildPrescriptionItems().length) issues.push({msg:'Nenhum item na prescrição: a folha sairá em branco.'});
+    if(q('insulinaCheck')?.checked){
+      insulinaEscala.forEach((f,i)=>{
+        if(!(f.min||'').trim() && !(f.max||'').trim()) issues.push({msg:`Insulina conforme HGT: faixa ${i+1} sem valores (não sairá na folha).`});
+        else if(!(f.ui||'').trim()) issues.push({msg:`Insulina conforme HGT: ${faixaTexto(f).split(':')[0]} sem dose (sairá 0 UI).`});
+      });
+      if(window.PacienteCalculo?.crianca()) issues.push({msg:'Insulina conforme HGT: a escala padrão é de adulto. Confira para a criança.'});
+    }
+
     meds.forEach((m,idx)=>{
       if(!(m.name||'').trim()) issues.push({msg:`Medicação ${idx+1}: nome não informado.`});
       if(!(m.dose||'').trim()) issues.push({msg:`${m.name||'Medicação '+(idx+1)}: dose não informada.`});
@@ -3864,7 +3897,7 @@ window.addEventListener('beforeprint', function(){
     const temConteudo =
       diets.length || solutions.length || meds.length ||
       medidas.some(m => m.checked) ||
-      (q('pName')?.value || '').trim() !== '';
+      (q('pName')?.value || '').trim() !== '' || buildPrescriptionItems().length;
     if(temConteudo){
       if(!confirm('Isto vai APAGAR toda a prescrição preenchida (paciente, dieta, soluções, medicações e medidas).\n\nTem certeza?')) return;
       if(!confirm('Confirmação final: apagar tudo e começar uma nova prescrição?')) return;
@@ -3990,7 +4023,7 @@ window.addEventListener('beforeprint', function(){
 <script src="./staging/bic-presets.js"></script>
 <script src="./staging/bolus-diluicao.js"></script>
 <script src="./ceftriaxona-card.js"></script>
-<script src="./prescription-word.js"></script>
+<script src="./staging/prescription-word.js"></script>
 <script src="./staging/documentos.js"></script>
 <script src="./staging/internacao.js"></script>
 

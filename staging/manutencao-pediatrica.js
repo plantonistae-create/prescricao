@@ -47,20 +47,43 @@
       potassio: k ? kml*k.mEq : 0,
       glicose: base*soro.glic/100*etapas,
       dia: porEtapa*etapas,
-      taxa: Math.round(porEtapa/horas*10)/10,
+      taxa: Math.round(porEtapa/horas*10)/10, h: horas,
       sodio: soro.nacl ? nacl*NA_POR_ML_NACL20/porEtapa*1000 : soro.na*base/porEtapa,
       teto: volumeHollidaySegar(kg)>=TETO_ML_DIA};
   }
+  // Preparo ajustado pelo médico: {vol,nacl,kml,h} por etapa. Parte do padrão; devolve {erro} se não fechar.
+  function personalizar(r, p){
+    const n = t => /^\d+(?:[.,]\d+)?$/.test(String(t).trim()) ? Number(String(t).replace(',','.')) : null;
+    const vol=n(p.vol), nacl=n(p.nacl), kml=n(p.kml), h=n(p.h);
+    if(!vol || !h || nacl===null || kml===null) return {erro:'Preencha volume, NaCl, KCl e tempo (use 0 para tirar).'};
+    if(vol>3000) return {erro:'Confira o volume da etapa.'};
+    if(h>r.horas) return {erro:'O tempo ('+fmt(h)+'h) não cabe no intervalo de '+r.horas+' em '+r.horas+' horas.'};
+    const base=Math.round((vol-nacl-kml)*10)/10;
+    if(base<=0) return {erro:'NaCl e KCl passam do volume da etapa.'};
+    const k=kml ? r.k || KCL['19'] : null;
+    return {...r, pers:true, porEtapa:vol, nacl, k, kml, base, h, dia:Math.round(vol*r.etapas*10)/10, taxa:Math.round(vol/h*10)/10,
+      potassio:k ? kml*k.mEq : 0, glicose:base*r.soro.glic/100*r.etapas,
+      sodio:((r.soro.na||0)*base/1000+nacl*NA_POR_ML_NACL20)/vol*1000, teto:false};
+  }
+  const campos = () => ({vol:$('manutVol').value, nacl:$('manutNacl').value, kml:$('manutKml').value, h:$('manutH').value});
+  const personalizado = () => $('manutPreparo').value==='p';
+  function padraoNosCampos(r){
+    $('manutVol').value=fmt(r.porEtapa); $('manutNacl').value=fmt(r.nacl); $('manutKml').value=fmt(r.kml); $('manutH').value=fmt(r.horas);
+  }
   function lerFormulario(){
     const kg = lerPeso($('manutPeso').value);
-    return kg===null ? null : {kg, r:calcular(kg, $('manutSoro').value,
-      Number($('manutPercentual').value), Number($('manutEtapas').value), $('manutKcl').value)};
+    if(kg===null) return null;
+    const r=calcular(kg, $('manutSoro').value,
+      Number($('manutPercentual').value), Number($('manutEtapas').value), $('manutKcl').value);
+    return {kg, r:personalizado() ? personalizar(r, campos()) : r};
   }
   function avisosDe(kg, r){
     const avisos=[];
     if(possivelNeonato(kg, $('pAge')?.value))
       avisos.push('Possível recém-nascido: Holliday-Segar não se aplica até 28 dias de vida. Usar protocolo neonatal.');
     if(r.soro.aviso) avisos.push(r.soro.aviso);
+    if(r.k && r.potassio/r.h/kg>0.25) avisos.push('KCl a '+fmt(r.potassio/r.h/kg,2)+' mEq/kg/h: acima de 0,25 mEq/kg/h, risco de arritmia.');
+    if(r.k && r.potassio/r.porEtapa*1000>40) avisos.push('KCl concentrado: '+Math.round(r.potassio/r.porEtapa*1000)+' mEq/L, acima de 40 mEq/L para veia periférica.');
     if(r.teto) avisos.push('Volume limitado ao teto de '+TETO_ML_DIA+' mL/dia.');
     return avisos;
   }
@@ -70,8 +93,9 @@
     $('manutMensagem').textContent='';
     if(!dados){ alvo.textContent='Informe o peso em kg (ex.: 12,5) para calcular.'; return; }
     const {kg,r}=dados;
-    alvo.innerHTML='<strong>'+r.dia+' mL em 24h — '+fmt(r.taxa)+' mL/h</strong><br>'+
-      (r.etapas===1 ? '1 etapa de '+r.porEtapa+' mL, correr em 24h' : r.etapas+' etapas de '+r.porEtapa+' mL, de '+r.horas+' em '+r.horas+' horas, cada uma em '+r.horas+'h')+
+    if(r.erro){ alvo.textContent=r.erro; return; }
+    alvo.innerHTML='<strong>'+(r.pers ? 'Personalizado: ' : 'Padrão: ')+fmt(r.dia)+' mL em 24h — '+fmt(r.taxa)+' mL/h</strong><br>'+
+      (r.etapas===1 ? '1 etapa de '+fmt(r.porEtapa)+' mL, correr em '+fmt(r.h)+'h' : r.etapas+' etapas de '+fmt(r.porEtapa)+' mL, de '+r.horas+' em '+r.horas+' horas, cada uma em '+fmt(r.h)+'h')+
       '<br>Cada etapa: '+partes(r).join(' + ')+
       '<br>Em 24h: glicose '+Math.round(r.glicose)+' g, sódio '+Math.round(r.sodio*r.dia/1000)+' mEq ('+Math.round(r.sodio)+' mEq/L), potássio '+fmt(r.potassio*r.etapas)+' mEq'+(r.k ? ' ('+Math.round(r.potassio/r.porEtapa*1000)+' mEq/L)' : '')+
       (r.k ? '<br>KCl: só com diurese presente, conferindo K⁺ e função renal.' : '')+
@@ -83,8 +107,9 @@
     const {kg,r}=dados;
     if(solutions.some(s=>s.manutencao) &&
        !confirm('Já existe um soro de manutenção nesta prescrição.\n\nAdicionar outro mesmo assim?')) return;
+    if(r.erro){ msg.textContent=r.erro; return; }
     const neonato=possivelNeonato(kg, $('pAge')?.value);
-    if((neonato || r.soro.confirmar) &&
+    if((neonato || r.soro.confirmar || avisosDe(kg,r).some(a=>a.startsWith('KCl'))) &&
        !confirm('ATENÇÃO\n\n'+avisosDe(kg,r).join('\n\n')+'\n\nPrescrever mesmo assim?')) return;
     addSolution();
     const s=solutions[solutions.length-1];
@@ -95,9 +120,9 @@
     if(r.nacl) s.meds.push({id:'sm'+(medSeq++), name:'NaCl 20%', dose:fmt(r.nacl)+' mL', dil:'', useDil:false});
     if(r.k) s.meds.push({id:'sm'+(medSeq++), name:r.k.nome, dose:fmt(r.kml)+' mL ('+fmt(r.potassio)+' mEq)', dil:'', useDil:false});
     s.aprazo='__custom__';
-    s.aprazoTexto=(r.etapas===1 ? '1 etapa de '+r.porEtapa+' mL, correr em 24h' : 'de '+r.horas+' em '+r.horas+' horas ('+r.etapas+' etapas de '+r.porEtapa+' mL), cada etapa em '+r.horas+'h')+
+    s.aprazoTexto=(r.etapas===1 ? '1 etapa de '+fmt(r.porEtapa)+' mL, correr em '+fmt(r.h)+'h' : 'de '+r.horas+' em '+r.horas+' horas ('+r.etapas+' etapas de '+fmt(r.porEtapa)+' mL), cada etapa em '+fmt(r.h)+'h')+
       ', a '+fmt(r.taxa)+' mL/h';
-    s.obs='Manutenção'+(r.percentual===100?'':' '+r.percentual+'%')+' — Holliday-Segar, peso '+fmt(kg,3)+' kg';
+    s.obs='Manutenção'+(r.pers ? '' : (r.percentual===100?'':' '+r.percentual+'%')+' — Holliday-Segar')+', peso '+fmt(kg,3)+' kg';
     renderSolutions();
     mostrar();
     msg.textContent='Soro de manutenção adicionado. Revise antes de imprimir.';
@@ -111,18 +136,28 @@
       sel('manutKcl','Potássio','<option value="19">KCl 19,1%</option><option value="10">KCl 10%</option><option value="">Sem KCl</option>')+
       sel('manutEtapas','Etapas em 24h','<option value="4">de 6 em 6h</option><option value="3">de 8 em 8h</option><option value="2">de 12 em 12h</option><option value="1">1 só, em 24h</option>')+
       sel('manutPercentual','Volume','<option value="100">100%</option><option value="80">80% (restrição)</option><option value="70">70% (restrição)</option><option value="50">50% (restrição)</option>')+
+      sel('manutPreparo','Preparo','<option value="">Padrão (recomendado)</option><option value="p">Personalizado</option>')+
+      '</div><div class="calc-grade" id="manutPers" hidden>'+
+      [['manutVol','mL por etapa'],['manutNacl','NaCl 20% (mL)'],['manutKml','KCl (mL)'],['manutH','Correr em (horas)']].map(([id,t])=>'<div class="field"><label for="'+id+'">'+t+'</label><input id="'+id+'" type="text" inputmode="decimal" autocomplete="off"></div>').join('')+
       '</div><div id="manutResultado" class="calc-resultado" aria-live="polite"></div>'+
       '<button class="btn btn-teal" type="button" id="manutAdicionar">+ Adicionar manutenção</button>'+
       '<div id="manutMensagem" class="card-note" role="status" aria-live="polite"></div>'+
       '<details class="calc-ajuda"><summary>Regra e limites</summary>Holliday-Segar: 100 mL/kg até 10 kg, + 50 mL/kg de 10 a 20 kg, + 20 mL/kg acima de 20 kg, por dia (teto 2.400 mL). Só manutenção: não inclui expansão nem reposição de perdas. Não usar até 28 dias de vida. Avaliar à parte cardiopatia, doença renal ou hepática, cetoacidose e neurocirurgia. Potássio: 2 mEq para cada 100 mL. Não corrige hipocalemia.</details>';
-    $('manutPeso').addEventListener('input',mostrar);
-    ['manutSoro','manutKcl','manutEtapas','manutPercentual'].forEach(id=>$(id).addEventListener('change',mostrar));
+    // mudar a receita volta os campos personalizados ao padrão novo, para não sobrar número do cálculo anterior
+    const refazer=()=>{
+      const kg=lerPeso($('manutPeso').value), p=personalizado(); $('manutPers').hidden=!p;
+      if(p&&kg!==null)padraoNosCampos(calcular(kg,$('manutSoro').value,Number($('manutPercentual').value),Number($('manutEtapas').value),$('manutKcl').value));
+      mostrar();
+    };
+    $('manutPeso').addEventListener('input',refazer);
+    ['manutSoro','manutKcl','manutEtapas','manutPercentual','manutPreparo'].forEach(id=>$(id).addEventListener('change',refazer));
+    ['manutVol','manutNacl','manutKml','manutH'].forEach(id=>$(id).addEventListener('input',mostrar));
     $('pAge')?.addEventListener('input',mostrar);
     $('manutAdicionar').addEventListener('click',adicionar);
     PacienteCalculo.ligarPeso('manutPeso');
     mostrar();
   }
-  window.ManutencaoPediatrica={volumeHollidaySegar,lerPeso,possivelNeonato,calcular};
+  window.ManutencaoPediatrica={volumeHollidaySegar,lerPeso,possivelNeonato,calcular,personalizar,erro:()=>lerFormulario()?.r.erro||''};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);
   else iniciar();
 })();

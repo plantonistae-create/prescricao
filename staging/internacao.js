@@ -155,6 +155,7 @@
       if(x.o.k==='o2'&&numero(est.o2.l)>60)return 'Confira os L/min: '+est.o2.l+' é alto demais.';
     }
     if(e.id==='hidratacao'&&crianca&&est.ped.on&&ManutencaoPediatrica.lerPeso($('pPeso').value)===null)return 'Informe o peso da criança, em kg.';
+    if(e.id==='hidratacao'&&crianca&&est.ped.on&&ManutencaoPediatrica.erro())return ManutencaoPediatrica.erro();
     return '';
   }
   const vazia=(e,r)=>!r.sel.length&&!(e.id==='hidratacao'&&crianca&&est.ped.on);
@@ -175,7 +176,8 @@
     if(e.id==='hidratacao'&&crianca){
       h+='<button type="button" class="diet-chip'+(est.ped.on?' selected':'')+'" data-a="ped" aria-pressed="'+est.ped.on+'">'+(est.ped.on?'✓ ':'+ ')+'Soro de manutenção pelo peso (Holliday-Segar)</button>';
       if(est.ped.on)h+='<div class="int-campos"><label>Peso / peso estimado (kg)<input data-c="peso" inputmode="decimal" value="'+esc($('pPeso').value)+'"></label>'+
-        [['manutSoro','Soro'],['manutKcl','Potássio'],['manutEtapas','Etapas em 24h'],['manutPercentual','Volume']].map(([id,t])=>sel(id,$(id).value,[...$(id).options].map(o=>[o.value,o.textContent]),t)).join('')+'</div><div class="calc-resultado" id="intPed">'+$('manutResultado').innerHTML+'</div>';
+        [['manutSoro','Soro'],['manutKcl','Potássio'],['manutEtapas','Etapas em 24h'],['manutPercentual','Volume'],['manutPreparo','Preparo']].map(([id,t])=>sel(id,$(id).value,[...$(id).options].map(o=>[o.value,o.textContent]),t)).join('')+
+        ($('manutPreparo').value==='p'?[['manutVol','mL por etapa'],['manutNacl','NaCl 20% (mL)'],['manutKml','KCl (mL)'],['manutH','Correr em (h)']].map(([id,t])=>'<label>'+t+'<input data-c="'+id+'" inputmode="decimal" value="'+esc($(id).value)+'"></label>').join(''):'')+'</div><div class="calc-resultado" id="intPed">'+$('manutResultado').innerHTML+'</div>';
     }
     const hd=e.id==='hidratacao'&&hidratacao(r.sel);
     if(hd)h+='<div class="int-campos">'+sel('hid.h',est.hid.h,['6/6h','8/8h','12/12h'].map(x=>[x,x]),'Cada etapa')+
@@ -268,7 +270,9 @@
     if(el.dataset.m){r.sel[+el.closest('.int-linha').dataset.i][el.dataset.m]=v;r.feita=false;}
     else if(el.dataset.c==='peso'){
       $('pPeso').value=v; $('pPeso').dispatchEvent(new Event('input',{bubbles:true})); $('intPed').innerHTML=$('manutResultado').innerHTML;
-    }else if(/^manut/.test(el.dataset.c)){ const c=$(el.dataset.c); c.value=v; r.feita=false; c.dispatchEvent(new Event('change',{bubbles:true})); pintar(); }
+      $('intEtapas').querySelectorAll('input[data-c^=manut]').forEach(c=>{c.value=$(c.dataset.c).value;}); // o personalizado volta ao padrão do novo peso
+    }else if(/^manut(Vol|Nacl|Kml|H)$/.test(el.dataset.c)){ const c=$(el.dataset.c); c.value=v; r.feita=false; c.dispatchEvent(new Event('input',{bubbles:true})); $('intPed').innerHTML=$('manutResultado').innerHTML; }
+    else if(/^manut/.test(el.dataset.c)){ const c=$(el.dataset.c); c.value=v; r.feita=false; c.dispatchEvent(new Event('change',{bubbles:true})); pintar(); }
     else if(el.dataset.c==='alergia')est.alergia=v;
     else if(el.dataset.c==='o2.l')est.o2.l=v;
     else if(el.dataset.c){

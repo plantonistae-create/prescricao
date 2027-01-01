@@ -169,3 +169,15 @@
 #bicReferencia{white-space:pre-line; line-height:1.5; margin-bottom:10px;}
 .bic-topo{align-items:end;}
 #bicReferencia:empty{display:none;}
+
+/* celular estreito: nenhuma seção pode passar da largura da tela */
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr);}
+  .wait-item{flex-wrap:wrap;} .wait-item label{min-width:0;} .wait-item input[type=text]{min-width:0; max-width:100%;}
+  .ins-row>*,.ins-head>*{min-width:0;} .add-custom input{min-width:0;}
+}
+@media (max-width:360px){
+  .wrap{padding-left:8px; padding-right:8px; max-width:100vw; box-sizing:border-box;}
+  .ins-row,.ins-head{grid-template-columns:46px 46px 40px minmax(0,1fr) 26px; gap:4px;}
+  .card{padding-left:12px; padding-right:12px;}
+}

@@ -44,3 +44,9 @@ test('KCl da manutenção: 2 mEq/100 mL dentro do volume total',()=>{
   }
   assert.equal(M.calcular(12,'sgnacl',100,4,'').kml,0);
 });
+test('manutenção personalizada: fecha o volume, recalcula e recusa o que não cabe',()=>{
+  const r=M.calcular(12,'sgnacl',100,4,'19'), p=M.personalizar(r,{vol:'300',nacl:'12',kml:'1,5',h:'5'});
+  assert.deepEqual([p.base,p.taxa,p.dia],[286.5,60,1200]);
+  assert.equal(M.personalizar(r,{vol:'300',nacl:'0',kml:'0',h:'6'}).k,null);
+  for(const x of [{vol:'',nacl:'0',kml:'0',h:'6'},{vol:'300',nacl:'0',kml:'0',h:'7'},{vol:'20',nacl:'15',kml:'5',h:'6'}]) assert.ok(M.personalizar(r,x).erro);
+});

@@ -200,3 +200,10 @@ test('BIC: toda solução padrão respeita quantidade, volume final e limites de
     ['heparina',100,18,70,12.6],['omeprazol',.4,8,null,20],['atracurio',.5,12,70,100.8],['rocuronio',2,.5,70,17.5],['lidocaina',8,1,null,7.5]])
     assert.equal(window.CalculoBIC.taxaDaDose(DROGAS[k],conc,dose,kg),taxa,k);
 });
+
+test('staging: rascunho guarda a escala de insulina e o Word assina toda página da prescrição',()=>{
+  assert.match(html,/insulinaEscala: JSON\.parse/); assert.match(html,/if\(Array\.isArray\(s\.insulinaEscala\)\)/);
+  const w=read('staging/prescription-word.js');
+  assert.ok(html.includes('src="./staging/prescription-word.js"'));
+  assert.match(w,/secao\('rId2'\)/); assert.match(w,/secao\('rId3'\)/); assert.doesNotMatch(w,/titlePg|qtdItens>28/);
+});
