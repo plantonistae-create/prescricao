@@ -47,8 +47,7 @@
       med('Enoxaparina 40 mg SC','Enoxaparina injetável','40 mg','1x ao dia','',{um:'hep',via:'SC'}),
       med('Heparina 5.000 UI SC','Heparina sódica (não fracionada)','5.000 UI','8/8h','',{um:'hep',via:'SC'}),
       cuid('Meias elásticas','Meias elásticas de compressão gradual'),
-      cuid('Compressão pneumática','Compressão pneumática intermitente')],
-      nota:()=>'Não usar heparina ou enoxaparina se: já anticoagulado, sangramento ativo, úlcera péptica ativa, plaquetopenia por heparina ou alergia. Cautela: INR > 1,5 ou plaquetopenia, clearance < 30, PA > 180x110, punção lombar em 24h, cirurgia de crânio ou olho recente. Nesses casos, avaliar profilaxia mecânica.'},
+      cuid('Compressão pneumática','Compressão pneumática intermitente')]},
     {id:'hidratacao',t:'Hidratação venosa',re:/^(sf 0|sg |sgf|ringer)|acesso venoso salinizado/i,ops:[
       soro('Ringer Lactato 500 mL','Ringer Lactato'),soro('SF 0,9% 500 mL','SF 0,9%'),soro('SGF 500 mL','SGF (glicofisiológico)'),
       cuid('Acesso salinizado','Acesso venoso salinizado',{um:'soro'})]},
@@ -163,11 +162,9 @@
     if(r.sel.some(x=>x.o.k==='alergia'))h+='<div class="int-campos"><label class="int-dose">Alergia a<input data-c="alergia" value="'+esc(est.alergia)+'" placeholder="ex: dipirona, penicilina"></label></div>';
     const o2=r.sel.find(x=>x.o.k==='o2');
     if(o2)h+='<div class="int-campos"><label>L/min<input data-c="o2.l" inputmode="decimal" value="'+esc(est.o2.l)+'" placeholder="ex: 3"></label>'+
-      sel('o2.alvo',est.o2.alvo,[['','Sem alvo'],['≥ 94%','≥ 94%'],['≥ 90%','≥ 90%'],['88–92%','88–92% (risco de reter CO₂)']],'Alvo de SatO2')+'</div>'+
-      '<div class="int-nota" id="intO2">'+avisoO2(o2)+'</div>';
+      sel('o2.alvo',est.o2.alvo,[['','Sem alvo'],['≥ 94%','≥ 94%'],['≥ 90%','≥ 90%'],['88–92%','88–92% (risco de reter CO₂)']],'Alvo de SatO2')+'</div>';
     return h;
   }
-  const avisoO2=x=>x.o.t==='Cateter nasal'&&numero(est.o2.l)>10?'Acima de 10 L/min, preferir a máscara.':'';
 
   function corpo(e,r){
     const ops=opsDe(e), ja=jaTem(e), nomes=new Set(r.sel.map(x=>x.o.t));
@@ -246,7 +243,7 @@
       $('pPeso').value=v; $('pPeso').dispatchEvent(new Event('input',{bubbles:true})); $('intPed').innerHTML=$('manutResultado').innerHTML;
     }else if(el.dataset.c==='soroPed'){ $('manutSoro').value=v; $('manutSoro').dispatchEvent(new Event('change',{bubbles:true})); pintar(); }
     else if(el.dataset.c==='alergia')est.alergia=v;
-    else if(el.dataset.c==='o2.l'){ est.o2.l=v; $('intO2').textContent=avisoO2(r.sel.find(x=>x.o.k==='o2')); }
+    else if(el.dataset.c==='o2.l')est.o2.l=v;
     else if(el.dataset.c){
       if(ev.type!=='change')return;
       const [a,b]=el.dataset.c.split('.'); if(b)est[a][b]=v; else est[a]=v; pintar();

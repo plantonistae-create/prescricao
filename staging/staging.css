@@ -52,7 +52,6 @@
 }
 .calc-cuidados{font-size:12px; color:var(--slate); margin-bottom:6px;}
 .calc-botoes{display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
-#bolFonte{font-size:10.5px; color:var(--slate); flex:1 1 160px;}
 .calc-ajuda{font-size:12px; line-height:1.5; color:var(--slate);}
 #manutMensagem:empty,#bicMensagem:empty,#bolMsg:empty,#bolCuidados:empty{display:none;}
 #manutMensagem,#bicMensagem{margin-top:8px;}

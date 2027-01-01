@@ -1380,7 +1380,7 @@ const DIET_LIBRARY = [
 
 const MED_LIBRARY = [
   // Analgésicos / antitérmicos / anti-inflamatórios
-  {name:"Dipirona 500mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"completar 20mL com SF 0,9%, EV lento (mín. 2min); ou diluir em 100mL, infundir em 15-20min", principal:true},
+  {name:"Dipirona 500mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"completar 20mL com SF 0,9%, EV lento em 2min; ou diluir em 100mL, infundir em 15-20min", principal:true},
   {name:"Cetoprofeno 100mg", dose:"1 frasco-ampola", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 20-30min", principal:true},
   {name:"Cetorolaco 30mg/mL", dose:"1 ampola (1mL)", via:"EV", dil:"diluir em 50-100mL SF 0,9%, infundir em 15-20min (ou IM direto)", principal:true},
   {name:"Tramadol 50mg/mL", dose:"1 ampola (1-2mL)", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir lento (risco de náusea/hipotensão se rápido)", principal:true},
@@ -1391,8 +1391,8 @@ const MED_LIBRARY = [
 
   // Antieméticos / antiespasmódicos / gastro
   {name:"Bromoprida 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 20mL SF 0,9%, administrar em 3-5min", principal:true},
-  {name:"Metoclopramida 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 20-50mL SF 0,9%, infundir lento (min. 3min)", principal:true},
-  {name:"Ondansetrona 2mg/mL", dose:"1 ampola (4mg/2mL)", via:"EV", dil:"até 8mg: EV direto em 2-5min; ou diluir em 50mL SF 0,9%, infundir em 15min", principal:true},
+  {name:"Metoclopramida 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 20-50mL SF 0,9%, infundir lento em 3-5min", principal:true},
+  {name:"Ondansetrona 2mg/mL", dose:"1 ampola (4mg/2mL)", via:"EV", dil:"EV direto em 2-5min; ou diluir em 50mL SF 0,9%, infundir em 15min", principal:true},
   {name:"Escopolamina 20mg/mL", dose:"1 ampola (1mL)", via:"EV", dil:"diluir em 20mL SF 0,9%, EV lento em 2-3min", principal:true},
   {name:"Omeprazol 40mg", dose:"1 frasco-ampola", via:"EV", dil:"reconstituir com o diluente próprio (10mL), EV em 2,5-4min; ou 100mL SF 0,9% em 20-30min", principal:true},
   {name:"Ranitidina 25mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 20mL SF 0,9%, infundir lento (min. 5min)", principal:true},
@@ -1416,7 +1416,7 @@ const MED_LIBRARY = [
   // Emergência / cardio / SNC
   {name:"Adrenalina 1mg/mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição — anafilaxia", principal:true},
   {name:"Glicose 50% hipertônica", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento — conferir protocolo local e acesso venoso", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70", principal:true},
-  {name:"Furosemida 10mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV lento, máx. 4mg/min (20mg em 5min), puro ou completar 20mL com SF 0,9%", principal:true},
+  {name:"Furosemida 10mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV lento (20mg em 5min), puro ou completar 20mL com SF 0,9%", principal:true},
   {name:"Diazepam 5mg/mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV direto lento — não diluir (risco de precipitação)", principal:true},
   {name:"Midazolam 5mg/mL", dose:"1 ampola (3mL), titular", via:"EV", dil:"diluir em 10mL SF 0,9%, titular lentamente", principal:true},
   {name:"Sulfato de Magnésio 10%", dose:"conforme protocolo (ex: 4g ataque)", via:"EV", dil:"diluir em 100mL SF 0,9%, infundir em 20min — eclâmpsia/broncoespasmo grave", principal:true},
@@ -1506,12 +1506,12 @@ const MED_LIBRARY = [
   {name:"Dopamina 50mg", dose:"conforme protocolo (mcg/kg/min)", via:"EV", dil:""},
   {name:"Epinefrina 1mg/1mL (1:1000)", dose:"0,3-0,5mg", via:"IM", dil:"aplicar IM (vasto lateral da coxa), sem diluição — anafilaxia"},
   {name:"Enantato de Noretisterona 50mg/mL + Valerato de Estradiol 5mg/mL", dose:"1 ampola (1mL)", via:"IM", dil:""},
-  {name:"Furosemida 20mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV lento, máx. 4mg/min (20mg em 5min), puro ou completar 20mL com SF 0,9%"},
+  {name:"Furosemida 20mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"EV lento (20mg em 5min), puro ou completar 20mL com SF 0,9%"},
   {name:"Glicose 50% 10mL", dose:"4 ampolas de 10mL (40mL)", via:"EV", dil:"EV direto lento — conferir protocolo local e acesso venoso", aprazo:"SN (se necessário)", obs:"HGT abaixo de 70"},
   {name:"Gluconato de Cálcio 10% 10mL", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Hidralazina 20mg/mL", dose:"conforme prescrição", via:"EV/IM", dil:""},
   {name:"Nitroprusseto de Sódio 25mg/mL", dose:"conforme protocolo (mcg/kg/min, proteger da luz)", via:"EV", dil:""},
-  {name:"Metoclopramida 10mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 20-50mL SF 0,9%, infundir lento (min. 3min)"},
+  {name:"Metoclopramida 10mg/2mL", dose:"1 ampola (2mL)", via:"EV", dil:"diluir em 20-50mL SF 0,9%, infundir lento em 3-5min"},
   {name:"Metoprolol 1mg/mL", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Norepinefrina 2mg/mL", dose:"conforme protocolo (mcg/kg/min)", via:"EV", dil:""},
   {name:"Ocitocina 5UI/mL", dose:"conforme protocolo obstétrico", via:"EV/IM", dil:""},
@@ -1552,7 +1552,7 @@ const MED_LIBRARY = [
   // === ESTOQUE DA FARMÁCIA — PSICOTRÓPICOS INJETÁVEIS (uso interno da unidade) ===
   {name:"Biperideno 5mg/mL (uso interno da unidade)", dose:"1 ampola", via:"EV/IM", dil:""},
   {name:"Diazepam 10mg/2mL (uso interno da unidade)", dose:"1 ampola", via:"EV", dil:"EV direto lento — não diluir (risco de precipitação)"},
-  {name:"Fenitoína 250mg/5mL (50mg/mL) (uso interno da unidade)", dose:"conforme protocolo (impregnação)", via:"EV", dil:"diluir somente em SF 0,9% (mín. 5mg/mL), infundir no máximo a 50mg/min; nunca em glicose"},
+  {name:"Fenitoína 250mg/5mL (50mg/mL) (uso interno da unidade)", dose:"conforme protocolo (impregnação)", via:"EV", dil:"diluir somente em SF 0,9%, infusão lenta; nunca em glicose"},
   {name:"Fenobarbital 200mg/2mL (uso interno da unidade)", dose:"conforme protocolo", via:"EV/IM", dil:""},
   {name:"Fentanila 0,05mg/mL (frasco-ampola 10mL, uso interno da unidade)", dose:"conforme prescrição", via:"EV", dil:""},
   {name:"Flumazenil 0,5mg/5mL (uso interno da unidade)", dose:"conforme protocolo (reversão de benzodiazepínico)", via:"EV", dil:""},
