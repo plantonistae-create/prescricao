@@ -78,6 +78,8 @@
       sol:[sol(5,500,'Fiocruz/MS'),sol(20,500,'Protocolo HC-UFMG')],nota:'Conferir se a ampola é 10% ou 50%.'},
     octreotida: {g:4,nome:'Octreotida',unidade:'mcg',dose:'mcg/h',soro:'SF 0,9%',
       apres:[amp(100,1),amp(50,1),amp(500,1)],sol:[sol(500,60,H)]},
+    omeprazol: {g:4,nome:'Omeprazol',unidade:'mg',dose:'mg/h',soro:'SF 0,9%',
+      apres:[amp(40,10,'frasco','40 mg em pó + 10 mL do diluente próprio (4 mg/mL)')],sol:[sol(40,100,H)]},
     furosemida: {g:4,nome:'Furosemida',unidade:'mg',dose:'mg/h',soro:'SF 0,9%',
       apres:[amp(20,2)],sol:[sol(200,100,'concentração padrão de 2 mg/mL (Standardize 4 Safety)')]},
     aminofilina: {g:4,nome:'Aminofilina',unidade:'mg',dose:'mg/kg/h',soro:'SF 0,9%',

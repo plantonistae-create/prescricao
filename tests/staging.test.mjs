@@ -197,6 +197,6 @@ test('BIC: toda solução padrão respeita quantidade, volume final e limites de
   // ampola concentrada de esmolol nunca aparece sem diluir
   assert.ok(solucoes(DROGAS.esmolol,DROGAS.esmolol.apres[1]).every(x=>!x.s.puro));
   for(const [k,conc,dose,kg,taxa] of [['vasopressina',1,.03,null,1.8],['magnesio',.01,1,null,100],['octreotida',500/60,50,null,6],
-    ['heparina',100,18,70,12.6],['atracurio',.5,12,70,100.8],['rocuronio',2,.5,70,17.5],['lidocaina',8,1,null,7.5]])
+    ['heparina',100,18,70,12.6],['omeprazol',.4,8,null,20],['atracurio',.5,12,70,100.8],['rocuronio',2,.5,70,17.5],['lidocaina',8,1,null,7.5]])
     assert.equal(window.CalculoBIC.taxaDaDose(DROGAS[k],conc,dose,kg),taxa,k);
 });

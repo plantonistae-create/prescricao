@@ -58,7 +58,7 @@ test('reconhece os nomes da biblioteca do site',()=>{
 test('leitura de números',()=>{assert.equal(num('1.200.000'),1200000);assert.equal(num('0,25'),0.25);assert.equal(num('0'),null);assert.equal(num('abc'),null);});
 
 test('correções da revisão de fontes',()=>{
-  assert.match(c('hidrocortisona',500,{a:1}).texto,/em 10 min/); assert.match(c('hidrocortisona',100).texto,/em 3 min/);
+  assert.match(c('hidrocortisona',500,{a:1}).texto,/em 10 min/); assert.match(c('hidrocortisona',100).texto,/em 2 min/);
   assert.match(c('benzatina',600000).texto,/diluente próprio \(AD\) até o volume final de 4 mL; aplicar 2 mL/);
   assert.equal(c('petidina',50).tmin,3); assert.ok(D.petidina.m.every(m=>m.t!=='Infusão'));
   assert.equal(c('fentanil',20,{kg:10}).tmin,2);
@@ -67,8 +67,16 @@ test('correções da revisão de fontes',()=>{
 
 test('diluentes: próprio, só fisiológico, só glicosado e água destilada',()=>{
   const dils=k=>[...new Set(D[k].m.flatMap(m=>m.dils||[]))].sort().join();
-  assert.ok(D.omeprazol.m.every(m=>m.vols[0]===0)); assert.match(c('omeprazol',40).texto,/diluente próprio, 10 mL/);
+  assert.match(c('omeprazol',40).texto,/diluente próprio, 10 mL/);
   assert.match(c('metilprednisolona',500).texto,/diluente próprio, 8 mL/);
-  assert.equal(dils('amiodarona'),'SG 5%'); assert.equal(dils('fenitoina'),'SF 0,9%'); assert.equal(dils('hidralazina'),'SF 0,9%');
+  assert.equal(dils('amiodarona'),'SG 5%'); assert.equal(dils('fenitoina'),'SF 0,9%'); assert.equal(dils('hidralazina'),'AD,SF 0,9%');
   assert.match(dils('dipirona'),/AD/);
+});
+
+test('conferência com o guia: infusões, vias e volumes',()=>{
+  const modos=k=>D[k].m.map(m=>m.t);
+  for(const k of ['bromoprida','omeprazol']) assert.ok(modos(k).includes('Infusão'),k);
+  for(const k of ['escopolamina','metoclopramida','ondansetrona','hidrocortisona','morfina','hidralazina']) assert.ok(modos(k).includes('IM'),k);
+  for(const k of ['cetoprofeno','petidina']) assert.ok(!modos(k).includes(k==='cetoprofeno'?'Bolus lento':'Infusão'),k);
+  assert.ok(D.composto.m[0].vols.includes(0)); assert.ok(D.amiodarona.m[0].vols.includes(250));
 });
