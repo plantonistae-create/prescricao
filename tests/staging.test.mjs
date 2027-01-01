@@ -167,6 +167,7 @@ test('BIC: solução padrão se adapta à ampola do serviço e mostra a dose pel
   assert.match(byId.bicResultado.textContent,/0,8 mg\/mL[\s\S]*abrir 14 e aspirar 40 mL/);
   // 5 mL/h × 0,8 mg/mL = 4 mg/h ÷ 70 kg = 0,0571 mg/kg/h = 0,952 mcg/kg/min
   preencher(m,[['bicVelocidade','5']]);
+  assert.doesNotMatch(byId.bicReferencia.textContent,/usual|[Ff]onte/);
   assert.match(byId.bicEntrando.innerHTML,/0,0571<\/b> mg\/kg\/h/); assert.match(byId.bicEntrando.innerHTML,/0,952<\/b> mcg\/kg\/min/);
   handlers['bicAdicionar:click']();
   assert.match(meds[0].dose,/40 mL, de 14 ampolas de 3 mL \(15 mg\/3 mL\) \+ 210 mL de SF 0,9% \(volume final 250 mL\)/);

@@ -168,3 +168,4 @@
 #bicEntrando strong{display:block; font-size:17px; font-weight:600; line-height:1.4;}
 #bicReferencia{white-space:pre-line; line-height:1.5; margin-bottom:10px;}
 .bic-topo{align-items:end;}
+#bicReferencia:empty{display:none;}
