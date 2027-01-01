@@ -790,7 +790,7 @@
   }
 </style>
 
-<link rel="stylesheet" href="./app/app.css?v=b58f50f5">
+<link rel="stylesheet" href="./app/app.css?v=c2d0d698">
 </head>
 <body class="producao">
 
@@ -832,7 +832,7 @@
   <!-- MAIN COLUMN -->
   <div>
 
-    <div class="card">
+    <div class="card" data-recolhido>
       <h2>Dieta</h2>
       <div class="med-lib" id="dietChips"></div>
       <div class="add-custom" style="margin-top:10px;">
@@ -934,7 +934,7 @@
       </div>
     </div>
 
-    <div class="card" data-recolhido>
+    <div class="card">
       <h2>Vaga / Transferência</h2>
       <div class="wait-item">
         <input type="checkbox" id="vagaCore" onchange="marcarOrdem('vagaCore')">
@@ -953,7 +953,7 @@
       </div>
     </div>
 
-    <div class="card" data-recolhido>
+    <div class="card">
       <h2>Reavaliação / Observação</h2>
       <div class="wait-item">
         <input type="checkbox" id="reavaliacaoCheck" onchange="marcarOrdem('reavaliacaoCheck')">
@@ -972,7 +972,7 @@
       </div>
     </div>
 
-    <div class="card" data-recolhido>
+    <div class="card">
       <h2>Alta</h2>
       <div class="check-item">
         <input type="checkbox" id="altaCheck">
@@ -3392,7 +3392,7 @@ window.addEventListener('beforeprint', function(){
     if(!main || q('generalObs')) return;
     const alta=Array.from(main.querySelectorAll(':scope > .card')).find(c=>c.querySelector('h2')?.textContent.trim().startsWith('Alta'));
     const card=document.createElement('div');
-    card.className='card'; card.dataset.recolhido='';
+    card.className='card';
     card.innerHTML=`
       <h2>Observação Geral</h2>
       <div class="card-note">Observação livre que será incluída como item da prescrição. Não substitui as observações específicas de cada medicação.</div>
@@ -3415,7 +3415,7 @@ window.addEventListener('beforeprint', function(){
       toggle.type='button';
       toggle.className='section-toggle';
       toggle.title='Recolher / expandir seção';
-      toggle.textContent='▾';
+      rotularToggle(card,toggle);
       toggle.addEventListener('click',e=>{
         e.preventDefault();e.stopPropagation();
         toggleCard(card,toggle);
@@ -3435,7 +3435,12 @@ window.addEventListener('beforeprint', function(){
 
   function toggleCard(card,btn){
     card.classList.toggle('collapsed');
-    btn.textContent=card.classList.contains('collapsed')?'▸':'▾';
+    rotularToggle(card,btn);
+  }
+  function rotularToggle(card,btn){
+    const fechada=card.classList.contains('collapsed');
+    btn.textContent=fechada?'Abrir':'Recolher';
+    btn.setAttribute('aria-expanded',String(!fechada));
   }
 
   function updateSectionCounts(){
@@ -3931,8 +3936,7 @@ window.addEventListener('beforeprint', function(){
         if(!target) return;
         const card=target.closest('.card');
         if(card?.classList.contains('collapsed')){
-          card.classList.remove('collapsed');
-          const b=card.querySelector('.section-toggle');if(b)b.textContent='▾';
+          toggleCard(card,card.querySelector('.section-toggle'));
         }
         target.scrollIntoView({behavior:'smooth',block:'center'});
         target.classList.add('structural-warning');
