@@ -857,7 +857,7 @@
     </div>
 
     <div class="card">
-      <h2>Medicações Isoladas</h2>
+      <h2>Medicações e preparo</h2>
       <div class="field" style="margin-bottom:10px;">
         <input id="medSearch" type="text" placeholder="🔍 Buscar medicação..." oninput="renderLib()">
       </div>
@@ -866,7 +866,7 @@
       <div id="medLibEmpty" class="empty-msg" style="display:none;"></div>
       <div id="medLibHint" class="card-note" style="display:none;"></div>
       <div id="medList"></div>
-      <div id="medEmpty" class="empty-msg">Nenhuma medicação isolada selecionada ainda.</div>
+      <div id="medEmpty" class="empty-msg">Nenhuma medicação fora do soro ainda.</div>
       <details class="fora-lista">
         <summary>Medicação fora da lista</summary>
         <div class="add-custom" style="margin-top:10px;">
@@ -881,7 +881,7 @@
     </div>
 
     <div class="card" id="pedCard" data-recolhido>
-      <h2>Bolus pediátrico</h2>
+      <h2>Preparo pediátrico</h2>
       <div id="pedForm"></div>
     </div>
 
@@ -1780,7 +1780,7 @@ function viaOptionsFor(via){
 }
 
 function addMed(name, dose='', via='EV', dil='', aprazo='AGORA', obs=''){
-  meds.push({id:'m'+(medSeq++), name, dose, via: viaPrimaria(via), dil, useDil: !!dil && (via==='Nebulização' || !ehCrianca()), aprazo, obs, ord: nextOrd()});
+  meds.push({id:'m'+(medSeq++), name, dose, via: viaPrimaria(via), dil, useDil:false, aprazo, obs, ord: nextOrd()});
   renderMeds();
 }
 const ehCrianca = ()=> !!window.PacienteCalculo?.crianca();
@@ -1980,7 +1980,7 @@ function renderMeds(){
       ${window.Documentos ? Documentos.campoDias(m) : ''}
       ${bic ? '' : `<div class="med-acoes">
         ${window.BolusDiluicao ? BolusDiluicao.botao(m) : ''}
-        <label><input type="checkbox" ${m.useDil?'checked':''} onchange="updateMed('${m.id}','useDil',this.checked); renderMeds();"> Diluição</label>
+        <label><input type="checkbox" ${m.useDil?'checked':''} onchange="updateMed('${m.id}','useDil',this.checked); renderMeds();"> Escrever diluição</label>
         ${window.Documentos ? Documentos.campoReceita(m, true) : ''}
         <button type="button" class="med-link" aria-expanded="${aberto}" onclick="alternarOpcoesMed('${m.id}')">${aberto ? '▾' : '▸'} Observação e atalhos</button>
         ${!aberto && m.obs ? `<span class="med-obs-resumo">${escapeHtml(m.obs)}</span>` : ''}
@@ -3448,7 +3448,7 @@ window.addEventListener('beforeprint', function(){
       else if(title.startsWith('soluções')) n=solutions.filter(s=>!s.manutencao).length;
       else if(title.startsWith('soro de manutenção')) n=solutions.filter(s=>s.manutencao).length;
       else if(title.startsWith('medicações')) n=meds.filter(m=>!ehBIC(m)).length;
-      else if(title.startsWith('bolus pediátrico')) n=meds.filter(m=>m.prep?.ped).length;
+      else if(title.startsWith('preparo pediátrico')) n=meds.filter(m=>m.prep?.ped).length;
       else if(title.startsWith('infusão contínua')) n=meds.filter(ehBIC).length;
       else if(title.startsWith('observação geral')) n=(q('generalObs')?.value||'').trim()?1:0;
       else if(title.startsWith('medidas')) n=medidas.filter(x=>x.checked).length + (q('insulinaCheck')?.checked?1:0);
@@ -3645,8 +3645,8 @@ window.addEventListener('beforeprint', function(){
         keywords:'kcl cloreto de potássio hipocalemia hipopotassemia soro',action:()=>{SoroKCl.abrir();q('kclForm').scrollIntoView({block:'center'});}});
       searchItems.push({type:'Soro',title:'Soro de manutenção pediátrico',sub:'Holliday-Segar pelo peso',
         keywords:'soro manutenção pediátrico holliday segar criança',action:()=>abrirSecao('manutCard')});
-      Object.values(window.BolusPediatrico?.P||{}).forEach(d=>searchItems.push({type:'Pediátrico',title:d.n+' — bolus pediátrico',sub:'Concentração e tempo para criança',
-        keywords:d.n+' bolus pediátrico criança diluição',action:()=>BolusPediatrico.abrir(d.k)}));
+      Object.values(window.BolusPediatrico?.P||{}).forEach(d=>searchItems.push({type:'Pediátrico',title:d.n+' — preparo pediátrico',sub:'Concentração e tempo para criança',
+        keywords:d.n+' preparo bolus pediátrico criança diluição',action:()=>BolusPediatrico.abrir(d.k)}));
     }catch(e){}
     try{
       DIET_LIBRARY.forEach(name=>searchItems.push({
@@ -3697,7 +3697,7 @@ window.addEventListener('beforeprint', function(){
     items=items.slice(0,18);
     activeSearchIndex=0;
     const box=q('universalResults');
-    if(!items.length){box.innerHTML='<div class="search-empty">Nenhum item encontrado. Para uma medicação fora da biblioteca, use “Adicionar outra medicação” na seção Medicações Isoladas.</div>';return;}
+    if(!items.length){box.innerHTML='<div class="search-empty">Nenhum item encontrado. Para uma medicação fora da biblioteca, use “Adicionar outra medicação” na seção Medicações e preparo.</div>';return;}
     box.innerHTML='';
     items.forEach((it,idx)=>{
       const el=document.createElement('div');

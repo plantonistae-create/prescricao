@@ -363,7 +363,7 @@
       const m=[...meds].reverse().find(x=>BolusDiluicao.achar(x.name,x.via)&&!ehBIC(x));
       const c=$('medSearch').closest('.card'); if(c.classList.contains('collapsed'))c.querySelector('.section-toggle').click();
       if(m){ if(!document.querySelector('.med-row[data-id="'+m.id+'"] #bolPainel'))BolusDiluicao.abrir(m.id); }
-      else{ c.scrollIntoView({behavior:'smooth',block:'start'}); $('medSearch').focus({preventScroll:true}); PacienteCalculo.avisar('Escolha a medicação e toque em “Preparo”.'); }
+      else{ c.scrollIntoView({behavior:'smooth',block:'start'}); $('medSearch').focus({preventScroll:true}); PacienteCalculo.avisar('Escolha a medicação e toque em “Calcular preparo e diluição”.'); }
     },
     ped:()=>BolusPediatrico.abrir(),
     bic:()=>abrirBIC()
@@ -371,7 +371,7 @@
   function atalhos(){
     const main=$('manutCard').parentElement, d=document.createElement('div'); d.className='atalhos no-print';
     const bt=(k,t,s)=>'<button type="button" data-k="'+k+'">'+(vistos[k]?'':'<i>NOVO</i>')+'<b>'+t+'</b><span>'+s+'</span></button>';
-    d.innerHTML=bt('internacao','Prescrição para internação','FAST HUG passo a passo, para quem vai ficar internado')+bt('manut','Soro de manutenção','')+bt('bolus','Bolus e diluição','Quanto aspirar, diluir e em quanto tempo')+bt('ped','Bolus pediátrico','Concentração e tempo recomendados para criança')+bt('bic','Bomba (BIC)','Escolhe a ampola e calcula os mL/h');
+    d.innerHTML=bt('internacao','Prescrição para internação','FAST HUG passo a passo, para quem vai ficar internado')+bt('manut','Soro de manutenção','')+bt('bolus','Preparo e diluição','Bolus, infusão ou IM: quanto aspirar, diluir e em quanto tempo')+bt('ped','Preparo pediátrico','Concentração e tempo recomendados para criança')+bt('bic','Bomba (BIC)','Escolhe a ampola e calcula os mL/h');
     main.prepend(d);
     d.addEventListener('click',ev=>{
       const b=ev.target.closest('button'); if(!b)return;

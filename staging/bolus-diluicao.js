@@ -320,8 +320,8 @@
   const chave=m=>m.prep&&D[m.prep.bolMed]&&String(m.name).startsWith(D[m.prep.bolMed].n)&&(D[m.prep.bolMed].mg?/Nebuliza|Inalat/:/EV|IM|SC/).test(m.via)?m.prep.bolMed:achar(m.name,m.via)||(D[m.droga]&&!D[m.droga].mg&&String(m.name).startsWith(D[m.droga].n)&&/EV|IM|SC/.test(m.via)?m.droga:undefined);
   // Botão mostrado em cada medicação isolada reconhecida.
   function botao(m){
-    if(m.prep&&m.prep.ped)return '<button type="button" class="med-preparar" onclick="BolusPediatrico.editar(\''+m.id+'\')">Alterar bolus pediátrico</button>';
-    return chave(m)?'<button type="button" class="med-preparar" aria-expanded="'+(alvoId===m.id)+'" onclick="BolusDiluicao.abrir(\''+m.id+'\')">'+(m.prep?'Alterar preparo':chave(m)==='ipratropio'?'Preparo da nebulização':'Preparo: bolus, infusão, IM…')+'</button>':'';
+    if(m.prep&&m.prep.ped)return '<button type="button" class="med-preparar" onclick="BolusPediatrico.editar(\''+m.id+'\')">Alterar preparo pediátrico</button>';
+    return chave(m)?'<button type="button" class="med-preparar" aria-expanded="'+(alvoId===m.id)+'" onclick="BolusDiluicao.abrir(\''+m.id+'\')">'+(m.prep?'Alterar preparo':chave(m)==='ipratropio'?'Calcular nebulização':'Calcular preparo e diluição')+'</button>':'';
   }
   const EDITADO='O texto do preparo foi editado à mão. Salvar aqui refaz o texto.';
   function abrir(id){
@@ -363,7 +363,7 @@
       '<div id="bolResultado" class="calc-resultado" aria-live="polite"></div>'+
       '<div id="bolCuidados" class="calc-cuidados"></div>'+
       '<div id="bolMsg" class="form-msg error" role="status" aria-live="polite"></div>'+
-      '<div class="calc-botoes"><button class="btn btn-teal" type="button" id="bolAdicionar">Usar este preparo</button><button class="btn btn-ghost" type="button" id="bolFechar">Fechar</button><button class="med-link" type="button" id="bolPed">É criança? Abrir no Bolus pediátrico</button></div>';
+      '<div class="calc-botoes"><button class="btn btn-teal" type="button" id="bolAdicionar">Usar este preparo</button><button class="btn btn-ghost" type="button" id="bolFechar">Fechar</button><button class="med-link" type="button" id="bolPed">É criança? Abrir no Preparo pediátrico</button></div>';
     // ligado ao documento só enquanto prepara os eventos
     painel.style.display='none'; document.body.appendChild(painel);
     $('bolModos').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){$('bolModo').value=b.dataset.i;trocarModo();}});

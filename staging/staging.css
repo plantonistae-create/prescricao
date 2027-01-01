@@ -34,10 +34,11 @@
 }
 .med-preparo{margin-bottom:8px;}
 .med-acoes{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; font-size:12px; color:var(--slate);}
+.med-acoes label:first-of-type{color:var(--ink); font-weight:600;}
 .med-acoes label{display:flex; align-items:center; gap:5px; cursor:pointer;}
 .med-preparar{
-  border:1px solid var(--teal); background:var(--teal-tint); color:var(--teal-dark); cursor:pointer;
-  border-radius:4px; padding:6px 10px; font:600 13px 'Barlow Semi Condensed',sans-serif;
+  border:1px solid var(--teal); background:var(--teal); color:#fff; cursor:pointer;
+  border-radius:4px; padding:8px 12px; font:600 14px 'Barlow Semi Condensed',sans-serif;
 }
 .med-link{border:0; background:transparent; color:var(--teal-dark); cursor:pointer; font-size:12px; padding:6px 0;}
 .med-obs-resumo{font-style:italic;}
@@ -70,7 +71,7 @@
 }
 #calcAviso.visivel{opacity:1; visibility:visible;}
 
-.dark-mode .med-preparar,.dark-mode .med-link{color:#b7d8d3;}
+.dark-mode .med-link{color:#b7d8d3;}
 .dark-mode #bolPainel select,.dark-mode .med-row input,.dark-mode .med-row select{color:var(--ink);}
 
 @media (max-width:700px){
