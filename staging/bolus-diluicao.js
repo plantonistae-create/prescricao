@@ -119,6 +119,10 @@
     const l=p.filter(x=>!/^logo depois/.test(x)),fim=p.filter(x=>/^logo depois/.test(x));
     return [l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0]].concat(fim).join('; ');
   };
+  /* A concentração aparece só na tela. Na folha fica apenas onde a seringa sobra com droga de
+     alto risco (opioide, sedativo, adrenalina). */
+  const CRITICAS=['morfina','petidina','fentanil','midazolam','adrenalina'];
+  const naFolha=(p,k)=>juntar(CRITICAS.includes(k)?p:p.map(x=>x.replace(/ \((?:fica )?[\d.,]+ [^\s()]+\/mL\)/g,'')));
   const naTela=p=>p.map((x,i)=>(p.length>1?(i+1)+') ':'')+x[0].toUpperCase()+x.slice(1)+'.').join('\n');
   const doPo=amp=>amp.po?['misturar o pó de cada frasco-ampola com '+(amp.vf?agua(amp.po)+' até dar '+fmt(amp.ml)+' mL':fmt(amp.ml)+' mL de '+agua(amp.po))]:[];
 
@@ -173,7 +177,7 @@
       if(modo.t==='Infusão'){r.taxa=Math.round(r.volume/t*600)/10; fim+=' ('+fmt(r.taxa)+' mL/h)';}
     }
     passos.push(fim); if(modo.flush)passos.push(FLUSH);
-    r.passos=passos; r.texto=juntar(passos);
+    r.passos=passos; r.texto=naFolha(passos,Object.keys(D).find(k=>D[k]===d));
     return r;
   }
 
@@ -338,7 +342,7 @@
     painel.remove(); painel.style.display='';
     renderMeds();
   }
-  if(typeof window!=='undefined')window.BolusDiluicao={D,calcular,converter,equivale,achar,botao,abrir,num,guardarPainel,devolverPainel,util:{fmt,fml,rotulo,forma,plural,agua,juntar,naTela,doPo}};
+  if(typeof window!=='undefined')window.BolusDiluicao={D,calcular,converter,equivale,achar,botao,abrir,num,guardarPainel,devolverPainel,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);
   else iniciar();
 })();

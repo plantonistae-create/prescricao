@@ -48,7 +48,7 @@
     magnesio:{n:'Sulfato de magnésio',u:'mg',ap:[{qtd:1000,ml:10},{qtd:5000,ml:10}],df:214,ein:1,m:[M('Infusão',null,null,{max:200,ref:'20 a 60 min na asma (DF)'})]},
     tramadol:{df:220,ein:1,m:[M('Infusão',1,30,{max:1,ref:'15 a 60 min',nota:'DF aceita até 5 mg/mL.'})]}
   };
-  const B=window.BolusDiluicao,{num,converter,equivale,util:{fmt,fml,rotulo,forma,plural,agua,juntar,naTela,doPo}}=B;
+  const B=window.BolusDiluicao,{num,converter,equivale,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo}}=B;
   Object.entries(P).forEach(([id,p])=>{p.k=p.k||id;const d=B.D[p.k];if(d){p.n=d.n.replace(' — PCR','');p.u=d.u;p.ap=d.ap;}});
   const FLUSH='logo depois, injetar SF 0,9% para lavar a veia', perto=(a,b)=>Math.abs(a-b)<=b*0.011;
 
@@ -84,7 +84,7 @@
     fim+=' '+(e.tempo?'em '+(e.tempoTexto||fmt(e.tempo)+' min'):r.padrao);
     if(inf){r.taxa=Math.round(r.volume/r.tempo*600)/10;fim+=' ('+fmt(r.taxa)+' mL/h)';}
     passos.push(fim); if(modo.flush)passos.push(FLUSH);
-    r.passos=passos; r.texto=juntar(passos);
+    r.passos=passos; r.texto=naFolha(passos,p.k);
     // fora da recomendação: só orienta, não impede
     const um=x=>fmt(x)+' '+u+'/mL';
     if(modo.max&&alvo>modo.max&&!perto(alvo,modo.max))r.avisos.push('Acima da concentração máxima recomendada ('+um(modo.max)+').');

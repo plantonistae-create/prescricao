@@ -14,11 +14,11 @@ test('33 medicações, todas com ampola, unidade e fonte',()=>{
   for(const [k,p] of Object.entries(P)){assert.ok(p.n&&p.u&&p.ap.length&&(p.df||p.ein),k);assert.ok(p.df!==undefined||p.ein,k);}
 });
 test('volume acompanha a dose',()=>{
-  assert.match(c('dipirona',360).texto,/aspirar 0,72 mL e completar com SF 0,9% até 14,4 mL \(25 mg\/mL\), em 5 min/);
-  assert.match(c('fenitoina',360).texto,/até 36 mL \(10 mg\/mL\), em 20 min \(108 mL\/h\)/);
-  assert.match(c('amiodarona',90).texto,/SG 5% até 60 mL \(1,5 mg\/mL\)/);
+  assert.match(c('dipirona',360).texto,/aspirar 0,72 mL e completar com SF 0,9% até 14,4 mL, em 5 min/);
+  assert.match(c('fenitoina',360).texto,/até 36 mL, em 20 min \(108 mL\/h\)/);
+  assert.match(c('amiodarona',90).texto,/SG 5% até 60 mL, em 30 min/);
   assert.match(c('fentanil',18).texto,/10 mcg\/mL\); administrar 1,8 mL, em 5 min/);
-  assert.match(c('bicarbonato',5).texto,/aspirar 5 mL e completar com AD até 10 mL \(0,5 mEq\/mL\)/);
+  assert.match(c('bicarbonato',5).texto,/aspirar 5 mL e completar com AD até 10 mL/);
   assert.match(c('adrenalina',0.18).texto,/em 9 mL de AD \(0,1 mg\/mL\); administrar 1,8 mL/);
 });
 test('recomendação nunca sai fora do próprio limite',()=>{
@@ -32,5 +32,10 @@ test('personalizado avisa e não trava; o que é do médico fica em branco',()=>
   assert.match(c('fenobarbital',300,{tempo:5}).avisos.join(),/Mais rápido/);
   for(const k of ['metilprednisolona','salbutamol','magnesio']){assert.ok(c(k,50).erro,k);assert.equal(c(k,50,{vol:600,tempo:30}).erro,undefined,k);}
   assert.ok(c('dipirona',1000,{vol:1}).erro); assert.match(c('adenosina',0.3).avisos.join(),/diluída/);
-  assert.match(c('dipirona',360,{vol:10,tempo:15,tempoTexto:'15 min'}).texto,/até 10 mL \(36 mg\/mL\), em 15 min/);
+  assert.match(c('dipirona',360,{vol:10,tempo:15,tempoTexto:'15 min'}).texto,/até 10 mL, em 15 min/);
+});
+test('concentração: sempre na tela; na folha só nas críticas',()=>{
+  const re=/\d (mg|mcg|mEq)\/mL/,crit=['adrenalina','fentanil','midazolam','morfina','petidina'];
+  for(const [k,p] of Object.entries(P))p.m.forEach((m,i)=>{const livre=m.c===null&&!m.vol,r=c(k,p.ap[0].qtd*.37,{m:i,...(livre?{vol:100,tempo:30}:{})});
+    assert.ok(re.test(r.passos.join()),k);assert.equal(re.test(r.texto),crit.includes(k),k+' '+r.texto);});
 });
