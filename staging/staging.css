@@ -162,3 +162,9 @@
   .int-corpo input:not([type=checkbox]),.int-corpo select{font-size:16px;}
 }
 @media print{#internacao{display:none !important;}}
+
+#bicEntrando{margin:0 0 12px; padding:10px 12px; border-radius:5px; background:var(--teal-tint); color:var(--ink);}
+#bicEntrando span{display:block; font-size:12.5px; line-height:1.5;}
+#bicEntrando strong{display:block; font-size:17px; font-weight:600; line-height:1.4;}
+#bicReferencia{white-space:pre-line; line-height:1.5; margin-bottom:10px;}
+.bic-topo{align-items:end;}

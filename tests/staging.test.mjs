@@ -35,7 +35,7 @@ function mockBIC(){
     byId['bic'+id]=el('bic'+id);
   byId.bicMedicamento.value='midazolam';
   byId.bicForm=el('bicForm');
-  const ids=['bicMedicamento','bicApresentacao','bicOutraQtd','bicOutraMl','bicOutraBox','bicPreparoBox','bicConcentracao','bicAmpolas','bicDiluente','bicSoro','bicSoroBox','bicResultado','bicPeso','bicPesoBox','bicDose','bicDoseRotulo','bicVelocidade','bicAdicionar','bicMensagem'];
+  const ids=['bicMedicamento','bicApresentacao','bicOutraQtd','bicOutraMl','bicOutraBox','bicPreparoBox','bicConcentracao','bicAmpolas','bicAmpolasBox','bicMl','bicVolume','bicVolumeBox','bicEntrando','bicReferencia','bicDiluente','bicSoro','bicSoroBox','bicResultado','bicPeso','bicPesoBox','bicDose','bicDoseRotulo','bicVelocidade','bicAdicionar','bicMensagem'];
   // os campos só existem depois que o formulário é montado
   Object.defineProperty(byId.bicForm,'innerHTML',{set(){for(const id of ids)byId[id]={style:{},...el(id,id==='bicMedicamento'?'midazolam':'')};}});
   delete byId.bicMedicamento;
@@ -155,4 +155,47 @@ test('internação: opções de medicação existem na biblioteca e nos dados da
   nomes.push(...[...js.matchAll(/uso\('([^']+)'/g)].map(m=>m[1]));
   assert.ok(nomes.length>=29);
   for(const n of nomes) assert.ok(lib.includes(n),n);
+});
+
+test('BIC: solução padrão se adapta à ampola do serviço e mostra a dose pelo peso',()=>{
+  const m=mockBIC(),{byId,handlers,meds}=m;
+  // 200 mg em 250 mL: 4 ampolas de 10 mL, ou 40 mL das ampolas de 3 mL
+  preencher(m,[['bicPeso','70'],['bicMedicamento','midazolam'],['bicApresentacao','1'],['bicConcentracao','0']]);
+  assert.equal(byId.bicAmpolas.value,'4'); assert.equal(byId.bicMl.value,'40'); assert.equal(byId.bicSoro.value,'210');
+  preencher(m,[['bicApresentacao','0'],['bicConcentracao','0']]);
+  assert.equal(byId.bicMl.value,'40'); assert.equal(byId.bicAmpolas.value,'13,333'); assert.equal(byId.bicSoro.value,'210');
+  assert.match(byId.bicResultado.textContent,/0,8 mg\/mL[\s\S]*abrir 14 e aspirar 40 mL/);
+  // 5 mL/h × 0,8 mg/mL = 4 mg/h ÷ 70 kg = 0,0571 mg/kg/h = 0,952 mcg/kg/min
+  preencher(m,[['bicVelocidade','5']]);
+  assert.match(byId.bicEntrando.innerHTML,/0,0571<\/b> mg\/kg\/h/); assert.match(byId.bicEntrando.innerHTML,/0,952<\/b> mcg\/kg\/min/);
+  handlers['bicAdicionar:click']();
+  assert.match(meds[0].dose,/40 mL, de 14 ampolas de 3 mL \(15 mg\/3 mL\) \+ 210 mL de SF 0,9% \(volume final 250 mL\)/);
+  assert.match(meds[0].obs,/0,0571 mg\/kg\/h = 0,952 mcg\/kg\/min \(70 kg\)/);
+  // mudar as ampolas mantém o volume final
+  preencher(m,[['bicAmpolas','13']]);
+  assert.equal(byId.bicMl.value,'39'); assert.equal(byId.bicSoro.value,'211');
+  // medicação maior que o volume final não prescreve
+  preencher(m,[['bicVolume','30'],['bicVelocidade','5']]); handlers['bicAdicionar:click']();
+  assert.equal(meds.length,1); assert.match(byId.bicResultado.textContent,/passa do volume final/);
+});
+
+test('BIC: toda solução padrão respeita quantidade, volume final e limites de concentração',()=>{
+  const window={};
+  vm.runInNewContext(bic,{window,document:{readyState:'loading',addEventListener(){}}});
+  const {DROGAS,solucoes,calcularPreparo}=window.CalculoBIC;
+  for(const [k,c] of Object.entries(DROGAS)){
+    assert.ok(c.apres.some(a=>solucoes(c,a).length),k+' sem solução');
+    for(const a of c.apres) for(const x of solucoes(c,a)){
+      const p=calcularPreparo(a,x.n,x.soro);
+      if(!x.s.puro){ assert.ok(Math.abs(p.quantidade-x.s.qtd)<1e-6,k); assert.ok(Math.abs(p.volume-x.s.vf)<1e-6,k); }
+      assert.ok(!c.maxC||p.concentracao<=c.maxC*1.001,k+' acima do máximo');
+      assert.ok(!c.minC||p.concentracao>=c.minC*.999,k+' abaixo do mínimo');
+      assert.ok(x.s.fonte,k+' sem fonte');
+    }
+  }
+  // ampola concentrada de esmolol nunca aparece sem diluir
+  assert.ok(solucoes(DROGAS.esmolol,DROGAS.esmolol.apres[1]).every(x=>!x.s.puro));
+  for(const [k,conc,dose,kg,taxa] of [['vasopressina',1,.03,null,1.8],['magnesio',.01,1,null,100],['octreotida',500/60,50,null,6],
+    ['heparina',100,18,70,12.6],['omeprazol',.4,8,null,20],['atracurio',.5,12,70,100.8],['rocuronio',2,.5,70,17.5],['lidocaina',8,1,null,7.5]])
+    assert.equal(window.CalculoBIC.taxaDaDose(DROGAS[k],conc,dose,kg),taxa,k);
 });

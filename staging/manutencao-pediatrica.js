@@ -98,7 +98,7 @@
     const alvo=$('manutForm'); if(!alvo || $('manutPeso')) return;
     const sel=(id,r,ops)=>'<div class="field"><label for="'+id+'">'+r+'</label><select id="'+id+'">'+ops+'</select></div>';
     alvo.innerHTML='<div class="calc-grade">'+
-      '<div class="field"><label for="manutPeso">Peso (kg)</label><input id="manutPeso" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 12,5"></div>'+
+      '<div class="field"><label for="manutPeso">Peso / peso estimado (kg)</label><input id="manutPeso" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex: 12,5"></div>'+
       sel('manutSoro','Soro',Object.entries(SOROS).map(([k,s])=>'<option value="'+k+'">'+s.rotulo+'</option>').join(''))+
       sel('manutEtapas','Etapas em 24h','<option value="4">4 etapas de 6h</option><option value="3">3 etapas de 8h</option><option value="2">2 etapas de 12h</option><option value="1">1 etapa de 24h</option>')+
       sel('manutPercentual','Volume','<option value="100">100%</option><option value="80">80% (restrição)</option><option value="70">70% (restrição)</option><option value="50">50% (restrição)</option>')+

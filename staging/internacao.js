@@ -150,7 +150,7 @@
     let h='';
     if(e.id==='hidratacao'&&crianca){
       h+='<button type="button" class="diet-chip'+(est.ped.on?' selected':'')+'" data-a="ped" aria-pressed="'+est.ped.on+'">'+(est.ped.on?'✓ ':'+ ')+'Soro de manutenção pelo peso (Holliday-Segar)</button>';
-      if(est.ped.on)h+='<div class="int-campos"><label>Peso (kg)<input data-c="peso" inputmode="decimal" value="'+esc($('pPeso').value)+'"></label>'+
+      if(est.ped.on)h+='<div class="int-campos"><label>Peso / peso estimado (kg)<input data-c="peso" inputmode="decimal" value="'+esc($('pPeso').value)+'"></label>'+
         sel('soroPed',$('manutSoro').value,[...$('manutSoro').options].map(o=>[o.value,o.textContent]),'Soro')+'</div><div class="calc-resultado" id="intPed">'+$('manutResultado').innerHTML+'</div>';
     }
     const hd=e.id==='hidratacao'&&hidratacao(r.sel);
