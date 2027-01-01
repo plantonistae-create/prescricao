@@ -42,6 +42,13 @@
   font:12.5px/1.4 'IBM Plex Mono',monospace; color:var(--ink); background:transparent; field-sizing:content;
 }
 .med-preparo{margin-bottom:8px;}
+.dose-rapida{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-bottom:8px; font-size:12.5px;}
+.dose-rapida label{font-weight:600; color:var(--ink);}
+.dose-rapida input,.dose-rapida select{height:34px; padding:4px 8px; border:1px solid var(--line); border-radius:4px; background:var(--paper); color:var(--ink); font:500 14px 'IBM Plex Mono',monospace;}
+.dose-rapida input{width:92px;} .dose-rapida select{width:78px;}
+.dose-rapida input:focus,.dose-rapida select:focus{outline:2px solid var(--teal); outline-offset:1px;}
+.dose-rapida span{font-weight:600; color:var(--teal-dark);}
+@media (max-width:560px){.dose-rapida label{flex:1 0 100%;} .dose-rapida span:not(:empty){flex:1 1 120px;}}
 .med-acoes{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; font-size:12px; color:var(--slate);}
 .med-acoes label:first-of-type{color:var(--ink); font-weight:600;}
 .med-acoes label{display:flex; align-items:center; gap:5px; cursor:pointer;}

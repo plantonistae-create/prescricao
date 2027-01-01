@@ -173,7 +173,7 @@
     let m=alvoId&&meds.find(x=>x.id===alvoId);
     // trocou a droga na edição: é outro item, não herda horário nem observação da anterior
     const outra=m&&m.prep&&m.prep.bolMed!==p.k?m:null; if(outra)m=null;
-    if(m){Object.assign(m,dados);delete m.padrao;delete m.dilVia;delete m.calc;renderMeds();}
+    if(m){Object.assign(m,dados);delete m.dq;delete m.padrao;delete m.dilVia;delete m.calc;renderMeds();}
     else{const n=meds.length;addMed(dados.name,dados.dose,'EV',dados.dil,'AGORA','');if(meds.length===n)return;Object.assign(meds[meds.length-1],dados);if(outra){meds[meds.length-1].ord=outra.ord;meds.splice(meds.indexOf(outra),1);}renderMeds();}
     limpar(); PacienteCalculo.avisar(p.n+' incluída em Medicações. Revise o aprazamento.');
   }

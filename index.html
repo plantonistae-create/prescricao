@@ -790,7 +790,7 @@
   }
 </style>
 
-<link rel="stylesheet" href="./app/app.css?v=69020d07">
+<link rel="stylesheet" href="./app/app.css?v=7ed5af22">
 </head>
 <body class="producao">
 
@@ -1913,6 +1913,7 @@ function updateMed(id, field, value){
     PacienteCalculo.avisar('Preparo retirado porque a medicação mudou. Refaça o preparo.');
     renderMeds();
   }
+  window.DoseRapida?.revisar(m, field);
   if(m.calc?.bic){
     const texto = field==='aprazoTexto' ? CalculoBIC.refazerDose(m.calc, value) : '';
     if(['name','dose','via','aprazo'].includes(field)) m.calc.editado = true;
@@ -1976,6 +1977,7 @@ function renderMeds(){
           ${m.aprazo==='__custom__' ? `<input style="margin-top:4px;" value="${escapeHtml(m.aprazoTexto||'')}" placeholder="ex: 1x, ao deitar" onchange="updateMed('${m.id}','aprazoTexto',this.value)">` : ''}
         </div>
       </div>
+      ${bic || !window.DoseRapida ? '' : DoseRapida.html(m)}
       ${m.useDil ? `<div class="med-preparo"><textarea rows="2" aria-label="Preparo e diluição" placeholder="Diluição (ex: diluir em 100mL SF)" onchange="updateMed('${m.id}','dil',this.value)">${escapeHtml(m.dil)}</textarea></div>` : ''}
       ${window.Documentos ? Documentos.campoDias(m) : ''}
       ${bic ? '' : `<div class="med-acoes">
@@ -4133,8 +4135,9 @@ window.addEventListener('beforeprint', function(){
 <script src="./app/manutencao-pediatrica.js?v=7952e351"></script>
 <script src="./app/kcl.js?v=e91afa3c"></script>
 <script src="./app/bic-presets.js?v=fa057c76"></script>
-<script src="./app/bolus-diluicao.js?v=6fc93b86"></script>
-<script src="./app/bolus-pediatrico.js?v=264989c2"></script>
+<script src="./app/bolus-diluicao.js?v=a393da89"></script>
+<script src="./app/dose-rapida.js?v=1c414217"></script>
+<script src="./app/bolus-pediatrico.js?v=dc6164b4"></script>
 <script src="./ceftriaxona-card.js?v=b72cdbfc"></script>
 <script src="./app/prescription-word.js?v=291e4662"></script>
 <script src="./app/documentos.js?v=6dd91443"></script>

@@ -309,7 +309,7 @@
     const alvo=meds.find(m=>m.id===alvoId); if(!alvo)return;
     const prep={}; CAMPOS.forEach(id=>prep[id]=$(id).value); prep.dil=dil;
     Object.assign(alvo,{name:nome,dose,via:e.modo.via,dil,useDil:true,prep});
-    delete alvo.calc; delete alvo.padrao; delete alvo.dilVia;
+    delete alvo.calc; delete alvo.padrao; delete alvo.dilVia; delete alvo.dq;
     fechar(); PacienteCalculo.avisar('Preparo de '+e.d.n+' incluído. Revise o aprazamento.');
   }
   // valores guardados na medicação para reabrir o preparo como foi feito
@@ -338,6 +338,7 @@
       // preparo salvo antes do tempo personalizado
       if(p.bolTempoModo===undefined)p.tempoManual?$('bolTempoModo').value='manual':tempoPadrao();
     }
+    else if(m.dq?.q&&m.dq.u===d.u)$('bolDose').value=String(m.dq.q).replace('.',',');
     mostrar();
     if(p&&p.dil!==undefined&&m.dil!==p.dil)$('bolMsg').textContent=EDITADO;
     painel.scrollIntoView({behavior:'smooth',block:'nearest'});
