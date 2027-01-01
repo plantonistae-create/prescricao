@@ -20,7 +20,7 @@
   const TODAS=[
     {id:'alergia',t:'Alergias',re:/^alergias?:/i,ops:[cuid('Nega alergias','Alergias: nega',{um:'al'}),{k:'alergia',t:'Tem alergia',um:'al'}]},
     {id:'dieta',t:'Dieta',re:/^(dieta|jejum)/i,ops:[
-      ...['Dieta zero','Dieta livre','Dieta branda','Dieta pastosa','Dieta para diabético (DM)','Dieta hipossódica','Dieta para renal crônico','Dieta enteral','Dieta parenteral'].map(n=>({k:'dieta',t:n.replace(/^Dieta (.)/,(_,c)=>c.toUpperCase()),nome:n})),
+      ...['Dieta zero','Dieta livre','Dieta branda','Dieta pastosa','Dieta para diabético (DM)','Dieta hipossódica','Dieta para renal crônico','Dieta enteral','Dieta parenteral'].map(n=>({k:'dieta',t:n.replace(/^Dieta (.)/,(_,c)=>c.toUpperCase()),nome:n,um:/livre|branda|pastosa/.test(n)?'cons':''})),
       cuid('Sonda nasoentérica','Passar sonda nasoentérica')],
       nota:s=>s.has('Enteral')&&!s.has('Sonda nasoentérica')?'Dieta enteral: lembrar da sonda nasoentérica.':s.has('Parenteral')?'Parenteral: exige acesso venoso central.':s.has('Zero')?'Dieta zero: avaliar hidratação e glicemia nas próximas etapas.':''},
     {id:'analgesia',t:'Analgesia e antitérmico',re:/dipirona|cetoprofeno|cetorolaco|tramadol|morfina|paracetamol|escopolamina|diclofenaco/i,outra:true,ops:[
@@ -90,7 +90,9 @@
   const ETAPAS=GRUPOS.flatMap(([letra,ids])=>ids.map((id,i)=>Object.assign(TODAS.find(e=>e.id===id),i?{}:{letra,primeira:true})));
   const KCL={'10':{t:'KCl 10% — 10 mL (13,4 mEq)',nome:'KCl 10%',mEq:13.4},'19':{t:'KCl 19,1% — 10 mL (25,6 mEq)',nome:'KCl 19,1%',mEq:25.6}};
 
+  const PEND='presc_int_sedacao_v1';
   let est=null, crianca=false, reservas={}, foco=null;
+  const guardarReservas=()=>lsSetSafe(PEND,reservas);
   const novo=()=>({i:0,r:Object.fromEntries(ETAPAS.map(e=>[e.id,{na:false,feita:false,sel:[]}])),hid:{h:'6/6h',g50:false,kcl:''},ped:{on:false},alergia:'',hgt:'6/6h',o2:{l:'',alvo:''}});
   const n1=x=>String(Math.round(x*10)/10).replace('.',',');
   const numero=t=>/^\d+(?:[.,]\d+)?$/.test(String(t).trim())?Number(String(t).replace(',','.')):0;
@@ -105,7 +107,28 @@
     const re=e.reTexto||e.re;
     return itens.filter(t=>re.test(t));
   }
-  const presente=o=>o.k==='med'?meds.some(m=>m.name===o.nome):o.k==='dieta'?diets.some(d=>d.name===o.nome):
+  // depois do "Preparo" a medicação muda de nome: vale também a droga de onde veio
+  const mesmaMed=(m,nome)=>m.name===nome||!!m.prep&&m.prep.bolMed===BolusDiluicao.achar(nome,MED_LIBRARY.find(l=>l.name===nome)?.via);
+  // opções que não podem sair juntas na mesma folha
+  const zero=o=>o.nome==='Dieta zero';
+  const conflita=(a,b)=>a!==b&&(!!a.um&&a.um===b.um||a.k==='dieta'&&b.k==='dieta'&&(zero(a)&&b.nome!=='Dieta parenteral'||zero(b)&&a.nome!=='Dieta parenteral'));
+  // itens com texto livre, reconhecidos pelo começo
+  const TEXTO={al:/^alergias?:/i,o2:/^Oxigênio por /,hgt:/^Glicemia capilar/,sv:/^Aferir PA, FC/};
+  const soroDaqui=s=>/cada etapa em/.test(s.aprazoTexto||'')&&TODAS.find(e=>e.id==='hidratacao').ops.some(o=>o.nome===s.base?.name);
+  /* O que já está na prescrição e sai se esta opção entrar. tirar=true remove. */
+  function substituir(e,o,tirar){
+    const sai=[];
+    if(TEXTO[o.um])medidas.filter(m=>m.checked&&TEXTO[o.um].test(m.text)).forEach(m=>{sai.push(m.text);if(tirar)m.checked=false;});
+    if(o.um==='hgt'&&$('insulinaCheck').checked){sai.push('insulina conforme HGT');if(tirar)$('insulinaCheck').checked=false;}
+    if(o.um==='soro'){solutions.filter(soroDaqui).forEach(x=>sai.push(x.base.name));if(tirar)solutions=solutions.filter(x=>!soroDaqui(x));}
+    e.ops.filter(x=>conflita(x,o)).forEach(x=>{
+      if(x.k==='med'&&meds.some(m=>mesmaMed(m,x.nome))){sai.push(x.nome);if(tirar)meds=meds.filter(m=>!mesmaMed(m,x.nome));}
+      else if(x.k==='dieta'&&diets.some(d=>d.name===x.nome)){sai.push(x.nome);if(tirar)diets=diets.filter(d=>d.name!==x.nome);}
+      else if(x.k==='medida'&&!TEXTO[x.um])medidas.filter(m=>m.checked&&m.text===x.texto).forEach(m=>{sai.push(m.text);if(tirar)m.checked=false;});
+    });
+    return sai;
+  }
+  const presente=o=>o.k==='med'?meds.some(m=>mesmaMed(m,o.nome)):o.k==='dieta'?diets.some(d=>d.name===o.nome):
     o.k==='medida'?medidas.some(m=>m.checked&&m.text===o.texto):o.k==='insulina'?$('insulinaCheck').checked:
     o.k==='bic'?meds.some(m=>m.name===CalculoBIC.DROGAS[o.droga].nome+' — BIC'):false;
   const opsDe=e=>crianca&&e.adulto?[]:e.id==='hidratacao'&&crianca?e.ops.filter(o=>o.k==='medida'):e.ops.filter(o=>!(crianca&&o.adulto));
@@ -127,7 +150,9 @@
       if(x.o.k==='alergia'&&!est.alergia.trim())return 'Escreva a que o paciente é alérgico.';
       if(x.o.k==='med'&&(!crianca||e.manual)&&!x.dose.trim())return 'Informe a dose: '+x.o.t+'.';
       if(x.o.k==='med'&&!x.ap)return 'Escolha o intervalo: '+x.o.t+'.';
+      if(e.atb&&String(x.dias||'').trim()&&!/^\s*[1-9]\d?\s*(dias?)?\s*$/i.test(x.dias))return 'Dias: escreva só o número ('+x.o.t+').';
       if(x.o.k==='o2'&&!numero(est.o2.l))return 'Informe quantos L/min.';
+      if(x.o.k==='o2'&&numero(est.o2.l)>60)return 'Confira os L/min: '+est.o2.l+' é alto demais.';
     }
     if(e.id==='hidratacao'&&crianca&&est.ped.on&&ManutencaoPediatrica.lerPeso($('pPeso').value)===null)return 'Informe o peso da criança, em kg.';
     return '';
@@ -176,6 +201,8 @@
     h+='<div class="int-ops">'+ops.map(o=>{
       const p=presente(o),s=nomes.has(o.t);
       return '<button type="button" class="diet-chip'+(s?' selected':'')+'" data-o="'+e.ops.indexOf(o)+'" aria-pressed="'+s+'"'+(p?' disabled':'')+'>'+(p||s?'✓ ':'+ ')+esc(rot(o))+'</button>';}).join('')+'</div>';
+    const sai=[...new Set(r.sel.flatMap(x=>substituir(e,x.o)))];
+    if(sai.length)h+='<p class="int-nota"><b>Vai substituir:</b> '+sai.map(esc).join('; ')+'</p>';
     h+=r.sel.map((x,i)=>x.o.k==='med'?linhaMed(x,i,e):'').join('');
     h+=extras(e,r);
     if(e.outra)h+='<div class="int-outra"><input id="intOutra" list="intLista" autocomplete="off" placeholder="Outra medicação..."><button type="button" class="btn btn-ghost" data-a="outra">Incluir</button></div>';
@@ -214,11 +241,11 @@
       const o=e.ops[+b.dataset.o],j=r.sel.findIndex(x=>x.o===o);
       r.na=false; r.feita=false;
       if(j>=0)r.sel.splice(j,1);
-      else{ if(o.um)r.sel=r.sel.filter(x=>x.o.um!==o.um); if(o.um==='soro')est.ped.on=false; r.sel.push(escolher(o)); }
+      else{ r.sel=r.sel.filter(x=>!conflita(x.o,o)); if(o.um==='soro')est.ped.on=false; r.sel.push(escolher(o)); }
       pintar();
     }else if(b.dataset.a==='ped'){ est.ped.on=!est.ped.on; r.na=r.feita=false; if(est.ped.on)r.sel=[]; pintar(); }
     else if(b.dataset.a==='outra')incluirOutra(e,r);
-    else if(b.dataset.a==='na'){ r.na=true; r.feita=true; r.sel=[]; if(e.id==='hidratacao')est.ped.on=false; proxima(); pintar(true); }
+    else if(b.dataset.a==='na'){ r.na=true; r.feita=true; r.sel=[]; if(e.id==='hidratacao')est.ped.on=false; if(e.id==='sedacao'){reservas={};guardarReservas();} proxima(); pintar(true); }
     else if(b.dataset.a==='ok'){
       const outra=$('intOutra')?.value.trim(); if(outra){incluirOutra(e,r);return;}
       const m=erro(e,r)||(vazia(e,r)&&!jaTem(e).length?'Escolha uma opção ou toque em “Não se aplica”.':'');
@@ -228,10 +255,10 @@
   }
   function incluirOutra(e,r){
     const t=$('intOutra').value.trim(); if(!t){$('intOutra').focus();return;}
-    if(meds.some(m=>m.name.toLowerCase()===t.toLowerCase())||r.sel.some(x=>x.o.nome?.toLowerCase()===t.toLowerCase())){$('intErro').textContent='Essa medicação já está na prescrição.';return;}
+    if(meds.some(m=>m.name.toLowerCase()===t.toLowerCase()||mesmaMed(m,MED_LIBRARY.find(l=>l.name.toLowerCase()===t.toLowerCase())?.name||t))||r.sel.some(x=>x.o.nome?.toLowerCase()===t.toLowerCase())){$('intErro').textContent='Essa medicação já está na prescrição.';return;}
     const m=MED_LIBRARY.concat(customMedLibrary).find(x=>x.name.toLowerCase()===t.toLowerCase());
     const vaga=/conforme/i.test(m?.dose||'');
-    r.sel.push(escolher(med(m?m.name:t,m?m.name:t,m&&!vaga?m.dose:'','',e.id==='analgesia'?DOR:e.id==='antiemetico'?NAUSEA:e.manual?USO:'',e.manual&&!m?{via:'VO'}:{})));
+    r.sel.push(escolher(med(m?m.name:t,m?m.name:t,m&&!vaga?m.dose:'','',/analgesia|antiemetico/.test(e.id)&&e.re.test(t)?(e.id==='analgesia'?DOR:NAUSEA):e.manual?USO:'',e.manual&&!m?{via:'VO'}:{})));
     r.na=r.feita=false; pintar();
   }
   function editar(ev){
@@ -278,6 +305,13 @@
     else if(o.k==='o2')marcarMedida('Oxigênio por '+o.t.toLowerCase()+' — '+est.o2.l.trim()+' L/min'+(est.o2.alvo?' — manter SatO2 '+est.o2.alvo:''));
     else if(o.k==='bic')reservas[CalculoBIC.DROGAS[o.droga].nome+' — BIC']=nextOrd();
   }
+  // quem substitui fica no lugar de quem saiu, na ordem da folha
+  function trocar(e,x){
+    const todos=()=>[...diets,...solutions,...meds,...medidas.filter(m=>m.checked)], antes=new Map(todos().map(i=>[i,i.ord]));
+    const saiu=substituir(e,x.o,true).length, fica=new Set(todos()), livres=[...antes].filter(([i])=>!fica.has(i)).map(([,o])=>o);
+    gravar(x);
+    if(saiu&&livres.length)todos().filter(i=>!antes.has(i)||antes.get(i)!==i.ord).forEach(i=>{i.ord=Math.min(...livres);});
+  }
   function aplicar(){
     const ruim=ETAPAS.findIndex(e=>erro(e,est.r[e.id]));
     if(ruim>=0){est.i=ruim;pintar(true);$('intErro').textContent=erro(ETAPAS[ruim],est.r[ETAPAS[ruim].id]);return;}
@@ -287,8 +321,9 @@
     ETAPAS.forEach(e=>{
       const r=est.r[e.id];
       if(e.id==='hidratacao'&&crianca&&est.ped.on)$('manutAdicionar').click();
-      r.sel.forEach(x=>{gravar(x);if(x.o.k==='bic')bombas.push(x.o);});
+      r.sel.forEach(x=>{trocar(e,x);if(x.o.k==='bic')bombas.push(x.o);});
     });
+    guardarReservas();
     renderDietChips(); renderSolutions(); renderMeds(); renderChecklist('medidasGrid',medidas); renderInsulina();
     fechar(); est=null;
     $('insulinaFreq').dispatchEvent(new Event('input',{bubbles:true})); // salva o rascunho e refaz a prévia
@@ -299,6 +334,7 @@
   /* ---- abrir e fechar ---- */
   function abrir(){
     const c=PacienteCalculo.crianca();
+    if(est&&c!==crianca)PacienteCalculo.avisar('A idade mudou de '+(c?'adulto para criança':'criança para adulto')+': as etapas recomeçaram.');
     if(!est||c!==crianca){est=novo();crianca=c;}
     foco=document.activeElement;
     $('intLista').innerHTML=MED_LIBRARY.concat(customMedLibrary).map(m=>'<option value="'+esc(m.name)+'">').join('');
@@ -361,11 +397,12 @@
     const antes=window.addMed;
     window.addMed=function(nome){
       const n=meds.length, r=antes.apply(this,arguments);
-      if(meds.length>n&&reservas[nome]){meds[meds.length-1].ord=reservas[nome];delete reservas[nome];renderMeds();}
+      if(meds.length>n&&reservas[nome]){meds[meds.length-1].ord=reservas[nome];delete reservas[nome];guardarReservas();renderMeds();}
       return r;
     };
     const limpar=window.limparItens;
-    window.limparItens=function(){const r=limpar.apply(this,arguments);if(!buildPrescriptionItems().length){reservas={};est=null;}return r;};
+    window.limparItens=function(){const r=limpar.apply(this,arguments);if(!buildPrescriptionItems().length){reservas={};guardarReservas();est=null;}return r;};
+    if(buildPrescriptionItems().length)reservas=lsGetSafe(PEND,{})||{}; else guardarReservas();
     atalhos();
   }
   // sedação escolhida e ainda não calculada: aparece na revisão antes de imprimir
