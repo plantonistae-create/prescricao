@@ -51,6 +51,15 @@
     {id:'hidratacao',t:'Hidratação venosa',re:/^(sf 0|sg |sgf|ringer)|acesso venoso salinizado/i,ops:[
       soro('Ringer Lactato 500 mL','Ringer Lactato'),soro('SF 0,9% 500 mL','SF 0,9%'),soro('SGF 500 mL','SGF (glicofisiológico)'),
       cuid('Acesso salinizado','Acesso venoso salinizado',{um:'soro'})]},
+    // Padrões: Einstein, Guia de Hipopotassemia (rev. 18/07/2024): 1 a 2 ampolas até 100-500 mL de SF, 10 mEq/h.
+    {id:'potassio',t:'Correção de potássio',re:/KCl .*veia (periférica|central)|cloreto de potássio|potássio sérico|dosar magnésio|solicito ecg/i,adulto:true,
+      sub:'Só se houver hipocalemia. Conferir função renal e diurese antes.',ops:[
+      {k:'kev',t:'EV em veia periférica',veia:'periférica',um:'kev'},{k:'kev',t:'EV em veia central',veia:'central',um:'kev'},
+      med('Xarope de KCl 6% VO','Cloreto de Potássio 6% solução oral','15 mL (12 mEq)','8/8h','após as refeições',{um:'kvo'}),
+      med('Drágea de KCl 600 mg VO','Cloreto de Potássio 600mg (drágea)','1 drágea (8 mEq)','8/8h','após as refeições',{um:'kvo'}),
+      cuid('Repetir o potássio','Repetir potássio sérico após a reposição'),cuid('Dosar magnésio','Dosar magnésio sérico'),
+      {k:'ecg',t:'ECG'},cuid('Monitorização contínua')],
+      nota:s=>{const h=hidratacao(est.r.hidratacao.sel);return (s.has('EV em veia periférica')||s.has('EV em veia central'))&&h?.k?'A hidratação já leva '+n1(h.k.mEq*h.n)+' mEq de potássio por dia.':'';}},
     {id:'gastrica',t:'Úlcera de estresse',re:/omeprazol|pantoprazol|ranitidina/i,sub:'Para paciente mais grave ou com história de úlcera.',ops:[
       med('Omeprazol 40 mg EV','Omeprazol 40mg','1 frasco-ampola','1x ao dia','pela manhã, em jejum',{um:'ibp'}),
       med('Omeprazol 20 mg VO','Omeprazol 20mg','1 cápsula','1x ao dia','pela manhã, em jejum',{um:'ibp'})]},
@@ -84,16 +93,18 @@
       cuid('Membro elevado','Manter membro elevado',{um:'membro'}),cuid('Membro abaixado','Manter membro abaixado',{um:'membro'})]}
   ];
   // ordem e letras do FAST HUG adaptado
-  const GRUPOS=[['',['alergia']],['F',['dieta','hidratacao']],['A',['antibiotico','analgesia','antiemetico']],
+  const GRUPOS=[['',['alergia']],['F',['dieta','hidratacao','potassio']],['A',['antibiotico','analgesia','antiemetico']],
     ['S',['sedacao','uso']],['T',['trombo']],['H',['cabeceira']],
     ['U',['gastrica','pressao']],['G',['glicemia','sinais','oxigenio','balanco','cuidados']]];
   const ETAPAS=GRUPOS.flatMap(([letra,ids])=>ids.map((id,i)=>Object.assign(TODAS.find(e=>e.id===id),i?{}:{letra,primeira:true})));
   const KCL={'10':{t:'KCl 10% — 10 mL (13,4 mEq)',nome:'KCl 10%',mEq:13.4},'19':{t:'KCl 19,1% — 10 mL (25,6 mEq)',nome:'KCl 19,1%',mEq:25.6}};
 
   const PEND='presc_int_sedacao_v1';
+  // [ampolas de 19,1%, volume final, horas]; com KCl 10% dobra o número de ampolas
+  const KPADRAO={'periférica':[[1,500,3],[2,500,6]],central:[[1,100,3]]};
   let est=null, crianca=false, reservas={}, foco=null;
   const guardarReservas=()=>lsSetSafe(PEND,reservas);
-  const novo=()=>({i:0,r:Object.fromEntries(ETAPAS.map(e=>[e.id,{na:false,feita:false,sel:[]}])),hid:{h:'6/6h',g50:false,kcl:''},ped:{on:false},alergia:'',hgt:'6/6h',o2:{l:'',alvo:''}});
+  const novo=()=>({i:0,r:Object.fromEntries(ETAPAS.map(e=>[e.id,{na:false,feita:false,sel:[]}])),hid:{h:'6/6h',g50:false,kcl:''},ped:{on:false},alergia:'',hgt:'6/6h',o2:{l:'',alvo:''},k:{amp:'19',modo:'0',n:'',vol:'',h:'',vezes:'dose única'}});
   const n1=x=>String(Math.round(x*10)/10).replace('.',',');
   const numero=t=>/^\d+(?:[.,]\d+)?$/.test(String(t).trim())?Number(String(t).replace(',','.')):0;
 
@@ -120,6 +131,7 @@
     const sai=[];
     if(TEXTO[o.um])medidas.filter(m=>m.checked&&TEXTO[o.um].test(m.text)).forEach(m=>{sai.push(m.text);if(tirar)m.checked=false;});
     if(o.um==='hgt'&&$('insulinaCheck').checked){sai.push('insulina conforme HGT');if(tirar)$('insulinaCheck').checked=false;}
+    if(o.um==='kev'){const daqui=x=>/veia (periférica|central)$/.test(x.aprazoTexto||'')&&x.meds.some(m=>/^KCl/.test(m.name));solutions.filter(daqui).forEach(()=>sai.push('correção de potássio EV'));if(tirar)solutions=solutions.filter(x=>!daqui(x));}
     if(o.um==='soro'){solutions.filter(soroDaqui).forEach(x=>sai.push(x.base.name));if(tirar)solutions=solutions.filter(x=>!soroDaqui(x));}
     e.ops.filter(x=>conflita(x,o)).forEach(x=>{
       if(x.k==='med'&&meds.some(m=>mesmaMed(m,x.nome))){sai.push(x.nome);if(tirar)meds=meds.filter(m=>!mesmaMed(m,x.nome));}
@@ -130,10 +142,25 @@
   }
   const presente=o=>o.k==='med'?meds.some(m=>mesmaMed(m,o.nome)):o.k==='dieta'?diets.some(d=>d.name===o.nome):
     o.k==='medida'?medidas.some(m=>m.checked&&m.text===o.texto):o.k==='insulina'?$('insulinaCheck').checked:
+    o.k==='ecg'?$('ecgCheck').checked:
     o.k==='bic'?meds.some(m=>m.name===CalculoBIC.DROGAS[o.droga].nome+' — BIC'):false;
   const opsDe=e=>crianca&&e.adulto?[]:e.id==='hidratacao'&&crianca?e.ops.filter(o=>o.k==='medida'):e.ops.filter(o=>!(crianca&&o.adulto));
 
   /* ---- contas ---- */
+  // correção de potássio EV: devolve {n,vol,h,mEq,soro,taxa,porHora,porLitro} ou {erro}
+  function potassio(veia,k=est.k){
+    const a=KCL[k.amp], p=KPADRAO[veia][+k.modo];
+    const n=p?p[0]*(k.amp==='10'?2:1):numero(k.n), vol=p?p[1]:numero(k.vol), h=p?p[2]:numero(k.h);
+    if(!n||!vol||!h)return {erro:'Potássio: informe ampolas, volume final e horas.'};
+    const ml=n*10, mEq=a.mEq*n, int=parseInt(k.vezes,10);
+    if(ml*2>vol)return {erro:'KCl nunca sem diluir: '+n1(ml)+' mL de KCl em '+n1(vol)+' mL está concentrado demais.'};
+    if(vol>1000||h>24)return {erro:'Confira o volume final e as horas.'};
+    if(int>1&&h>int)return {erro:'O tempo ('+n1(h)+'h) não cabe no intervalo '+k.vezes+'.'};
+    const r={a,n,vol,h,mEq,soro:vol-ml,taxa:Math.round(vol/h),porHora:mEq/h,porLitro:Math.round(mEq/vol*1000)};
+    const lim=veia==='central'?40:10;
+    if(r.porHora>lim)r.aviso=n1(r.porHora)+' mEq/h em veia '+veia+': acima de '+lim+' mEq/h, risco de arritmia.';
+    return r;
+  }
   function hidratacao(sel){
     const s=sel.find(x=>x.o.k==='soro'); if(!s)return null;
     const h=parseInt(est.hid.h,10), k=KCL[est.hid.kcl], vol=500+(est.hid.g50?50:0)+(k?10:0), n=24/h;
@@ -141,7 +168,7 @@
   }
   function resumo(e,r){
     if(r.na)return 'Não se aplica';
-    const l=r.sel.map(x=>x.o.k==='med'?rot(x.o)+(x.ap?' '+x.ap:''):x.o.k==='soro'?x.o.t+' '+est.hid.h:x.o.k==='alergia'?'Alergia a '+est.alergia.trim():x.o.k==='o2'?x.o.t+' '+est.o2.l+' L/min':/hgt|insulina/.test(x.o.k)?x.o.t+' '+est.hgt:x.o.t);
+    const l=r.sel.map(x=>x.o.k==='med'?rot(x.o)+(x.ap?' '+x.ap:''):x.o.k==='soro'?x.o.t+' '+est.hid.h:x.o.k==='kev'?(c=>x.o.t+': '+n1(c.mEq)+' mEq em '+n1(c.h)+'h')(potassio(x.o.veia)):x.o.k==='alergia'?'Alergia a '+est.alergia.trim():x.o.k==='o2'?x.o.t+' '+est.o2.l+' L/min':/hgt|insulina/.test(x.o.k)?x.o.t+' '+est.hgt:x.o.t);
     if(e.id==='hidratacao'&&est.ped.on&&crianca)l.unshift('Soro de manutenção pelo peso');
     return l.join(', ');
   }
@@ -151,6 +178,7 @@
       if(x.o.k==='med'&&(!crianca||e.manual)&&!x.dose.trim())return 'Informe a dose: '+x.o.t+'.';
       if(x.o.k==='med'&&!x.ap)return 'Escolha o intervalo: '+x.o.t+'.';
       if(e.atb&&String(x.dias||'').trim()&&!/^\s*[1-9]\d?\s*(dias?)?\s*$/i.test(x.dias))return 'Dias: escreva só o número ('+x.o.t+').';
+      if(x.o.k==='kev'&&potassio(x.o.veia).erro)return potassio(x.o.veia).erro;
       if(x.o.k==='o2'&&!numero(est.o2.l))return 'Informe quantos L/min.';
       if(x.o.k==='o2'&&numero(est.o2.l)>60)return 'Confira os L/min: '+est.o2.l+' é alto demais.';
     }
@@ -170,6 +198,7 @@
       (e.atb?'<label class="int-dias">Dias<input data-m="dias" inputmode="numeric" value="'+esc(x.dias||'')+'" placeholder="ex: 7"></label>':'')+
       (x.o.se?'<label class="int-se"><input type="checkbox" data-m="usaSe"'+(x.usaSe?' checked':'')+'> '+esc(x.o.se)+'</label>':'')+'</div></div>';
   }
+  const textoK=c=>c.erro?esc(c.erro):n1(c.n)+(c.n>1?' ampolas':' ampola')+' ('+n1(c.mEq)+' mEq) + '+n1(c.soro)+' mL de SF 0,9%, '+c.taxa+' mL/h. Entrando: '+n1(c.porHora)+' mEq/h. Concentração: '+c.porLitro+' mEq/L.'+(c.aviso?'<br><b>⚠️ '+esc(c.aviso)+'</b>':'');
   function extras(e,r){
     let h='';
     if(e.id==='hidratacao'&&crianca){
@@ -183,6 +212,14 @@
       '<label class="int-se"><input type="checkbox" data-c="hid.g50"'+(est.hid.g50?' checked':'')+'> + Glicose 50%, 5 ampolas de 10 mL por etapa</label></div>'+
       '<div class="calc-resultado">'+hd.n+' etapas por dia, '+hd.taxa+' mL/h.'+(est.hid.g50?' Glicose: '+hd.n*25+' g/dia.':'')+
       (hd.k?' Potássio: '+n1(hd.k.mEq*hd.n)+' mEq/dia'+(/Ringer/.test(hd.s.o.nome)?', sem contar o do Ringer':'')+'. Conferir K⁺, função renal e diurese antes.':'')+'</div>';
+    const ev=r.sel.find(x=>x.o.k==='kev');
+    if(ev){
+      const k=est.k, ps=KPADRAO[ev.o.veia], c=potassio(ev.o.veia), nAmp=n=>n*(k.amp==='10'?2:1);
+      h+='<div class="int-campos">'+sel('k.amp',k.amp,Object.entries(KCL).map(([a,x])=>[a,x.t]),'Ampola da unidade')+
+        sel('k.modo',k.modo,ps.map((p,i)=>[String(i),'Padrão: '+nAmp(p[0])+(nAmp(p[0])>1?' ampolas':' ampola')+' até '+p[1]+' mL, em '+p[2]+'h']).concat([['p','Personalizado']]),'Solução (SF 0,9%)')+
+        (k.modo==='p'?['n,Ampolas,ex: 1','vol,Volume final (mL),ex: 250','h,Horas,ex: 4'].map(t=>t.split(',')).map(([a,l,e])=>'<label>'+l+'<input data-c="k.'+a+'" inputmode="decimal" value="'+esc(k[a])+'" placeholder="'+e+'"></label>').join(''):'')+
+        sel('k.vezes',k.vezes,['dose única','6/6h','8/8h','12/12h','1x ao dia'].map(x=>[x,x]),'Repetir')+'</div><div class="calc-resultado" id="intK">'+textoK(c)+'</div>';
+    }
     if(r.sel.some(x=>/hgt|insulina/.test(x.o.k)))h+='<div class="int-campos">'+sel('hgt',est.hgt,['4/4h','6/6h','8/8h'].map(x=>[x,x]),'Intervalo')+'</div>';
     if(r.sel.some(x=>x.o.k==='alergia'))h+='<div class="int-campos"><label class="int-dose">Alergia a<input data-c="alergia" value="'+esc(est.alergia)+'" placeholder="ex: dipirona, penicilina"></label></div>';
     const o2=r.sel.find(x=>x.o.k==='o2');
@@ -241,7 +278,7 @@
       const o=e.ops[+b.dataset.o],j=r.sel.findIndex(x=>x.o===o);
       r.na=false; r.feita=false;
       if(j>=0)r.sel.splice(j,1);
-      else{ r.sel=r.sel.filter(x=>!conflita(x.o,o)); if(o.um==='soro')est.ped.on=false; r.sel.push(escolher(o)); }
+      else{ if(o.k==='kev'){est.k.modo='0';est.k.vezes='dose única';} r.sel=r.sel.filter(x=>!conflita(x.o,o)); if(o.um==='soro')est.ped.on=false; r.sel.push(escolher(o)); }
       pintar();
     }else if(b.dataset.a==='ped'){ est.ped.on=!est.ped.on; r.na=r.feita=false; if(est.ped.on)r.sel=[]; pintar(); }
     else if(b.dataset.a==='outra')incluirOutra(e,r);
@@ -250,6 +287,8 @@
       const outra=$('intOutra')?.value.trim(); if(outra){incluirOutra(e,r);return;}
       const m=erro(e,r)||(vazia(e,r)&&!jaTem(e).length?'Escolha uma opção ou toque em “Não se aplica”.':'');
       if(m){$('intErro').textContent=m;return;}
+      const kev=r.sel.find(x=>x.o.k==='kev'), av=kev&&potassio(kev.o.veia).aviso;
+      if(av&&!confirm(av+'\n\nPrescrever mesmo assim?'))return;
       r.na=false; r.feita=true; proxima(); pintar(true);
     }
   }
@@ -271,9 +310,10 @@
     }else if(el.dataset.c==='soroPed'){ $('manutSoro').value=v; $('manutSoro').dispatchEvent(new Event('change',{bubbles:true})); pintar(); }
     else if(el.dataset.c==='alergia')est.alergia=v;
     else if(el.dataset.c==='o2.l')est.o2.l=v;
+    else if(/^k\.(n|vol|h)$/.test(el.dataset.c)){est.k[el.dataset.c.slice(2)]=v;r.feita=false;$('intK').innerHTML=textoK(potassio(r.sel.find(x=>x.o.k==='kev').o.veia));}
     else if(el.dataset.c){
       if(ev.type!=='change')return;
-      const [a,b]=el.dataset.c.split('.'); if(b)est[a][b]=v; else est[a]=v; pintar();
+      const [a,b]=el.dataset.c.split('.'); if(b)est[a][b]=v; else est[a]=v; r.feita=false; pintar();
     }
   }
 
@@ -299,6 +339,13 @@
       s.base={name:o.nome,dose:'500mL',via:'EV'}; s.aprazo='__custom__'; s.aprazoTexto=h.texto;
       if(est.hid.g50)s.meds.push({id:'sm'+(medSeq++),name:'Glicose 50%',dose:'5 ampolas de 10 mL',dil:'',useDil:false});
       if(h.k)s.meds.push({id:'sm'+(medSeq++),name:h.k.nome,dose:'1 ampola de 10 mL ('+n1(h.k.mEq)+' mEq)',dil:'',useDil:false});
+    }else if(o.k==='kev'){
+      const c=potassio(o.veia); addSolution(); const s=solutions[solutions.length-1];
+      s.base={name:'__custom__',dose:'',via:'EV'}; s.customName='SF 0,9%'; s.customDose=n1(c.soro)+' mL';
+      s.meds.push({id:'sm'+(medSeq++),name:c.a.nome,dose:n1(c.n)+(c.n>1?' ampolas':' ampola')+' de 10 mL ('+n1(c.mEq)+' mEq), volume final '+n1(c.vol)+' mL',dil:'',useDil:false});
+      s.aprazo='__custom__'; s.aprazoTexto=est.k.vezes+', em '+n1(c.h)+'h ('+c.taxa+' mL/h), em veia '+o.veia;
+      s.obs='Potássio: '+n1(c.porHora)+' mEq/h';
+    }else if(o.k==='ecg'){ $('ecgCheck').checked=true; marcarOrdem('ecgCheck');
     }else if(o.k==='alergia')marcarMedida('ALERGIA: '+est.alergia.trim());
     else if(o.k==='hgt')marcarMedida('Glicemia capilar — '+est.hgt);
     else if(o.k==='insulina'){ $('insulinaCheck').checked=true; $('insulinaFreq').value=est.hgt; marcarOrdem('insulinaCheck'); }
@@ -315,6 +362,8 @@
   function aplicar(){
     const ruim=ETAPAS.findIndex(e=>erro(e,est.r[e.id]));
     if(ruim>=0){est.i=ruim;pintar(true);$('intErro').textContent=erro(ETAPAS[ruim],est.r[ETAPAS[ruim].id]);return;}
+    const rk=est.r.potassio, kev=!rk.feita&&rk.sel.find(x=>x.o.k==='kev'), av=kev&&potassio(kev.o.veia).aviso;
+    if(av&&!confirm(av+'\n\nPrescrever mesmo assim?'))return;
     const abertas=ETAPAS.filter(e=>!est.r[e.id].feita&&vazia(e,est.r[e.id])&&!jaTem(e).length).map(e=>e.t);
     if(abertas.length&&!confirm('Etapas ainda sem resposta: '+abertas.join(', ')+'.\n\nAdicionar mesmo assim?'))return;
     const bombas=[];
@@ -407,6 +456,6 @@
   }
   // sedação escolhida e ainda não calculada: aparece na revisão antes de imprimir
   const pendencias=()=>Object.keys(reservas).map(n=>n.replace(' — BIC','')+': escolhida na internação, mas ainda sem cálculo na bomba (não sairá na folha).');
-  window.Internacao={ETAPAS,KCL,abrir,pendencias};
+  window.Internacao={ETAPAS,KCL,KPADRAO,potassio,abrir,pendencias};
   iniciar();
 })();
