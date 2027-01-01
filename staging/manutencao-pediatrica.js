@@ -1,5 +1,6 @@
 /* Soro de manutenção pediátrico — volume por Holliday-Segar (100/50/20 mL/kg/dia).
-   Composição: a diretriz AAP 2018 recomenda solução isotônica com glicose (28 dias a 18 anos). */
+   Fonte: SBP, PRONAP vol. 27 nº 1 (2025): solução isotônica (sódio de 131 a 154 mEq/L) com glicose 5%
+   e potássio (2 mEq/100 mL; faixa de 10 a 25 mEq/L), de 28 dias a 18 anos; raramente acima de 100 mL/h. */
 (function(){
   'use strict';
   const TETO_ML_DIA = 2400;
@@ -9,8 +10,7 @@
   const SOROS = {
     sgnacl: {rotulo:'SG 5% + NaCl 20% (com glicose e sódio)', nome:'SG 5%', nacl:true, glic:5},
     sgf:    {rotulo:'SGF pronto: glicose 5% + NaCl 0,9%', glic:5, nome:'SGF (glicose 5% + NaCl 0,9%)', na:154},
-    sf:     {rotulo:'SF 0,9% (sem glicose)', glic:0, nome:'SF 0,9%', na:154},
-    sg:     {rotulo:'SG 5% puro (sem sódio)', glic:5, nome:'SG 5%', na:0}
+    sf:     {rotulo:'SF 0,9% (sem glicose)', glic:0, nome:'SF 0,9%', na:154}
   };
   const $ = id => document.getElementById(id);
   // volume pequeno sai com 2 casas: 0,15 mL não pode virar 0,1 nem 0,2
@@ -44,9 +44,9 @@
     const horas = 24/etapas;
     const total = volumeHollidaySegar(kg)*percentual/100;
     const porEtapa = Math.round(total/etapas);
-    // 4 mL de NaCl 20% para cada 100 mL de SG 5% (= 20 mL em 500 mL), já dentro do volume total
-    // até 5 mL arredonda de 0,1 em 0,1 mL: de 0,5 em 0,5 o sódio fugia da conta na criança pequena
-    const n0 = porEtapa*4/104, nacl = soro.nacl ? (n0<5 ? Math.round(n0*10)/10 : Math.round(n0*2)/2) : 0;
+    // 4 mL de NaCl 20% em cada 100 mL do volume total: sódio perto de 137 mEq/L (a solução citada pela SBP tem 136)
+    // até 10 mL arredonda de 0,1 em 0,1 mL: de 0,5 em 0,5 o sódio fugia da faixa na criança pequena
+    const n0 = porEtapa*0.04, nacl = soro.nacl ? (n0<10 ? Math.round(n0*10)/10 : Math.round(n0*2)/2) : 0;
     const k = KCL[kcl], kml = k ? Math.round(porEtapa*0.02/k.mEq*10)/10 : 0;
     const base = Math.round((porEtapa-nacl-kml)*10)/10;
     return {soro, horas, etapas, percentual, porEtapa, nacl, k, kml, base,
@@ -138,7 +138,7 @@
       '</div><div id="manutResultado" class="calc-resultado" aria-live="polite"></div>'+
       '<button class="btn btn-teal" type="button" id="manutAdicionar">+ Adicionar manutenção</button>'+
       '<div id="manutMensagem" class="card-note" role="status" aria-live="polite"></div>'+
-      '<details class="calc-ajuda"><summary>Como é calculado</summary>Holliday-Segar: 100 mL/kg até 10 kg, + 50 mL/kg de 10 a 20 kg, + 20 mL/kg acima de 20 kg, por dia (teto 2.400 mL). Vale depois dos 28 dias de vida. Potássio: 2 mEq para cada 100 mL.</details>';
+      '<details class="calc-ajuda"><summary>Como é calculado</summary>Holliday-Segar: 100 mL/kg até 10 kg, + 50 mL/kg de 10 a 20 kg, + 20 mL/kg acima de 20 kg, por dia (teto 2.400 mL). Vale depois dos 28 dias de vida. Sódio: cerca de 137 mEq/L no SG 5% + NaCl 20%. Potássio: 2 mEq para cada 100 mL. Fonte: <a href="https://www.sbp.com.br/fileadmin/user_upload/sbp/2025/julho/07/24906f-Pronap_cXXVII_n1_SITE.pdf" target="_blank" rel="noopener">SBP, PRONAP 2025</a>.</details>';
     // mudar a receita volta os campos personalizados ao padrão novo, para não sobrar número do cálculo anterior
     let eraNeo=false;
     const refazer=()=>{

@@ -26,7 +26,7 @@ test('SG 5% + NaCl 20% mantém o volume total e sódio perto do isotônico',()=>
   for(let kg=3.5;kg<=80;kg+=0.5) for(const n of [1,2,3,4]){
     const r=M.calcular(kg,'sgnacl',100,n);
     assert.equal(r.base+r.nacl,r.porEtapa);
-    assert.ok(r.sodio>=125 && r.sodio<=140,kg+' kg / '+n+' etapas: '+r.sodio);
+    assert.ok(r.sodio>=131 && r.sodio<=154,kg+' kg / '+n+' etapas: '+r.sodio);
   }
 });
 test('alerta para possível recém-nascido',()=>{
@@ -36,8 +36,8 @@ test('alerta para possível recém-nascido',()=>{
 
 test('KCl da manutenção: 2 mEq/100 mL dentro do volume total',()=>{
   const r=M.calcular(12,'sgnacl',100,4,'19');
-  assert.deepEqual([r.porEtapa,r.base,r.nacl,r.kml,r.taxa],[275,262.4,10.5,2.1,45.8]);
-  for(let kg=3.5;kg<=90;kg+=0.5) for(const n of [1,2,3,4]) for(const [k,m] of [['19',2.56],['10',1.34]]) for(const t of ['sgnacl','sgf','sf','sg']) for(const pc of [100,80,70,50]){
+  assert.deepEqual([r.porEtapa,r.base,r.nacl,r.kml,r.taxa],[275,261.9,11,2.1,45.8]);
+  for(let kg=3.5;kg<=90;kg+=0.5) for(const n of [1,2,3,4]) for(const [k,m] of [['19',2.56],['10',1.34]]) for(const t of ['sgnacl','sgf','sf']) for(const pc of [100,80,70,50]){
     const x=M.calcular(kg,t,pc,n,k);
     assert.ok(Math.abs(x.base+x.nacl+x.kml-x.porEtapa)<1e-9);
     assert.ok(Math.abs(x.kml*m/x.porEtapa*1000-20)<3,kg+' '+n+' '+pc);
@@ -59,7 +59,7 @@ test('recém-nascido pela idade; o peso só decide sem idade',()=>{
 });
 test('SG 5% + NaCl 20%: sódio por litro estável também na criança pequena',()=>{
   for(let kg=2;kg<=90;kg+=0.1) for(const n of [1,2,3,4]) for(const pc of [100,80,70,50]){
-    const r=M.calcular(Number(kg.toFixed(1)),'sgnacl',pc,n,'19'); assert.ok(r.sodio>125&&r.sodio<138,kg+' kg '+pc+'% '+n+': '+r.sodio);
+    const r=M.calcular(Number(kg.toFixed(1)),'sgnacl',pc,n,'19'); assert.ok(r.sodio>=131&&r.sodio<=154,kg+' kg '+pc+'% '+n+': '+r.sodio);
   }
 });
 test('recém-nascido escrito de formas diferentes',()=>{
