@@ -37,7 +37,9 @@
     return x.getUTCDate()===+p[1]&&x.getUTCMonth()===+p[2]-1?d:null;
   }
   const mostrarData=d=>{const x=new Date(d);return String(x.getUTCDate()).padStart(2,'0')+'/'+String(x.getUTCMonth()+1).padStart(2,'0')+'/'+x.getUTCFullYear();};
-  const dataPrescricao=()=>lerData($('pDate').value)??lerData(hojeBR());
+  // enquanto a data está sendo digitada vale a última completa: senão o D1 do antibiótico mudaria sozinho
+  let ultimaData=null;
+  const dataPrescricao=()=>{const d=lerData($('pDate').value); if(d!==null)ultimaData=d; return d??ultimaData??lerData(hojeBR());};
 
   /* Guarda a data do D1; o dia atual sai da data da prescrição. */
   function dia(m){
@@ -177,7 +179,9 @@
       {nome:[933,1564,337],CPF:[1199,1565,372],CNS:[918,1226,406],g:[1269,1308,528],f:[1345,1422,528],d:[1470,1517,528],col:[[874,1047],[1049,1223],[1225,1400],[1402,1576]],lin:[560,609,657,707,755,804,853],h:49}
     ];
     const pc=(v,t)=>(v/t*100).toFixed(3)+'%';
-    const campo=([a,b,y],t,cl)=>t?`<span class="${cl||''}" style="left:${pc(a,1683)};width:${pc(b-a,1683)};bottom:${pc(1190-y,1190)}">${esc(t)}</span>`:'';
+    // nome comprido diminui a letra para caber inteiro na linha
+    const letra=(t,w)=>{const cabe=w/1683*100/(1.02*.74);return t.length>cabe?`;font-size:${(1.02*Math.max(.5,cabe/t.length)).toFixed(3)}cqw`:'';};
+    const campo=([a,b,y],t,cl)=>t?`<span class="${cl||''}" style="left:${pc(a,1683)};width:${pc(b-a,1683)};bottom:${pc(1190-y,1190)}${cl?'':letra(t,b-a)}">${esc(t)}</span>`:'';
     const restantes=c.dias?Math.max(1,c.dias-c.dia+1):1;
     let html='';
     VIAS.forEach(v=>{
