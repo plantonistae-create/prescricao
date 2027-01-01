@@ -64,7 +64,7 @@
     adenosina:{n:'Adenosina',re:/^adenosina/i,u:'mg',ap:[a(6,2)],
       m:[rapido('em 1 a 2 segundos, veia calibrosa',{flush:1,fixo:1})],c:'',f:'Guia p. 10–17; Joinville'},
     atropina:{n:'Atropina',re:/^atropina.*mL/i,u:'mg',ap:[a(0.25,1),a(0.5,1),a(1,1)],
-      m:[rapido('rápido, de uma vez (bolus)')],c:'',f:'Guia p. 47–54'},
+      m:[rapido('de uma vez')],c:'',f:'Guia p. 47–54'},
     lidocaina:{n:'Lidocaína 2% sem vasoconstritor',re:/^lidoca[ií]na.*sem vaso/i,u:'mg',ap:[a(100,5),a(400,20,{fr:1})],
       m:[bolus([0],{max:50,tmin:1,sug:3})],c:'Usar a SEM vasoconstritor.',f:'Guia p. 256–260'},
     bicarbonato:{n:'Bicarbonato de sódio 8,4% — PCR',re:/^bicarbonato/i,u:'mEq',ap:[a(10,10),a(250,250,{fr:1})],
@@ -112,10 +112,13 @@
   const forma=x=>x.po?'frasco-ampola':x.fr?'frasco':x.sr?'seringa':'ampola';
   const plural=(n,x)=>n+' '+(n>1?forma(x).replace('ampola','ampolas').replace(/^frasco/,'frascos').replace('seringa','seringas'):forma(x));
 
-  /* Preparo em passos curtos e numerados, para qualquer pessoa da equipe entender.
-     Um passo só sai sem número. */
+  /* Preparo em passos curtos, para qualquer pessoa da equipe entender: numerados na tela,
+     em frase corrida na folha. */
   const agua=x=>String(x).replace(/\bAD\b/g,'água destilada');
-  const juntar=p=>p.length>1?p.map((x,i)=>(i+1)+') '+x).join('; '):p[0];
+  const juntar=p=>{
+    const l=p.filter(x=>!/^logo depois/.test(x)),fim=p.filter(x=>/^logo depois/.test(x));
+    return [l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0]].concat(fim).join('; ');
+  };
   const naTela=p=>p.map((x,i)=>(p.length>1?(i+1)+') ':'')+x[0].toUpperCase()+x.slice(1)+'.').join('\n');
   const doPo=amp=>amp.po?['misturar o pó de cada frasco-ampola com '+(amp.vf?agua(amp.po)+' até dar '+fmt(amp.ml)+' mL':fmt(amp.ml)+' mL de '+agua(amp.po))]:[];
 

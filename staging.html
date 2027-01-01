@@ -2419,7 +2419,7 @@ function buildPrescriptionItems(){
   meds.forEach(m=>{
     const aprazoTxt = (m.aprazo==='__custom__') ? (m.aprazoTexto||'').trim() : m.aprazo;
     const desc = [m.name, m.dose, m.via].filter(Boolean).join(' — ')
-      + ((m.useDil && m.dil) ? ` (${m.dil})` : '')
+      + ((m.useDil && m.dil) ? (m.prep ? ` — ${m.dil}` : ` (${m.dil})`) : '')
       + (aprazoTxt ? ` — ${aprazoTxt}` : '') + diaAtb(m);
     grupo(m.ord, [L(desc, '', m.obs)], 'med:'+m.id);
   });

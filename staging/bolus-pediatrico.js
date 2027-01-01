@@ -18,7 +18,7 @@
     adenosina:{df:24,ein:1,m:[M('0,6 mg ou mais',0,'em 1 a 2 segundos',{flush:1,de:0.6}),M('Menos de 0,6 mg',1,'em 1 a 2 segundos',{amp:1,min:0.3,max:1,flush:1,ate:0.6})]},
     adrenalina:{df:103,ein:1,m:[M('PCR',0.1,'de uma vez (bolus) — somente PCR',{amp:1,max:0.1,dils:[AD,SF],flush:1})]},
     amiodarona:{df:34,ein:1,m:[M('Infusão',1.5,30,{min:0.6,max:2,dils:[SG],ref:'20 a 60 min',nota:'Máximo de 2 mg/mL é para veia periférica; em veia central, até 6.'})]},
-    atropina:{df:51,m:[M('Bolus rápido',0,'rápido, de uma vez (bolus)',{ref:'menos de 1 min'})]},
+    atropina:{df:51,m:[M('Bolus rápido',0,'de uma vez',{ref:'menos de 1 min'})]},
     bicarbonato:{df:56,ein:1,m:[M('PCR até 2 anos',0.5,'devagar (bolus lento) — somente PCR',{max:0.5,dils:[AD]}),M('PCR acima de 2 anos',0,'devagar (bolus lento) — somente PCR',{max:1}),M('Infusão',0.5,120,{max:0.5,dils:[AD,SG,SF],ref:'30 a 120 min, até 1 mEq/kg/h'})]},
     bromoprida:{ein:1,m:[M('Infusão',1,15,{max:5,ref:'15 min'})]},
     ceftriaxona:{n:'Ceftriaxona',u:'mg',ap:[{qtd:1000,ml:10,po:'AD'}],df:68,ein:1,m:[M('Infusão',10,30,{min:10,max:40,ref:'10 a 30 min'})],c:'Não misturar com soro que tenha cálcio.'},

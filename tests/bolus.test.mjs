@@ -5,8 +5,8 @@ import vm from 'node:vm';
 const window={};
 vm.runInNewContext(fs.readFileSync(new URL('../staging/bolus-diluicao.js',import.meta.url),'utf8'),{window,document:{readyState:'loading',addEventListener(){}}});
 const {D,calcular,achar,num}=window.BolusDiluicao;
-// passos numerados de volta à frase corrida, para conferir só números e materiais
-const frase=t=>t.replace(/; \d\) completar com/g,' e completar com').replace(/até dar/g,'até').replace(/ mL no total/g,' mL').replace(/ \(fica /g,' (').replace(/; \d\) (?:aplicar|correr) (?:tudo )?(em|só)/g,(m,a)=>a==='em'?', em':'; administrar').replace(/ dessa mistura em/g,' mL, em').replace(/ mL mL/g,' mL').replace(/\b\d\) /g,'').replace(/água destilada/g,'AD').replace(/misturar (\d+ [^(]+\([^)]+\)) com/,'diluir $1 em');
+// frase da folha em forma curta, para conferir só números e materiais
+const frase=t=>t.replace(/, completar com/g,' e completar com').replace(/até dar/g,'até').replace(/ mL no total/g,' mL').replace(/ \(fica /g,' (').replace(/ e (?:aplicar|correr) tudo em/g,', em').replace(/ e (?:aplicar|correr) só/g,'; administrar').replace(/ e aplicar/g,'; aplicar').replace(/ dessa mistura em/g,', em').replace(/água destilada/g,'AD').replace(/misturar (\d+ [^(]+\([^)]+\)) com/,'diluir $1 em');
 const F=r=>{if(r.texto)r.texto=frase(r.texto);return r;};
 const c=(k,dose,o={})=>{const d=D[k],modo=d.m[o.m||0];
   return F(calcular({d,modo,amp:d.ap[o.a||0],dose,opcao:o.op??(modo.concs||modo.vols||[null])[0],dil:(modo.dils||[])[0],tempo:o.t||null}));};
@@ -91,10 +91,10 @@ test('tempo personalizado: minutos, horas e segundos, sem mudar o padrão',()=>{
 test('ipratrópio: padrão de 4 mL, volume e tempo personalizados',()=>{
   const nome='Brometo de ipratrópio 0,25mg/mL (solução para nebulização / Atrovent)';
   assert.equal(achar(nome,'Nebulização'),'ipratropio'); assert.equal(achar(nome,'EV'),undefined);
-  const r=c('ipratropio',40); assert.equal(r.aspirar,2); assert.match(r.texto,/^colocar 40 gotas \(2 mL\) no nebulizador e completar com SF 0,9% até 4 mL; /);
+  const r=c('ipratropio',40); assert.equal(r.aspirar,2); assert.match(r.texto,/^colocar 40 gotas \(2 mL\) no nebulizador e completar com SF 0,9% até 4 mL e fazer a nebulização até terminar$/);
   assert.equal(c('ipratropio',20).aspirar,1);
   const d=D.ipratropio,p=calcular({d,modo:d.m[0],amp:d.ap[0],dose:40,opcao:5,dil:'SF 0,9%',tempo:10,tempoTexto:'10 min'});
-  assert.equal(p.texto,'1) colocar 40 gotas (2 mL) no nebulizador; 2) completar com SF 0,9% até dar 5 mL no total; 3) fazer a nebulização em 10 min');
+  assert.equal(p.texto,'colocar 40 gotas (2 mL) no nebulizador, completar com SF 0,9% até dar 5 mL no total e fazer a nebulização em 10 min');
   assert.ok(calcular({d,modo:d.m[0],amp:d.ap[0],dose:40,opcao:2,dil:'SF 0,9%'}).erro);
 });
 

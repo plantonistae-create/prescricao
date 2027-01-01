@@ -5,8 +5,8 @@ import vm from 'node:vm';
 const window={},ctx={window,document:{readyState:'loading',addEventListener(){}}};vm.createContext(ctx);
 for(const f of ['bolus-diluicao','bolus-pediatrico'])vm.runInContext(fs.readFileSync(new URL('../staging/'+f+'.js',import.meta.url),'utf8'),ctx);
 const {P,calcular}=window.BolusPediatrico;
-// passos numerados de volta à frase corrida, para conferir só números e materiais
-const frase=t=>t.replace(/; \d\) completar com/g,' e completar com').replace(/até dar/g,'até').replace(/ mL no total/g,' mL').replace(/ \(fica /g,' (').replace(/; \d\) (?:aplicar|correr) (?:tudo )?(em|só)/g,(m,a)=>a==='em'?', em':'; administrar').replace(/ dessa mistura em/g,' mL, em').replace(/ mL mL/g,' mL').replace(/\b\d\) /g,'').replace(/água destilada/g,'AD').replace(/misturar (\d+ [^(]+\([^)]+\)) com/,'diluir $1 em');
+// frase da folha em forma curta, para conferir só números e materiais
+const frase=t=>t.replace(/, completar com/g,' e completar com').replace(/até dar/g,'até').replace(/ mL no total/g,' mL').replace(/ \(fica /g,' (').replace(/ e (?:aplicar|correr) tudo em/g,', em').replace(/ e (?:aplicar|correr) só/g,'; administrar').replace(/ e aplicar/g,'; aplicar').replace(/ dessa mistura em/g,', em').replace(/água destilada/g,'AD').replace(/misturar (\d+ [^(]+\([^)]+\)) com/,'diluir $1 em');
 const F=r=>{if(r.texto)r.texto=frase(r.texto);return r;};
 const c=(k,dose,o={})=>{const p=P[k],modo=p.m[o.m||0];return F(calcular({p,modo,amp:p.ap[o.a||0],dose,dil:modo.dils[0],...o}));};
 test('33 medicações, todas com ampola, unidade e fonte',()=>{
