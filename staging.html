@@ -1413,7 +1413,7 @@ const MED_LIBRARY = [
   // Respiratório
   {name:"Salbutamol 100mcg/jato (spray)", dose:"6-10 jatos", via:"Inalatória", dil:"usar com espaçador, 1 jato por vez", principal:true},
   {name:"Salbutamol solução para nebulização 5mg/mL", dose:"2,5-5mg (10-20 gotas)", via:"Nebulização", dil:"diluir em 3-5mL SF 0,9% para nebulização", principal:true},
-  {name:"Brometo de ipratrópio 0,25mg/mL (solução para nebulização / Atrovent)", dose:"20-40 gotas", via:"Nebulização", dil:"diluir em 3-5mL SF 0,9%, associar ao salbutamol se prescrito", principal:true},
+  {name:"Brometo de ipratrópio 0,25mg/mL (solução para nebulização / Atrovent)", dose:"20-40 gotas", via:"Nebulização", dil:"completar com SF 0,9% até 4mL", principal:true},
 
   // Insulinas
   {name:"Insulina Regular (humana) 100UI/mL", dose:"conforme HGT / prescrição", via:"SC", dil:"", principal:true},
@@ -1763,7 +1763,7 @@ function viaOptionsFor(via){
 }
 
 function addMed(name, dose='', via='EV', dil='', aprazo='AGORA', obs=''){
-  meds.push({id:'m'+(medSeq++), name, dose, via: viaPrimaria(via), dil, useDil:false, aprazo, obs, ord: nextOrd()});
+  meds.push({id:'m'+(medSeq++), name, dose, via: viaPrimaria(via), dil, useDil: via==='Nebulização' && !!dil, aprazo, obs, ord: nextOrd()});
   renderMeds();
 }
 

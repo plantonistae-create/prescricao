@@ -98,6 +98,9 @@
       m:[IM],c:'IM profundo; não fazer EV nem SC.',f:'Guia p. 310–315'},
     benzatina:{n:'Penicilina G benzatina',re:/^(benzil)?penicilina.*benzatina/i,u:'UI',ap:[po(1200000,4,'diluente próprio (AD)'),po(600000,4,'diluente próprio (AD)')].map(x=>Object.assign(x,{vf:1})),
       m:[IM],c:'Nunca EV. Observar 15–30 min.',f:'Guia p. 57–63'},
+    // Bula: completar com SF 0,9% até 3-4 mL; HC-FMRP/USP usa 5 mL. 1 mL = 20 gotas = 0,25 mg.
+    ipratropio:{n:'Brometo de ipratrópio 0,25 mg/mL (Atrovent)',re:/^(brometo de )?ipratr[oó]pio(?!.*(spray|jato|dose))/i,u:'gotas',ap:[a(20,1,{fr:1})],mg:0.25,
+      m:[{t:'Nebulização',via:'Nebulização',neb:1,vols:[4,3],dils:[SF],tempo:'até terminar'}],c:'Evitar contato com os olhos. Se for junto com salbutamol, o volume final vale para a mistura.',f:'Bula Atrovent; HC-FMRP/USP'},
     tranexamico:{n:'Ácido tranexâmico',re:/^[áa]cido tranex.*(mL|250mg$)/i,u:'mg',ap:[a(250,5)],
       m:[infusao([100,50],30,{max:50})],c:'Hipotensão ou bradicardia se rápido.',f:'SMS-SP (não consta no guia)'}
   };
@@ -118,9 +121,16 @@
     const conc=amp.qtd/amp.ml, u=d.u;
     r.aspirar=dose/conc; r.unidades=Math.ceil(dose/amp.qtd-1e-9);
     if(modo.so&&(modo.so==='crianca')!==crianca)r.erro='Este modo é só para '+(modo.so==='crianca'?'criança':'adulto')+'.';
-    if(crianca&&!kg)r.erro='Informe o peso da criança.';
+    if(crianca&&!kg&&!modo.neb)r.erro='Informe o peso da criança.';
     // preparo
     const rec=amp.po?'reconstituir cada frasco-ampola com '+amp.po+(amp.vf?' até o volume final de '+fmt(amp.ml)+' mL; ':', '+fmt(amp.ml)+' mL; '):'';
+    if(modo.neb){
+      r.volume=e.opcao;
+      if(r.aspirar>=e.opcao)r.erro='A medicação ('+fml(r.aspirar)+' mL) não cabe em '+fmt(e.opcao)+' mL. Escolha um volume maior.';
+      r.texto='completar com '+e.dil+' até '+fmt(e.opcao)+' mL'+(e.tempo?', em '+(e.tempoTexto||fmt(e.tempo)+' min'):'');
+      r.tempo=e.tempo||undefined;
+      return r;
+    }
     if(modo.via!=='EV'){
       r.volume=r.aspirar; r.texto=rec+'aplicar '+fml(r.aspirar)+' mL '+(modo.via==='IM'?'IM profundo':'SC')+', sem diluir';
       return r;
@@ -160,7 +170,9 @@
 
   // Tempo: padrão da medicação ou personalizado pelo médico. PCR e adenosina têm tempo próprio.
   const UNIDADES={min:['min',1],h:['h',60],s:['segundos',1/60]};
-  const tempoLivre=m=>m.via==='EV'&&!m.fixo&&!/^PCR/.test(m.t);
+  const comVolume=m=>m.via==='EV'||!!m.neb;
+  const tempoLivre=m=>comVolume(m)&&!m.fixo&&!/^PCR/.test(m.t);
+  const gotas=(d,e,r)=>fmt(e.dose)+' gotas = '+fml(r.aspirar)+' mL ('+fmt(r.aspirar*d.mg)+' mg)';
   let alvoId=null, painel=null;
   const personalizado=()=>$('bolTempoModo').value==='manual';
   const tempoPadrao=()=>{$('bolTempoModo').value='padrao';$('bolTempo').value='';$('bolTempoUn').value='min';};
@@ -180,7 +192,10 @@
     $('bolMsg').textContent='';
     $('bolOutraBox').style.display=$('bolAmp').value==='outra'?'':'none';
     $('bolOutroVolBox').style.display=$('bolVolume').value==='outro'?'':'none';
-    const ev=modo.via==='EV';
+    const ev=comVolume(modo);
+    // nebulização: a conta é em gotas, sem peso nem faixa de idade
+    [['bolPaciente',!modo.neb],['bolPeso',!modo.neb]].forEach(([i,v])=>{$(i).closest('div').style.display=v?'':'none';});
+    $('bolAmp').closest('div').querySelector('label').textContent=modo.neb?'Frasco':'Ampola da unidade';
     $('bolVolBox').style.display=ev?'':'none';
     $('bolDilBox').style.display=ev&&e.opcao!==0?'':'none';
     $('bolTempoModoBox').style.display=tempoLivre(modo)?'':'none';
@@ -194,8 +209,9 @@
       prep=r.texto[0].toUpperCase()+r.texto.slice(1)+'.';
       if(r.erro)al.push('⛔ '+r.erro);
       if(!r.erro){
-        if(e.kg&&d.u!=='mL')prep+='\nDose pelo peso: '+sig(e.dose/e.kg)+' '+d.u+'/kg ('+fmt(e.kg)+' kg).';
-        if(r.tempo&&d.u!=='mL')prep+='\nVelocidade: '+sig(e.dose/r.tempo)+' '+d.u+'/min.';
+        if(e.kg&&d.u!=='mL'&&!modo.neb)prep+='\nDose pelo peso: '+sig(e.dose/e.kg)+' '+d.u+'/kg ('+fmt(e.kg)+' kg).';
+        if(modo.neb)prep='Dose: '+gotas(d,e,r)+'.\n'+prep;
+        if(r.tempo&&d.u!=='mL'&&!modo.neb)prep+='\nVelocidade: '+sig(e.dose/r.tempo)+' '+d.u+'/min.';
       }
       r.avisos.forEach(x=>al.push('⚠️ '+x));
     }else prep=e.amp?'Digite a dose para calcular o preparo.':'Escolha a ampola que existe na sua unidade.';
@@ -208,7 +224,7 @@
   function trocarModo(){
     tempoPadrao(); const {modo,d}=ler();
     const ops=modo.concs?modo.concs.map(c=>[c,'Até '+fmt(c)+' '+d.u+'/mL'])
-      :(modo.vols||[]).map(v=>[v,v?'Até '+fmt(v)+' mL':'Sem diluir']).concat(modo.tempo||modo.vols&&modo.vols.every(v=>!v)?[]:[['outro','Outro volume']]);
+      :(modo.vols||[]).map((v,i)=>[v,v?(modo.neb?fmt(v)+' mL'+(i?'':' (padrão)'):'Até '+fmt(v)+' mL'):'Sem diluir']).concat(!modo.neb&&modo.tempo||modo.vols&&modo.vols.every(v=>!v)?[]:[['outro',modo.neb?'Personalizado':'Outro volume']]);
     $('bolVolume').innerHTML=ops.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');
     $('bolDiluente').innerHTML=(modo.dils||[]).map(x=>'<option>'+x+'</option>').join('');
     mostrar();
@@ -219,22 +235,22 @@
   }
   function trocarMed(){
     const d=D[$('bolMed').value];
-    $('bolAmp').innerHTML=(d.ap.length>1?'<option value="">Selecione a ampola…</option>':'')+d.ap.map((x,i)=>'<option value="'+i+'">'+rotulo(d,x)+'</option>').join('')+'<option value="outra">Outra apresentação (digitar)</option>';
+    $('bolAmp').innerHTML=(d.ap.length>1?'<option value="">Selecione a ampola…</option>':'')+d.ap.map((x,i)=>'<option value="'+i+'">'+rotulo(d,x)+'</option>').join('')+(d.mg?'':'<option value="outra">Outra apresentação (digitar)</option>');
     $('bolOutraQtd').value='';$('bolOutraMl').value='';$('bolOutraQtd').placeholder='Total em '+d.u;
     $('bolDoseRot').textContent='Dose ('+d.u+')';
     $('bolModo').innerHTML=d.m.map((m,i)=>'<option value="'+i+'">'+m.t+'</option>').join('');
     $('bolModos').innerHTML=d.m.map((m,i)=>'<button type="button" data-i="'+i+'">'+m.t+'</button>').join('');
     trocarModo(); trocarPaciente();
   }
-  const rotulo=(d,x)=>fmt(x.qtd)+' '+d.u+(x.po?' pó ('+forma(x)+')':' / '+fmt(x.ml)+' mL ('+forma(x)+')');
+  const rotulo=(d,x)=>d.mg?fmt(d.mg)+' mg/mL — 20 gotas/mL (frasco)':fmt(x.qtd)+' '+d.u+(x.po?' pó ('+forma(x)+')':' / '+fmt(x.ml)+' mL ('+forma(x)+')');
   function adicionar(){
     const {e,r}=mostrar(),msg=$('bolMsg');
     if(!r){msg.textContent='Escolha a ampola e informe a dose'+(e.opcao===null?' e o volume final':'')+'.';return;}
     if(r.erro){msg.textContent=r.erro;return;}
     if(e.manual&&!e.tempo){msg.textContent='Informe o tempo personalizado ou volte para o padrão.';$('bolTempo').focus();return;}
     if(r.avisos.length&&!confirm('Confira antes de prescrever:\n\n• '+r.avisos.join('\n• ')+'\n\nPrescrever mesmo assim?'))return;
-    const nome=e.d.n+' '+rotulo(e.d,e.amp);
-    const dose=fmt(e.dose)+' '+e.d.u+' = '+fml(r.aspirar)+' mL'+(e.amp.po?' do reconstituído':'')+' ('+(r.aspirar<e.amp.ml*0.9999?'parte de 1 '+forma(e.amp):plural(r.unidades,e.amp))+')';
+    const nome=e.d.mg?e.d.n:e.d.n+' '+rotulo(e.d,e.amp);
+    const dose=e.modo.neb?gotas(e.d,e,r):fmt(e.dose)+' '+e.d.u+' = '+fml(r.aspirar)+' mL'+(e.amp.po?' do reconstituído':'')+' ('+(r.aspirar<e.amp.ml*0.9999?'parte de 1 '+forma(e.amp):plural(r.unidades,e.amp))+')';
     const dil=(e.modo.via==='EV'?e.modo.t+': ':'')+r.texto;
     const alvo=meds.find(m=>m.id===alvoId); if(!alvo)return;
     const prep={}; CAMPOS.forEach(id=>prep[id]=$(id).value);
@@ -244,12 +260,12 @@
   // valores guardados na medicação para reabrir o preparo como foi feito
   const CAMPOS=['bolMed','bolAmp','bolOutraQtd','bolOutraMl','bolModo','bolPaciente','bolPeso','bolDose','bolVolume','bolOutroVol','bolDiluente','bolTempoModo','bolTempo','bolTempoUn'];
   function fechar(){alvoId=null; painel.remove(); renderMeds();}
-  const achar=(nome,via='EV')=>/ — BIC|gotas|xarope|elixir|oral|comprimido|nebuliza/i.test(nome)||!/EV|IM|SC/.test(via)?undefined:Object.keys(D).find(k=>D[k].re.test(String(nome||'').trim()));
+  const achar=(nome,via='EV')=>D.ipratropio.re.test(String(nome||'').trim())&&/Nebuliza|Inalat/i.test(via)?'ipratropio':/ — BIC|gotas|xarope|elixir|oral|comprimido|nebuliza/i.test(nome)||!/EV|IM|SC/.test(via)?undefined:Object.keys(D).find(k=>D[k].re.test(String(nome||'').trim()));
   // Depois de preparada, a medicação guarda de qual droga veio (o nome passa a trazer a ampola).
-  const chave=m=>m.prep&&D[m.prep.bolMed]&&String(m.name).startsWith(D[m.prep.bolMed].n)&&/EV|IM|SC/.test(m.via)?m.prep.bolMed:achar(m.name,m.via);
+  const chave=m=>m.prep&&D[m.prep.bolMed]&&String(m.name).startsWith(D[m.prep.bolMed].n)&&(D[m.prep.bolMed].mg?/Nebuliza|Inalat/:/EV|IM|SC/).test(m.via)?m.prep.bolMed:achar(m.name,m.via);
   // Botão mostrado em cada medicação isolada reconhecida.
   function botao(m){
-    return chave(m)?'<button type="button" class="med-preparar" aria-expanded="'+(alvoId===m.id)+'" onclick="BolusDiluicao.abrir(\''+m.id+'\')">'+(m.prep?'Alterar preparo':'Preparo: bolus, infusão, IM…')+'</button>':'';
+    return chave(m)?'<button type="button" class="med-preparar" aria-expanded="'+(alvoId===m.id)+'" onclick="BolusDiluicao.abrir(\''+m.id+'\')">'+(m.prep?'Alterar preparo':chave(m)==='ipratropio'?'Preparo da nebulização':'Preparo: bolus, infusão, IM…')+'</button>':'';
   }
   function abrir(id){
     if(alvoId===id){fechar();return;}

@@ -50,7 +50,7 @@ test('reconhece os nomes da biblioteca do site',()=>{
   const lib=vm.runInNewContext('('+html.match(/const MED_LIBRARY = (\[[\s\S]*?\n\]);/)[1]+')');
   const inj=lib.filter(m=>/EV|IM|SC/.test(m.via)); const ok=inj.filter(m=>achar(m.name,m.via));
   assert.ok(ok.length>=38,'reconhecidas: '+ok.length);
-  for(const m of lib.filter(x=>!/EV|IM|SC/.test(x.via))) assert.equal(achar(m.name,m.via),undefined,m.name);
+  for(const m of lib.filter(x=>!/EV|IM|SC/.test(x.via)&&!/ipratr/i.test(x.name))) assert.equal(achar(m.name,m.via),undefined,m.name);
   assert.equal(achar('Noradrenalina (base) — BIC'),undefined); assert.equal(achar('Midazolam — BIC'),undefined);
   assert.ok(!/Fenitoína 250mg\/mL/.test(html));
   if(process.env.LISTA) for(const m of inj) console.log(achar(m.name,m.via)||'-',m.name);
@@ -87,4 +87,14 @@ test('tempo personalizado: minutos, horas e segundos, sem mudar o padrão',()=>{
   const h=p('cetoprofeno',100,120,'2 h'); assert.match(h.texto,/em 2 h \(50 mL\/h\)$/); assert.equal(h.taxa,50);
   const s=p('flumazenil',.2,.5,'30 segundos'); assert.match(s.texto,/em 30 segundos$/); assert.equal(s.tempo,.5);
   assert.match(p('flumazenil',.2).texto,/em 15 a 30 segundos$/);
+});
+
+test('ipratrópio: padrão de 4 mL, volume e tempo personalizados',()=>{
+  const nome='Brometo de ipratrópio 0,25mg/mL (solução para nebulização / Atrovent)';
+  assert.equal(achar(nome,'Nebulização'),'ipratropio'); assert.equal(achar(nome,'EV'),undefined);
+  const r=c('ipratropio',40); assert.equal(r.aspirar,2); assert.equal(r.texto,'completar com SF 0,9% até 4 mL');
+  assert.equal(c('ipratropio',20,{kg:12}).aspirar,1);
+  const d=D.ipratropio,p=calcular({d,modo:d.m[0],amp:d.ap[0],dose:40,opcao:5,dil:'SF 0,9%',tempo:10,tempoTexto:'10 min'});
+  assert.equal(p.texto,'completar com SF 0,9% até 5 mL, em 10 min');
+  assert.ok(calcular({d,modo:d.m[0],amp:d.ap[0],dose:40,opcao:2,dil:'SF 0,9%'}).erro);
 });
