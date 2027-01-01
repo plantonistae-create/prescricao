@@ -234,7 +234,7 @@
     if(e.manual&&!e.tempo){msg.textContent='Informe o tempo personalizado ou volte para o padrão.';$('bolTempo').focus();return;}
     if(r.avisos.length&&!confirm('Confira antes de prescrever:\n\n• '+r.avisos.join('\n• ')+'\n\nPrescrever mesmo assim?'))return;
     const nome=e.d.n+' '+rotulo(e.d,e.amp);
-    const dose=fmt(e.dose)+' '+e.d.u+(e.crianca?' ('+fmt(e.kg)+' kg)':'')+' = '+fml(r.aspirar)+' mL'+(e.amp.po?' do reconstituído':'')+' ('+(r.aspirar<e.amp.ml*0.9999?'parte de 1 '+forma(e.amp):plural(r.unidades,e.amp))+')';
+    const dose=fmt(e.dose)+' '+e.d.u+' = '+fml(r.aspirar)+' mL'+(e.amp.po?' do reconstituído':'')+' ('+(r.aspirar<e.amp.ml*0.9999?'parte de 1 '+forma(e.amp):plural(r.unidades,e.amp))+')';
     const dil=(e.modo.via==='EV'?e.modo.t+': ':'')+r.texto;
     const alvo=meds.find(m=>m.id===alvoId); if(!alvo)return;
     const prep={}; CAMPOS.forEach(id=>prep[id]=$(id).value);
