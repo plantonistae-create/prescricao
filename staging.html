@@ -844,6 +844,8 @@
       <div id="solutionsList"></div>
       <div id="solutionsEmpty" class="empty-msg">Nenhuma solução adicionada ainda.</div>
       <button class="btn btn-teal" onclick="addSolution()">+ Nova Solução</button>
+      <button class="btn btn-ghost" type="button" id="kclAbrir" aria-expanded="false" aria-controls="kclForm">+ Soro com KCl</button>
+      <div id="kclForm" hidden style="margin-top:12px;"></div>
     </div>
 
     <div class="card" id="manutCard" data-recolhido>
@@ -1445,8 +1447,10 @@ const MED_LIBRARY = [
   {name:"Anlodipino 5mg", dose:"1 comprimido", via:"VO", dil:""},
   {name:"Atenolol 50mg", dose:"1 comprimido", via:"VO", dil:""},
   {name:"Bromoprida gotas", dose:"conforme prescrição", via:"VO", dil:""},
-  {name:"Cloreto de Potássio 6% solução oral", dose:"conforme prescrição", via:"VO", dil:""},
-  {name:"Cloreto de Potássio 600mg (drágea)", dose:"conforme prescrição", via:"VO", dil:""},
+  {name:"Cloreto de Potássio (KCl) 19,1% ampola 10mL", dose:"1 ampola de 10 mL (25,6 mEq)", via:"EV", dil:"", kcl:"19"},
+  {name:"Cloreto de Potássio (KCl) 10% ampola 10mL", dose:"1 ampola de 10 mL (13,4 mEq)", via:"EV", dil:"", kcl:"10"},
+  {name:"Cloreto de Potássio (KCl) 6% xarope", dose:"15 mL (12 mEq)", via:"VO", dil:"", kcl:"vo"},
+  {name:"Cloreto de Potássio (KCl) 600mg drágea", dose:"1 drágea (8 mEq)", via:"VO", dil:"", kcl:"vo"},
   {name:"Complexo B", dose:"1 comprimido", via:"VO", dil:""},
   {name:"Dexametasona creme 0,1%", dose:"aplicar na lesão (10g)", via:"Tópica", dil:""},
   {name:"Dexametasona colírio", dose:"1 gota conforme prescrição", via:"Oftálmica", dil:""},
@@ -1697,7 +1701,7 @@ function renderLib(){
     chip.className = 'med-chip';
     chip.textContent = '+ ' + nomeCurto(m.name);
     chip.title = [m.name, m.dose, m.via].filter(Boolean).join(' — ');
-    chip.onclick = ()=> addMed(m.name, m.dose, m.via, m.dil||'', m.aprazo||'AGORA', m.obs||'');
+    chip.onclick = ()=> SoroKCl.escolher(m) || addMed(m.name, m.dose, m.via, m.dil||'', m.aprazo||'AGORA', m.obs||'');
     lib.appendChild(chip);
   });
   emptyMsg.style.display = filtered.length ? 'none' : 'block';
@@ -2067,7 +2071,7 @@ function renderSolLibChips(solId){
 
 function addSolMedFromLib(solId, m){
   const s = solutions.find(x=>x.id===solId);
-  if(!s) return;
+  if(!s || SoroKCl.noSoro(s, m)) return;
   s.meds.push({
     id:'sm'+(medSeq++),
     name: m.name,
@@ -3548,7 +3552,7 @@ window.addEventListener('beforeprint', function(){
         searchItems.push({
           type:'Medicação', title:m.name, sub:[m.dose,m.via].filter(Boolean).join(' · '),
           keywords:[m.name,m.dose,m.via].filter(Boolean).join(' '),
-          action:()=>addMed(m.name,m.dose||'',m.via||'EV',m.dil||'')
+          action:()=>SoroKCl.escolher(m)||addMed(m.name,m.dose||'',m.via||'EV',m.dil||'')
         });
       });
     }catch(e){}
@@ -3557,6 +3561,8 @@ window.addEventListener('beforeprint', function(){
         type:'BIC',title:d.nome,sub:'Abrir cálculo de infusão contínua',keywords:d.nome+' bic bomba infusão contínua',
         action:()=>{ abrirSecao('bicCard'); q('bicMedicamento').value=k; q('bicMedicamento').dispatchEvent(new Event('change')); }
       }));
+      searchItems.push({type:'Soro',title:'Soro com KCl',sub:'Solução padrão ou personalizada',
+        keywords:'kcl cloreto de potássio hipocalemia hipopotassemia soro',action:()=>{SoroKCl.abrir();q('kclForm').scrollIntoView({block:'center'});}});
       searchItems.push({type:'Soro',title:'Soro de manutenção pediátrico',sub:'Holliday-Segar pelo peso',
         keywords:'soro manutenção pediátrico holliday segar criança',action:()=>abrirSecao('manutCard')});
     }catch(e){}
@@ -3980,6 +3986,7 @@ window.addEventListener('beforeprint', function(){
 </script>
 <script src="./staging/paciente.js"></script>
 <script src="./staging/manutencao-pediatrica.js"></script>
+<script src="./staging/kcl.js"></script>
 <script src="./staging/bic-presets.js"></script>
 <script src="./staging/bolus-diluicao.js"></script>
 <script src="./ceftriaxona-card.js"></script>

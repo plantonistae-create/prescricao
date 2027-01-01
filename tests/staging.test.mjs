@@ -8,7 +8,7 @@ const html = read('staging.html');
 const bic = read('staging/bic-presets.js');
 
 test('staging: scripts íntegros e isolados da produção',()=>{
-  for(const f of ['paciente','manutencao-pediatrica','bic-presets','bolus-diluicao','documentos','internacao']){
+  for(const f of ['paciente','manutencao-pediatrica','kcl','bic-presets','bolus-diluicao','documentos','internacao']){
     assert.ok(html.includes('src="./staging/'+f+'.js"'));
     assert.doesNotThrow(()=>new vm.Script(read('staging/'+f+'.js')));
   }

@@ -33,3 +33,14 @@ test('alerta para possível recém-nascido',()=>{
   for(const [kg,i] of [[3,''],[4,'20 dias'],[4,'RN'],[4,'28d']]) assert.equal(M.possivelNeonato(kg,i),true,i);
   for(const [kg,i] of [[4,'45 dias'],[5,'2 meses e 10 dias'],[12,'2 anos'],[12,'']]) assert.equal(M.possivelNeonato(kg,i),false,i);
 });
+
+test('KCl da manutenção: 2 mEq/100 mL dentro do volume total',()=>{
+  const r=M.calcular(12,'sgnacl',100,4,'19');
+  assert.deepEqual([r.porEtapa,r.base,r.nacl,r.kml,r.taxa],[275,262.4,10.5,2.1,45.8]);
+  for(let kg=3.5;kg<=90;kg+=0.5) for(const n of [1,2,3,4]) for(const [k,m] of [['19',2.56],['10',1.34]]) for(const t of ['sgnacl','sgf','sf','sg']) for(const pc of [100,80,70,50]){
+    const x=M.calcular(kg,t,pc,n,k);
+    assert.ok(Math.abs(x.base+x.nacl+x.kml-x.porEtapa)<1e-9);
+    assert.ok(Math.abs(x.kml*m/x.porEtapa*1000-20)<3,kg+' '+n+' '+pc);
+  }
+  assert.equal(M.calcular(12,'sgnacl',100,4,'').kml,0);
+});

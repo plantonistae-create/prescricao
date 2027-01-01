@@ -78,7 +78,8 @@
   .staging .med-grid .mini-field:first-child{grid-column:1/-1;}
 }
 @media print{#calcAviso{display:none;}}
-.calc-grade .field:has(#bolAmp),.calc-grade .field:has(#manutSoro){grid-column:span 2;}
+.calc-grade[hidden]{display:none;}
+.calc-grade .field:has(#bolAmp),.calc-grade .field:has(#manutSoro),.calc-grade .field:has(#kclAmp),.calc-grade .field:has(#kclModo){grid-column:span 2;}
 #bolResultado{font-weight:600;}
 
 /* Receituário e dias do antibiótico */
