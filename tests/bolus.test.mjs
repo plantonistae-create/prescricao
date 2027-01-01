@@ -83,7 +83,7 @@ test('conferência com o guia: infusões, vias e volumes',()=>{
 test('tempo personalizado: minutos, horas e segundos, sem mudar o padrão',()=>{
   const p=(k,dose,tempo,tempoTexto,m=0)=>{const d=D[k],modo=d.m[m];return calcular({d,modo,amp:d.ap[0],dose,kg:null,opcao:(modo.concs||modo.vols)[0],dil:(modo.dils||[])[0],tempo,tempoTexto});};
   assert.match(p('dipirona',1000,10,'10 min').texto,/em 10 min$/); assert.match(p('dipirona',1000).texto,/em 5 min$/);
-  const h=p('cetoprofeno',100,120,'2 h'); assert.match(h.texto,/em 2 h \(50 mL\/h\)$/); assert.equal(h.taxa,50);
+  const h=p('cetoprofeno',100,120,'2 h'); assert.match(h.texto,/em 2 h$/); assert.match(h.passos.at(-1),/em 2 h \(50 mL\/h\)$/); assert.equal(h.taxa,50);
   const s=p('flumazenil',.2,.5,'30 segundos'); assert.match(s.texto,/em 30 segundos$/); assert.equal(s.tempo,.5);
   assert.match(p('flumazenil',.2).texto,/em 15 a 30 segundos$/);
 });
@@ -109,4 +109,20 @@ test('dose em mg, mL, ampolas ou gotas dá a mesma conta, inclusive quebrada',()
   assert.equal(equivale(i,i.ap[0],26),'26 gotas = 1,3 mL (0,325 mg)');
   assert.match(equivale(D.hidrocortisona,D.hidrocortisona.ap[0],50),/1 mL do reconstituído = 0,5 frasco-ampola/);
   assert.doesNotMatch(equivale(d,a2,2),/ 0 mL/);
+});
+test('trocar a medida converte o número nos dois sentidos',()=>{
+  const {trocarMedida:t}=window.BolusDiluicao.util,d=D.dipirona;
+  const campo={value:'600'},sel={value:'mL',dataset:{}}; t(campo,sel,d,d.ap[0]); assert.equal(campo.value,'1,2');
+  sel.value='u'; t(campo,sel,d,d.ap[0]); assert.equal(campo.value,'600'); sel.value='amp'; t(campo,sel,d,d.ap[0]); assert.equal(campo.value,'0,6');
+  sel.value='mL'; t(campo,sel,d,null); assert.equal(campo.value,'');
+});
+test('regra da dose na folha: mg primeiro, mL entre parênteses',()=>{
+  const {doseFolha:f}=window.BolusDiluicao.util;
+  assert.equal(f(D.dipirona,D.dipirona.ap[0],1000,''),'1000 mg (2 mL)'); assert.equal(f(D.composto,D.composto.ap[0],4,''),'4 mL');
+  assert.equal(f(D.morfina,D.morfina.ap[0],4,c('morfina',4).texto+' dessa mistura'),'4 mg (0,4 mL da ampola)'); assert.equal(f(D.ipratropio,D.ipratropio.ap[0],10,''),'10 gotas (0,5 mL)');
+});
+test('mL/h: sempre na tela; na folha só no que vai em bomba',()=>{
+  const bomba=['fenitoina','amiodarona','bicarbonato','magnesio'];
+  for(const [k,d] of Object.entries(D))d.m.forEach((m,i)=>{if(m.t!=='Infusão')return;const r=c(k,d.ap[0].qtd*.5,{m:i});
+    assert.match(r.passos.at(-1),/mL\/h/,k); assert.equal(/mL\/h/.test(r.texto),bomba.includes(k),k);});
 });

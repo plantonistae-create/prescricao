@@ -48,7 +48,7 @@
     magnesio:{n:'Sulfato de magnésio',u:'mg',ap:[{qtd:1000,ml:10},{qtd:5000,ml:10}],df:214,ein:1,m:[M('Infusão',null,null,{max:200,ref:'20 a 60 min na asma (DF)'})]},
     tramadol:{df:220,ein:1,m:[M('Infusão',1,30,{max:1,ref:'15 a 60 min',nota:'DF aceita até 5 mg/mL.'})]}
   };
-  const B=window.BolusDiluicao,{num,converter,equivale,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo,origem,nomeFolha}}=B;
+  const B=window.BolusDiluicao,{num,converter,equivale,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo,origem,nomeFolha,trocarMedida,doseFolha}}=B;
   Object.entries(P).forEach(([id,p])=>{p.k=p.k||id;const d=B.D[p.k];if(d){p.n=d.n.replace(' — PCR','');p.u=d.u;p.ap=d.ap;}});
   const FLUSH='logo depois, injetar SF 0,9% para lavar a veia', perto=(a,b)=>Math.abs(a-b)<=b*0.011;
 
@@ -150,7 +150,7 @@
     const p=P[$('bpdMed').value]; if(!p){mostrar();return;}
     $('bpdAmp').innerHTML=(p.ap.length>1?'<option value="">Selecione a ampola…</option>':'')+p.ap.map((x,i)=>'<option value="'+i+'">'+rotulo(p,x)+'</option>').join('')+'<option value="outra">Outra apresentação (digitar)</option>';
     $('bpdOutraQtd').value='';$('bpdOutraMl').value='';$('bpdOutraQtd').placeholder='Total em '+p.u;
-    $('bpdDose').value='';$('bpdDoseUn').innerHTML=ops([['u',p.u],['mL','mL'],['amp','ampola(s)']]);
+    $('bpdDose').value='';$('bpdDoseUn').innerHTML=ops([['u',p.u],['mL','mL'],['amp','ampola(s)']]);$('bpdDoseUn').dataset.antes='u';
     $('bpdModo').innerHTML=p.m.map((m,i)=>'<option value="'+i+'">'+m.n+'</option>').join('');
     $('bpdModos').innerHTML=p.m.map((m,i)=>'<button type="button" data-i="'+i+'">'+m.n+'</button>').join('');
     trocarModo();
@@ -161,7 +161,7 @@
     if(!r){msg.textContent=t;return;} if(r.erro){msg.textContent=r.erro;return;}
     const {p,modo,amp}=e,prep={bolMed:p.k,ped:{}}; CAMPOS.forEach(id=>prep.ped[id]=$(id).value);
     const dados={name:nomeFolha(p,amp),via:'EV',useDil:true,prep,
-      dose:fmt(e.dose)+' '+p.u,
+      dose:doseFolha(p,amp,e.dose,r.texto),
       dil:modo.n.replace(/^(0,6|Menos|Diluído|Sem diluir|Bolus até).*/,'Bolus')+': '+r.texto};
     let m=alvoId&&meds.find(x=>x.id===alvoId);
     if(m){Object.assign(m,dados);delete m.padrao;delete m.dilVia;delete m.calc;renderMeds();}
@@ -180,7 +180,7 @@
   function editar(id){
     const m=meds.find(x=>x.id===id),s=m&&m.prep&&m.prep.ped; if(!s||!P[s.bpdMed])return;
     $('bpdMed').value=s.bpdMed;trocarMed();$('bpdModo').value=s.bpdModo;trocarModo();
-    CAMPOS.slice(1).forEach(c=>{if(s[c]!==undefined)$(c).value=s[c];});
+    CAMPOS.slice(1).forEach(c=>{if(s[c]!==undefined)$(c).value=s[c];});$('bpdDoseUn').dataset.antes=$('bpdDoseUn').value;
     alvoId=id;$('bpdAdicionar').textContent='Salvar alteração';$('bpdCancelar').hidden=false; mostrar(); abrirCartao();
   }
   function iniciar(){
@@ -190,7 +190,7 @@
     const lista=Object.entries(P).sort((a,b)=>a[1].n.localeCompare(b[1].n,'pt-BR'));
     alvo.innerHTML=sel('bpdMed','Medicação','<option value="">Selecione…</option>'+ops(lista.map(([id,p])=>[id,p.n])))+
       '<div id="bpdCorpo" hidden><select id="bpdModo" hidden></select><div id="bpdModos" class="med-grupos" role="group" aria-label="Como administrar"></div>'+
-      '<div class="calc-grade">'+sel('bpdAmp','Ampola da unidade')+inp('bpdDose','Dose')+sel('bpdDoseUn','Dose em')+'</div>'+
+      '<div class="calc-grade">'+sel('bpdAmp','Ampola da unidade')+inp('bpdDose','Dose')+sel('bpdDoseUn','Dose em (mg, mL…)')+'</div>'+
       '<div id="bpdOutra"><div class="calc-grade">'+inp('bpdOutraQtd','Quantidade na ampola')+inp('bpdOutraMl','Volume da ampola (mL)','Ex: 2')+'</div></div>'+
       '<div class="calc-grade">'+sel('bpdConcModo','Concentração')+inp('bpdConc','Concentração')+sel('bpdDil','Diluente')+sel('bpdTempoModo','Tempo')+inp('bpdTempo','Tempo personalizado','Ex: 10')+sel('bpdTempoUn','Medida do tempo',ops([['min','minutos'],['h','horas'],['s','segundos']]))+'</div>'+
       '<div id="bpdResultado" class="calc-resultado" aria-live="polite"></div><div id="bpdRef" class="calc-cuidados"></div><div id="bpdFontes" class="calc-cuidados"></div>'+
@@ -201,7 +201,7 @@
     $('bpdModo').addEventListener('change',trocarModo);
     ['bpdAmp','bpdDil','bpdTempoUn'].forEach(i=>$(i).addEventListener('change',mostrar));
     ['bpdDose','bpdOutraQtd','bpdOutraMl','bpdConc','bpdTempo'].forEach(i=>$(i).addEventListener('input',mostrar));
-    $('bpdDoseUn').addEventListener('change',()=>{$('bpdDose').value='';mostrar();$('bpdDose').focus();});
+    $('bpdDoseUn').addEventListener('change',()=>{const {p,amp}=ler();trocarMedida($('bpdDose'),$('bpdDoseUn'),p,amp);mostrar();$('bpdDose').focus();});
     $('bpdConcModo').addEventListener('change',()=>{$('bpdConc').value='';mostrar();if($('bpdConcModo').value!=='padrao')$('bpdConc').focus();});
     $('bpdTempoModo').addEventListener('change',()=>{mostrar();if($('bpdTempoModo').value==='manual')$('bpdTempo').focus();});
     $('bpdAdicionar').addEventListener('click',adicionar); $('bpdCancelar').addEventListener('click',limpar);

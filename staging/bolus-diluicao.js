@@ -122,7 +122,12 @@
   /* A concentração aparece só na tela. Na folha fica apenas onde a seringa sobra com droga de
      alto risco (opioide, sedativo, adrenalina). */
   const CRITICAS=['morfina','petidina','fentanil','midazolam','adrenalina'];
-  const naFolha=(p,k)=>juntar(CRITICAS.includes(k)?p:p.map(x=>x.replace(/ \((?:fica )?[\d.,]+ [^\s()]+\/mL\)/g,'')));
+  // mL/h na folha só no que costuma correr em bomba; no resto basta o tempo (a tela mostra sempre)
+  const EM_BOMBA=['fenitoina','amiodarona','bicarbonato','magnesio'];
+  const naFolha=(p,k)=>juntar(p.map(x=>{
+    if(!CRITICAS.includes(k))x=x.replace(/ \((?:fica )?[\d.,]+ [^\s()]+\/mL\)/g,'');
+    return EM_BOMBA.includes(k)?x:x.replace(/ \([\d.,]+ mL\/h\)/g,'');
+  }));
   const naTela=p=>p.map((x,i)=>(p.length>1?(i+1)+') ':'')+x[0].toUpperCase()+x.slice(1)+'.').join('\n');
   const doPo=(amp,n)=>amp.po?['misturar o pó de '+(n>1?'cada um dos '+n+' frascos-ampola':'1 frasco-ampola')+' com '+(amp.vf?agua(amp.po)+' até dar '+fmt(amp.ml)+' mL':fmt(amp.ml)+' mL de '+agua(amp.po))]:[];
 
@@ -203,6 +208,21 @@
     if(d.mg)return fmt(dose)+' gotas = '+fml(ml)+' mL ('+fmt(ml*d.mg)+' mg)';
     return (d.u==='mL'?'':fmt(dose)+' '+d.u+' = ')+fml(ml)+' mL'+(amp.po?' do reconstituído':'')+' = '+sig(n)+' '+plural(n>1?2:1,amp).slice(2);
   }
+  // o contrário de converter(): da unidade da droga para a medida escolhida
+  function reverter(d,amp,dose,un){
+    if(!dose||!amp)return null;
+    const ml=dose*amp.ml/amp.qtd;
+    return un==='u'?dose:un==='mL'?ml:un==='amp'?dose/amp.qtd:ml*d.mg;
+  }
+  // trocar a medida converte o número digitado; sem ampola escolhida, limpa (5 mg não vira 5 mL)
+  function trocarMedida(campo,sel,d,amp){
+    const antes=sel.dataset.antes||'u', x=reverter(d,amp,converter(d,amp,num(campo.value),antes),sel.value);
+    campo.value=x&&Number(x.toFixed(3))?String(Number(x.toFixed(3))).replace('.',','):'';
+    sel.dataset.antes=sel.value;
+  }
+  /* Regra da dose na folha: mg primeiro e mL entre parênteses, digitando em mg ou em mL.
+     Se a ampola é diluída e só parte é aplicada, diz "da ampola" para não confundir os volumes. */
+  const doseFolha=(d,amp,dose,texto)=>fmt(dose)+' '+d.u+(d.u==='mL'?'':' ('+fml(dose*amp.ml/amp.qtd)+' mL'+(/dessa mistura/.test(texto)?' da ampola':'')+')');
   let alvoId=null, painel=null;
   const personalizado=()=>$('bolTempoModo').value==='manual';
   const tempoPadrao=()=>{$('bolTempoModo').value='padrao';$('bolTempo').value='';$('bolTempoUn').value='min';};
@@ -262,7 +282,7 @@
     $('bolDoseUn').innerHTML=[['u',d.u]].concat(d.u==='mL'?[]:[['mL','mL']],d.mg?[['mg','mg']]:[['amp','ampola(s)']]).map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');
     $('bolModo').innerHTML=d.m.map((m,i)=>'<option value="'+i+'">'+m.t+'</option>').join('');
     $('bolModos').innerHTML=d.m.map((m,i)=>'<button type="button" data-i="'+i+'">'+m.t+'</button>').join('');
-    $('bolDose').value=''; $('bolPed').hidden=!window.BolusPediatrico?.tem($('bolMed').value); trocarModo();
+    $('bolDose').value=''; $('bolDoseUn').dataset.antes='u'; $('bolPed').hidden=!window.BolusPediatrico?.tem($('bolMed').value); trocarModo();
   }
   const rotulo=(d,x)=>d.mg?fmt(d.mg)+' mg/mL — 20 gotas/mL (frasco)':fmt(x.qtd)+' '+d.u+(x.po?' pó ('+forma(x)+')':' / '+fmt(x.ml)+' mL ('+forma(x)+')');
   function adicionar(){
@@ -271,7 +291,7 @@
     if(r.erro){msg.textContent=r.erro;return;}
     if(e.manual&&!e.tempo){msg.textContent='Informe o tempo personalizado ou volte para o padrão.';$('bolTempo').focus();return;}
     const nome=e.d.mg?e.d.n:nomeFolha(e.d,e.amp);
-    const dose=fmt(e.dose)+' '+e.d.u;
+    const dose=doseFolha(e.d,e.amp,e.dose,r.texto);
     const dil=(e.modo.via==='EV'?e.modo.t+': ':'')+r.texto;
     const alvo=meds.find(m=>m.id===alvoId); if(!alvo)return;
     const prep={}; CAMPOS.forEach(id=>prep[id]=$(id).value);
@@ -301,6 +321,7 @@
     const via=d.m.findIndex(x=>x.via===m.via); $('bolModo').value=p&&d.m[p.bolModo]?p.bolModo:String(Math.max(via,0)); trocarModo();
     if(p){
       CAMPOS.slice(1).forEach(c=>{if(c!=='bolModo')if(p[c]!==undefined)$(c).value=p[c];});
+      $('bolDoseUn').dataset.antes=$('bolDoseUn').value;
       // preparo salvo antes do tempo personalizado
       if(p.bolTempoModo===undefined)p.tempoManual?$('bolTempoModo').value='manual':tempoPadrao();
     }
@@ -322,7 +343,7 @@
     painel=document.createElement('div'); painel.id='bolPainel';
     painel.innerHTML='<div hidden><select id="bolMed">'+Object.entries(D).map(([k,d])=>'<option value="'+k+'">'+d.n+'</option>').join('')+'</select><select id="bolModo"></select></div>'+
       '<div id="bolModos" class="med-grupos" role="group" aria-label="Como administrar"></div>'+
-      '<div class="calc-grade">'+sel('bolAmp','Ampola da unidade')+inp('bolDose','Dose','')+sel('bolDoseUn','Dose em')+'</div>'+
+      '<div class="calc-grade">'+sel('bolAmp','Ampola da unidade')+inp('bolDose','Dose','')+sel('bolDoseUn','Dose em (mg, mL…)')+'</div>'+
       '<div id="bolOutraBox"><div class="calc-grade">'+inp('bolOutraQtd','Quantidade na ampola','')+inp('bolOutraMl','Volume da ampola (mL)','Ex: 2')+'</div></div>'+
       '<div class="calc-grade"><div id="bolVolBox">'+sel('bolVolume','Diluição')+'</div>'+inp('bolOutroVol','Volume final (mL)','Ex: 30')+'<div id="bolDilBox">'+sel('bolDiluente','Diluente')+'</div>'+'<div id="bolTempoModoBox">'+sel('bolTempoModo','Tempo','<option value="padrao">Padrão</option><option value="manual">Personalizado</option>')+'</div>'+inp('bolTempo','Tempo personalizado','Ex: 10')+'<div id="bolTempoUnBox">'+sel('bolTempoUn','Unidade','<option value="min">minutos</option><option value="h">horas</option><option value="s">segundos</option>')+'</div></div>'+
       '<div id="bolResultado" class="calc-resultado" aria-live="polite"></div>'+
@@ -335,8 +356,7 @@
     $('bolModo').addEventListener('change',trocarModo);
     ['bolAmp','bolVolume','bolDiluente'].forEach(i=>$(i).addEventListener('change',mostrar));
     ['bolOutraQtd','bolOutraMl','bolDose','bolOutroVol'].forEach(i=>$(i).addEventListener('input',()=>{if($('bolDose'))mostrar();}));
-    // trocar a medida limpa o número: 5 mg não pode virar 5 mL sem querer
-    $('bolDoseUn').addEventListener('change',()=>{$('bolDose').value='';mostrar();$('bolDose').focus();});
+    $('bolDoseUn').addEventListener('change',()=>{const {d,amp}=ler();trocarMedida($('bolDose'),$('bolDoseUn'),d,amp);mostrar();$('bolDose').focus();});
     $('bolTempoModo').addEventListener('change',()=>{mostrar();if(personalizado())$('bolTempo').focus();});
     $('bolTempo').addEventListener('input',mostrar);
     $('bolTempoUn').addEventListener('change',mostrar);
@@ -347,7 +367,7 @@
     painel.remove(); painel.style.display='';
     renderMeds();
   }
-  if(typeof window!=='undefined')window.BolusDiluicao={D,calcular,converter,equivale,achar,botao,abrir,num,guardarPainel,devolverPainel,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo,origem,nomeFolha}};
+  if(typeof window!=='undefined')window.BolusDiluicao={D,calcular,converter,equivale,achar,botao,abrir,num,guardarPainel,devolverPainel,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo,origem,nomeFolha,trocarMedida,doseFolha}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);
   else iniciar();
 })();
