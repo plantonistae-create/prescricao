@@ -13,6 +13,8 @@
     sg:     {rotulo:'SG 5% puro (sem sódio)', glic:5, nome:'SG 5%', na:0}
   };
   const $ = id => document.getElementById(id);
+  // volume pequeno sai com 2 casas: 0,15 mL não pode virar 0,1 nem 0,2
+  const fm = x => fmt(x, Math.abs(x)<1 || Math.abs(x*10-Math.round(x*10))>1e-6 ? 2 : 1);
   const fmt = (x,casas=1) => String(Number(x.toFixed(casas))).replace('.',',');
 
   function volumeHollidaySegar(kg){
@@ -29,13 +31,13 @@
   function possivelNeonato(kg, idade){
     const t = String(idade||'').toLowerCase();
     const dias = t.match(/(\d+)\s*(?:dias?|d)\b/);
-    const temMesOuAno = /\d\s*(?:m[eê]s|meses|m\b|anos?|a\b)/.test(t);
+    const temMesOuAno = /[1-9]\d*(?:[.,]\d+)?\s*(?:m[eê]s|meses|m\b|anos?|a\b)|0[.,]\d*[1-9]\d*\s*a/.test(t); // "0 meses e 10 dias" é recém-nascido
     const sem = t.match(/(\d+)\s*sem/);
     if(/\brn\b|rec[eé]m/.test(t)) return true;
     if(temMesOuAno) return false;
     if(dias || sem) return (dias?Number(dias[1]):0)+(sem?Number(sem[1])*7:0)<=28;
     // sem idade em dias, meses ou anos, o peso muito baixo é a única pista
-    return kg<3.5 && !/^\d/.test(t);
+    return /^0\s*(?:m|a)/.test(t) || kg<3.5 && !/^\d/.test(t);
   }
   function calcular(kg, tipo, percentual, etapas, kcl=''){
     const soro = SOROS[tipo];
@@ -43,7 +45,8 @@
     const total = volumeHollidaySegar(kg)*percentual/100;
     const porEtapa = Math.round(total/etapas);
     // 4 mL de NaCl 20% para cada 100 mL de SG 5% (= 20 mL em 500 mL), já dentro do volume total
-    const nacl = soro.nacl ? Math.round(porEtapa*4/104*2)/2 : 0;
+    // até 5 mL arredonda de 0,1 em 0,1 mL: de 0,5 em 0,5 o sódio fugia da conta na criança pequena
+    const n0 = porEtapa*4/104, nacl = soro.nacl ? (n0<5 ? Math.round(n0*10)/10 : Math.round(n0*2)/2) : 0;
     const k = KCL[kcl], kml = k ? Math.round(porEtapa*0.02/k.mEq*10)/10 : 0;
     const base = Math.round((porEtapa-nacl-kml)*10)/10;
     return {soro, horas, etapas, percentual, porEtapa, nacl, k, kml, base,
@@ -60,9 +63,9 @@
     const vol=n(p.vol), nacl=n(p.nacl), kml=n(p.kml), h=n(p.h);
     if(!vol || !h || nacl===null || kml===null) return {erro:'Preencha volume, NaCl, KCl e tempo (use 0 para tirar).'};
     if(vol>3000) return {erro:'Confira o volume da etapa.'};
-    if(h>r.horas) return {erro:'O tempo ('+fmt(h)+'h) não cabe no intervalo de '+r.horas+' em '+r.horas+' horas.'};
+    if(h>r.horas) return {erro:'O tempo ('+fm(h)+'h) não cabe no intervalo de '+r.horas+' em '+r.horas+' horas.'};
     if(kml && !r.k) return {erro:'Escolha a ampola de KCl em "Potássio", ou deixe o KCl em 0.'};
-    const base=Math.round((vol-nacl-kml)*10)/10;
+    const base=Math.round((vol-nacl-kml)*100)/100;
     if(base<=0) return {erro:'NaCl e KCl passam do volume da etapa.'};
     const k=kml ? r.k : null;
     return {...r, pers:true, porEtapa:vol, nacl, k, kml, base, h, dia:Math.round(vol*r.etapas*10)/10, taxa:Math.round(vol/h*10)/10,
@@ -73,7 +76,7 @@
   const campos = () => ({vol:$('manutVol').value, nacl:$('manutNacl').value, kml:$('manutKml').value, h:$('manutH').value});
   const personalizado = () => $('manutPreparo').value==='p';
   function padraoNosCampos(r){
-    $('manutVol').value=fmt(r.porEtapa); $('manutNacl').value=fmt(r.nacl); $('manutKml').value=fmt(r.kml); $('manutH').value=fmt(r.horas);
+    $('manutVol').value=fm(r.porEtapa); $('manutNacl').value=fmt(r.nacl); $('manutKml').value=fmt(r.kml); $('manutH').value=fmt(r.horas);
   }
   function lerFormulario(){
     const kg = lerPeso($('manutPeso').value);
@@ -83,7 +86,7 @@
     if(neonato(kg) && !personalizado()) return {kg, r:{erro:'Até 28 dias de vida, Holliday-Segar não se aplica. Em "Preparo", escolha Personalizado e preencha o volume.'}};
     return {kg, r:personalizado() ? personalizar(r, campos()) : r};
   }
-  const partes = r => [r.soro.nome+' '+fmt(r.base)+' mL'].concat(r.nacl ? 'NaCl 20% '+fmt(r.nacl)+' mL' : [], r.k ? r.k.nome+' '+fmt(r.kml)+' mL' : []);
+  const partes = r => [r.soro.nome+' '+fm(r.base)+' mL'].concat(r.nacl ? 'NaCl 20% '+fm(r.nacl)+' mL' : [], r.k ? r.k.nome+' '+fm(r.kml)+' mL' : []);
   function mostrar(){
     const alvo=$('manutResultado'), dados=lerFormulario();
     $('manutMensagem').textContent='';
@@ -91,10 +94,10 @@
     const {kg,r}=dados;
     if(r.erro){ alvo.textContent=r.erro; return; }
     alvo.innerHTML='<strong>'+(r.pers ? 'Personalizado: ' : 'Padrão: ')+fmt(r.dia)+' mL em 24h — '+fmt(r.taxa)+' mL/h</strong><br>'+
-      (r.etapas===1 ? '1 etapa de '+fmt(r.porEtapa)+' mL, correr em '+fmt(r.h)+'h' : r.etapas+' etapas de '+fmt(r.porEtapa)+' mL, de '+r.horas+' em '+r.horas+' horas, cada uma em '+fmt(r.h)+'h')+
+      (r.etapas===1 ? '1 etapa de '+fm(r.porEtapa)+' mL, correr em '+fm(r.h)+'h' : r.etapas+' etapas de '+fm(r.porEtapa)+' mL, de '+r.horas+' em '+r.horas+' horas, cada uma em '+fm(r.h)+'h')+
       '<br>Cada etapa: '+partes(r).join(' + ')+
       '<br>Em 24h: glicose '+Math.round(r.glicose)+' g, sódio '+Math.round(r.sodio*r.dia/1000)+' mEq ('+Math.round(r.sodio)+' mEq/L), potássio '+fmt(r.potassio*r.etapas)+' mEq'+(r.k ? ' ('+Math.round(r.potassio/r.porEtapa*1000)+' mEq/L)' : '')+
-      (r.teto ? '<br>Volume no teto de '+TETO_ML_DIA+' mL/dia.' : '');
+      (r.teto ? '<br>Conta feita com o teto de '+TETO_ML_DIA+' mL/dia.' : '');
   }
   function adicionar(){
     const dados=lerFormulario(), msg=$('manutMensagem');
@@ -108,11 +111,11 @@
     s.manutencao=true;
     s.base.name='__custom__'; s.base.dose='';
     s.customName=r.soro.nome;
-    s.customDose=fmt(r.base)+' mL';
-    if(r.nacl) s.meds.push({id:'sm'+(medSeq++), name:'NaCl 20%', dose:fmt(r.nacl)+' mL', dil:'', useDil:false});
-    if(r.k) s.meds.push({id:'sm'+(medSeq++), name:r.k.nome, dose:fmt(r.kml)+' mL ('+fmt(r.potassio)+' mEq)', dil:'', useDil:false});
+    s.customDose=fm(r.base)+' mL';
+    if(r.nacl) s.meds.push({id:'sm'+(medSeq++), name:'NaCl 20%', dose:fm(r.nacl)+' mL', dil:'', useDil:false});
+    if(r.k) s.meds.push({id:'sm'+(medSeq++), name:r.k.nome, dose:fm(r.kml)+' mL ('+fmt(r.potassio,r.potassio<1?2:1)+' mEq)', dil:'', useDil:false});
     s.aprazo='__custom__';
-    s.aprazoTexto=(r.etapas===1 ? '1 etapa de '+fmt(r.porEtapa)+' mL, correr em '+fmt(r.h)+'h' : 'de '+r.horas+' em '+r.horas+' horas ('+r.etapas+' etapas de '+fmt(r.porEtapa)+' mL), cada etapa em '+fmt(r.h)+'h')+
+    s.aprazoTexto=(r.etapas===1 ? '1 etapa de '+fm(r.porEtapa)+' mL, correr em '+fm(r.h)+'h' : 'de '+r.horas+' em '+r.horas+' horas ('+r.etapas+' etapas de '+fm(r.porEtapa)+' mL), cada etapa em '+fm(r.h)+'h')+
       ', a '+fmt(r.taxa)+' mL/h';
     s.obs='Manutenção'+(r.pers ? '' : (r.percentual===100?'':' '+r.percentual+'%')+' — Holliday-Segar')+', peso '+fmt(kg,3)+' kg';
     marcarCalculo(s,{kg,obsSem:'Manutenção'});
@@ -135,7 +138,7 @@
       '</div><div id="manutResultado" class="calc-resultado" aria-live="polite"></div>'+
       '<button class="btn btn-teal" type="button" id="manutAdicionar">+ Adicionar manutenção</button>'+
       '<div id="manutMensagem" class="card-note" role="status" aria-live="polite"></div>'+
-      '<details class="calc-ajuda"><summary>Como é calculado</summary>Holliday-Segar: 100 mL/kg até 10 kg, + 50 mL/kg de 10 a 20 kg, + 20 mL/kg acima de 20 kg, por dia (teto 2.400 mL). Vale a partir de 28 dias de vida. Potássio: 2 mEq para cada 100 mL.</details>';
+      '<details class="calc-ajuda"><summary>Como é calculado</summary>Holliday-Segar: 100 mL/kg até 10 kg, + 50 mL/kg de 10 a 20 kg, + 20 mL/kg acima de 20 kg, por dia (teto 2.400 mL). Vale depois dos 28 dias de vida. Potássio: 2 mEq para cada 100 mL.</details>';
     // mudar a receita volta os campos personalizados ao padrão novo, para não sobrar número do cálculo anterior
     let eraNeo=false;
     const refazer=()=>{

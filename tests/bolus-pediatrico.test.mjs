@@ -11,7 +11,7 @@ const F=r=>{if(r.texto)r.texto=frase(r.texto);return r;};
 const c=(k,dose,o={})=>{const p=P[k],modo=p.m[o.m||0];return F(calcular({p,modo,amp:p.ap[o.a||0],dose,dil:modo.dils[0],...o}));};
 test('33 medicações, todas com ampola, unidade e fonte',()=>{
   assert.equal(Object.keys(P).length,33);
-  for(const [k,p] of Object.entries(P)){assert.ok(p.n&&p.u&&p.ap.length&&(p.df||p.ein),k);assert.ok(p.df!==undefined||p.ein,k);}
+  for(const [k,p] of Object.entries(P)){assert.ok(p.n&&p.u&&p.ap.length&&(p.d25||p.df||p.ein),k);assert.ok(p.d25||p.df||p.ein,k);}
 });
 test('volume acompanha a dose',()=>{
   assert.match(c('dipirona',360).texto,/aspirar 0,72 mL e completar com SF 0,9% até 14,4 mL, em 5 min/);
@@ -24,7 +24,7 @@ test('volume acompanha a dose',()=>{
 test('recomendação nunca sai fora do próprio limite',()=>{
   for(const [k,p] of Object.entries(P))p.m.forEach((m,i)=>p.ap.forEach((amp,a)=>{
     if(m.c===null&&!m.vol||m.de||m.ate)return;
-    for(const f of [0.03,0.1,0.37,0.5,1,1.4,3]){const r=c(k,amp.qtd*f,{m:i,a});if(r.erro)continue;assert.deepEqual([...r.avisos],[],k+' '+m.n+' '+amp.qtd*f);assert.ok(r.volume>=r.aspirar*0.999,k);}
+    for(const f of [0.03,0.1,0.37,0.5,1,1.4,3]){const r=c(k,amp.qtd*f,{m:i,a});if(r.erro)continue;assert.deepEqual(r.avisos.filter(x=>!/muito pequeno/.test(x)).join(),'',k+' '+m.n+' '+amp.qtd*f);assert.ok(r.volume>=r.aspirar*0.999,k);}
   }));
 });
 test('personalizado avisa e não trava; o que é do médico fica em branco',()=>{
@@ -49,4 +49,15 @@ test('folha sem repetição: nome com a apresentação, e ampolas só quando pas
 test('bolus na mão como padrão onde a fonte permite; infusão como opção',()=>{
   for(const k of ['bromoprida','ondansetrona','fenobarbital','dipirona']){assert.equal(P[k].m[0].n,'Bolus lento',k);assert.ok(P[k].m.some(m=>m.n==='Infusão'),k);assert.doesNotMatch(c(k,P[k].ap[0].qtd*.3).texto,/mL\/h/);}
   for(const k of ['fenitoina','tramadol','cetoprofeno','ceftriaxona','amiodarona','acido'])assert.ok(P[k].m.every(m=>m.n==='Infusão'),k);
+});
+test('volume que a seringa não mede gera aviso, sem travar',()=>{
+  const v=/muito pequeno/; assert.match(c('dexametasona',0.2).avisos.join(),v); assert.equal(c('dexametasona',0.2).erro,undefined);
+  assert.doesNotMatch(c('dexametasona',2).avisos.join(),v); assert.doesNotMatch(c('morfina',0.5).avisos.join(),v); // 0,5 mL da ampola já diluída
+});
+test('tempos mínimos, diluentes e reconstituição conferidos no DF 2025',()=>{
+  const av=(...x)=>c(...x).avisos.join();
+  assert.match(av('petidina',10,{tempo:1}),/mínimo de 4 min/); assert.match(av('metoclopramida',12,{m:1}),/Use a outra/); assert.match(av('gliconato',1000,{tempo:5}),/100 mg\/min/);
+  assert.match(av('diazepam',2,{vol:5}),/não diluir/); assert.match(av('fenitoina',60,{conc:4.95}),/Abaixo/); assert.equal(av('fenitoina',60,{conc:5}),'');
+  assert.ok(!P.bicarbonato.m[2].dils.includes('AD')); assert.match(c('ceftriaxona',500).texto,/com 10 mL de (AD|água destilada), aspirar 5,5 mL/); assert.match(c('adenosina',1).texto,/injetar 5 a 10 mL de SF/);
+  assert.match(c('magnesio',5,{a:1,conc:200,tempo:60}).passos.at(-1),/0,025 mL\/h/);
 });

@@ -107,7 +107,7 @@
   const $=id=>document.getElementById(id);
   const fmt=x=>{const n=Number(Number(x).toFixed(3));return n>=10000?String(n).replace(/\B(?=(\d{3})+$)/g,'.'):String(n).replace('.',',');};
   const fml=x=>{const k=x<0.1?1000:x<20?100:10;return fmt(Math.round(x*k+1e-6)/k);};
-  const num=t=>{t=String(t||'').trim();if(/^\d{1,3}(\.\d{3}){2,}$/.test(t))t=t.replace(/\./g,'');return /^\d+(?:[.,]\d{1,3})?$/.test(t)&&Number(t.replace(',','.'))>0?Number(t.replace(',','.')):null;};
+  const num=t=>{t=String(t||'').trim();if(/^\d{1,3}(\.\d{3}){2,}$/.test(t))t=t.replace(/\./g,'');return /^(?:\d+(?:[.,]\d{1,3})?|0[.,]\d{1,6})$/.test(t)&&Number(t.replace(',','.'))>0?Number(t.replace(',','.')):null;};
   const sig=x=>x>=100?fmt(Math.round(x)):x<1e-5?'menos de 0,00001':String(Number(Number(x).toPrecision(3))).replace('.',',');
   const forma=x=>x.po?'frasco-ampola':x.fr?'frasco':x.sr?'seringa':'ampola';
   const plural=(n,x)=>n+' '+(n>1?forma(x).replace('ampola','ampolas').replace(/^frasco/,'frascos').replace('seringa','seringas'):forma(x));
@@ -129,7 +129,7 @@
     return EM_BOMBA.includes(k)?x:x.replace(/ \([\d.,]+ mL\/h\)/g,'');
   }));
   const naTela=p=>p.map((x,i)=>(p.length>1?(i+1)+') ':'')+x[0].toUpperCase()+x.slice(1)+'.').join('\n');
-  const doPo=(amp,n)=>amp.po?['misturar o pó de '+(n>1?'cada um dos '+n+' frascos-ampola':'1 frasco-ampola')+' com '+(amp.vf?agua(amp.po)+' até dar '+fmt(amp.ml)+' mL':fmt(amp.ml)+' mL de '+agua(amp.po))]:[];
+  const doPo=(amp,n)=>amp.po?['misturar o pó de '+(n>1?'cada um dos '+n+' frascos-ampola':'1 frasco-ampola')+' com '+(amp.vf?agua(amp.po)+' até dar '+fmt(amp.ml)+' mL':fmt(amp.add||amp.ml)+' mL de '+agua(amp.po))]:[];
 
   // de onde sai a dose: só fala em ampolas quando precisa de mais de uma
   const origem=(amp,n)=>amp.po?(n>1?' dos frascos já misturados':' do frasco já misturado'):n>1?' (usar '+plural(n,amp)+')':'';
@@ -214,12 +214,25 @@
     const ml=dose*amp.ml/amp.qtd;
     return un==='u'?dose:un==='mL'?ml:un==='amp'?dose/amp.qtd:ml*d.mg;
   }
-  // trocar a medida converte o número digitado; sem ampola escolhida, limpa (5 mg não vira 5 mL)
-  function trocarMedida(campo,sel,d,amp){
-    const antes=sel.dataset.antes||'u', x=reverter(d,amp,converter(d,amp,num(campo.value),antes),sel.value);
-    campo.value=x&&Number(x.toFixed(3))?String(Number(x.toFixed(3))).replace('.',','):'';
-    sel.dataset.antes=sel.value;
+  /* Campo da dose: a quantidade da droga não muda quando o médico troca a medida ou a ampola;
+     só o número digitado é convertido. Sem ampola escolhida, trocar a medida limpa (5 mg não vira 5 mL). */
+  function medidor(){
+    let st={txt:'',un:'u',k:'',dose:null};
+    return (campo,sel,d,amp)=>{
+      const txt=campo.value.trim(), un=sel.value, k=amp?amp.qtd+'/'+amp.ml:'';
+      if(txt&&txt===st.txt&&(un!==st.un||st.dose!==null&&k&&k!==st.k)){
+        if(un===st.un&&un==='u'){st.k=k;return st.dose;}
+        const x=reverter(d,amp,st.dose,un);
+        campo.value=x?String(Number(x<1?x.toPrecision(4):x.toFixed(3))).replace('.',','):'';
+        st={txt:campo.value,un,k,dose:campo.value?st.dose:null};
+        return st.dose;
+      }
+      if(txt&&txt===st.txt&&st.dose!==null)return amp||un==='u'?st.dose:null;
+      st={txt,un,k,dose:converter(d,amp,num(txt),un)};
+      return st.dose;
+    };
   }
+  const medir=medidor();
   /* Regra da dose na folha: mg primeiro e mL entre parênteses, digitando em mg ou em mL.
      Se a ampola é diluída e só parte é aplicada, diz "da ampola" para não confundir os volumes. */
   const doseFolha=(d,amp,dose,texto)=>fmt(dose)+' '+d.u+(d.u==='mL'?'':' ('+fml(dose*amp.ml/amp.qtd)+' mL'+(/dessa mistura/.test(texto)?' da ampola':'')+')');
@@ -233,7 +246,7 @@
     else if(s!=='')amp=d.ap[Number(s)];
     const op=$('bolVolume').value, opcao=op==='outro'?num($('bolOutroVol').value):Number(op);
     const manual=tempoLivre(modo)&&personalizado(), tv=manual?num($('bolTempo').value):null, un=UNIDADES[$('bolTempoUn').value];
-    return {d,modo,amp,opcao,manual,dose:converter(d,amp,num($('bolDose').value),$('bolDoseUn').value),
+    return {d,modo,amp,opcao,manual,dose:medir($('bolDose'),$('bolDoseUn'),d,amp),
       dil:$('bolDiluente').value,tempo:tv?tv*un[1]:null,tempoTexto:tv?fmt(tv)+' '+(tv===1&&un[0]==='segundos'?'segundo':un[0]):''};
   }
   function mostrar(){
@@ -282,7 +295,7 @@
     $('bolDoseUn').innerHTML=[['u',d.u]].concat(d.u==='mL'?[]:[['mL','mL']],d.mg?[['mg','mg']]:[['amp','ampola(s)']]).map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');
     $('bolModo').innerHTML=d.m.map((m,i)=>'<option value="'+i+'">'+m.t+'</option>').join('');
     $('bolModos').innerHTML=d.m.map((m,i)=>'<button type="button" data-i="'+i+'">'+m.t+'</button>').join('');
-    $('bolDose').value=''; $('bolDoseUn').dataset.antes='u'; $('bolPed').hidden=!window.BolusPediatrico?.tem($('bolMed').value); trocarModo();
+    $('bolDose').value=''; $('bolPed').hidden=!window.BolusPediatrico?.tem($('bolMed').value); trocarModo();
   }
   const rotulo=(d,x)=>d.mg?fmt(d.mg)+' mg/mL — 20 gotas/mL (frasco)':fmt(x.qtd)+' '+d.u+(x.po?' pó ('+forma(x)+')':' / '+fmt(x.ml)+' mL ('+forma(x)+')');
   function adicionar(){
@@ -294,7 +307,7 @@
     const dose=doseFolha(e.d,e.amp,e.dose,r.texto);
     const dil=(e.modo.via==='EV'?e.modo.t+': ':'')+r.texto;
     const alvo=meds.find(m=>m.id===alvoId); if(!alvo)return;
-    const prep={}; CAMPOS.forEach(id=>prep[id]=$(id).value);
+    const prep={}; CAMPOS.forEach(id=>prep[id]=$(id).value); prep.dil=dil;
     Object.assign(alvo,{name:nome,dose,via:e.modo.via,dil,useDil:true,prep});
     delete alvo.calc; delete alvo.padrao; delete alvo.dilVia;
     fechar(); PacienteCalculo.avisar('Preparo de '+e.d.n+' incluído. Revise o aprazamento.');
@@ -310,6 +323,7 @@
     if(m.prep&&m.prep.ped)return '<button type="button" class="med-preparar" onclick="BolusPediatrico.editar(\''+m.id+'\')">Alterar bolus pediátrico</button>';
     return chave(m)?'<button type="button" class="med-preparar" aria-expanded="'+(alvoId===m.id)+'" onclick="BolusDiluicao.abrir(\''+m.id+'\')">'+(m.prep?'Alterar preparo':chave(m)==='ipratropio'?'Preparo da nebulização':'Preparo: bolus, infusão, IM…')+'</button>':'';
   }
+  const EDITADO='O texto do preparo foi editado à mão. Salvar aqui refaz o texto.';
   function abrir(id){
     if(alvoId===id){fechar();return;}
     const m=meds.find(x=>x.id===id); if(m&&m.prep&&m.prep.ped){BolusPediatrico.editar(id);return;}
@@ -321,11 +335,11 @@
     const via=d.m.findIndex(x=>x.via===m.via); $('bolModo').value=p&&d.m[p.bolModo]?p.bolModo:String(Math.max(via,0)); trocarModo();
     if(p){
       CAMPOS.slice(1).forEach(c=>{if(c!=='bolModo')if(p[c]!==undefined)$(c).value=p[c];});
-      $('bolDoseUn').dataset.antes=$('bolDoseUn').value;
       // preparo salvo antes do tempo personalizado
       if(p.bolTempoModo===undefined)p.tempoManual?$('bolTempoModo').value='manual':tempoPadrao();
     }
     mostrar();
+    if(p&&p.dil!==undefined&&m.dil!==p.dil)$('bolMsg').textContent=EDITADO;
     painel.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
   // renderMeds() recria as linhas: o painel aberto sai antes e volta depois.
@@ -356,7 +370,7 @@
     $('bolModo').addEventListener('change',trocarModo);
     ['bolAmp','bolVolume','bolDiluente'].forEach(i=>$(i).addEventListener('change',mostrar));
     ['bolOutraQtd','bolOutraMl','bolDose','bolOutroVol'].forEach(i=>$(i).addEventListener('input',()=>{if($('bolDose'))mostrar();}));
-    $('bolDoseUn').addEventListener('change',()=>{const {d,amp}=ler();trocarMedida($('bolDose'),$('bolDoseUn'),d,amp);mostrar();$('bolDose').focus();});
+    $('bolDoseUn').addEventListener('change',()=>{mostrar();$('bolDose').focus();});
     $('bolTempoModo').addEventListener('change',()=>{mostrar();if(personalizado())$('bolTempo').focus();});
     $('bolTempo').addEventListener('input',mostrar);
     $('bolTempoUn').addEventListener('change',mostrar);
@@ -367,7 +381,7 @@
     painel.remove(); painel.style.display='';
     renderMeds();
   }
-  if(typeof window!=='undefined')window.BolusDiluicao={D,calcular,converter,equivale,achar,botao,abrir,num,guardarPainel,devolverPainel,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo,origem,nomeFolha,trocarMedida,doseFolha}};
+  if(typeof window!=='undefined')window.BolusDiluicao={D,calcular,converter,equivale,achar,botao,abrir,num,guardarPainel,devolverPainel,util:{fmt,fml,rotulo,forma,plural,agua,naFolha,naTela,doPo,origem,nomeFolha,EDITADO,medidor,doseFolha}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);
   else iniciar();
 })();

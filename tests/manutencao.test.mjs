@@ -57,3 +57,12 @@ test('personalizado com KCl exige a ampola',()=>{
 test('recém-nascido pela idade; o peso só decide sem idade',()=>{
   for(const [kg,i,e] of [[4,'2 semanas',true],[3.2,'2 meses',false],[3.2,'',true],[3.3,'5 semanas',false]]) assert.equal(M.possivelNeonato(kg,i),e,i);
 });
+test('SG 5% + NaCl 20%: sódio por litro estável também na criança pequena',()=>{
+  for(let kg=2;kg<=90;kg+=0.1) for(const n of [1,2,3,4]) for(const pc of [100,80,70,50]){
+    const r=M.calcular(Number(kg.toFixed(1)),'sgnacl',pc,n,'19'); assert.ok(r.sodio>125&&r.sodio<138,kg+' kg '+pc+'% '+n+': '+r.sodio);
+  }
+});
+test('recém-nascido escrito de formas diferentes',()=>{
+  for(const t of ['10 dias','0 meses e 10 dias','0 anos 0 meses 10 dias','0 meses','RN','2 semanas','28 dias'])assert.ok(M.possivelNeonato(3,t),t);
+  for(const t of ['10 meses','1 mês e 5 dias','20 anos','2 anos','0,5 ano','30 dias','6 semanas'])assert.ok(!M.possivelNeonato(3,t),t);
+});

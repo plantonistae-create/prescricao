@@ -1689,6 +1689,10 @@ let insulinaSeq = 8;
 const INSULINA_PADRAO = JSON.stringify(insulinaEscala);
 
 /* ============ RENDER: med library chips ============ */
+/* Busca sem depender de acento, maiúscula ou ordem das palavras ("fenitoina", "dipirona 500"). */
+const semAcento = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const achaNome = (nome, termo) => { const n = semAcento(nome); return semAcento(termo).split(/\s+/).every(p=> n.includes(p)); };
+
 function renderLib(){
   const lib = document.getElementById('medLib');
   const emptyMsg = document.getElementById('medLibEmpty');
@@ -1699,7 +1703,7 @@ function renderLib(){
   // Sem busca, mostra apenas as medicações principais de pronto-socorro
   // (mais as cadastradas pelo usuário). As demais aparecem ao pesquisar.
   const filtered = term
-    ? fullLib.filter(m => m.name.toLowerCase().includes(term))
+    ? fullLib.filter(m => achaNome(m.name, term))
     : medsDoGrupo(grupoAtual);
   renderGrupos(term);
 
@@ -2100,7 +2104,7 @@ function renderSolLibChips(solId){
   const fullLib = MED_LIBRARY.concat(customMedLibrary);
   // sem busca, mostra só as mais usadas em soro para não poluir a tela
   const filtered = term
-    ? fullLib.filter(m=> m.name.toLowerCase().includes(term))
+    ? fullLib.filter(m=> achaNome(m.name, term))
     : fullLib.filter(m=> /EV/.test(m.via||'')).slice(0, 12);
 
   box.innerHTML = '';
@@ -3688,7 +3692,7 @@ window.addEventListener('beforeprint', function(){
     refreshSearchItems();
     const n=normalize(term.trim());
     let items=searchItems;
-    if(n) items=items.filter(it=>normalize(it.keywords+' '+it.type).includes(n));
+    if(n) items=items.filter(it=>{const k=normalize(it.keywords+' '+it.type);return n.split(/\s+/).every(p=>k.includes(p));});
     else items=items.slice(0,12);
     items=items.slice(0,18);
     activeSearchIndex=0;
@@ -3785,7 +3789,8 @@ window.addEventListener('beforeprint', function(){
       const ap=s.aprazo==='__custom__' ? (s.aprazoTexto||'') : (s.aprazo||'');
       if(!ap.trim()) issues.push({msg:`${nome||'Solução '+(idx+1)}: aprazamento não informado.`});
       (s.meds||[]).forEach((m,j)=>{
-        if(!(m.dose||'').trim()) issues.push({msg:`${m.name||'Medicação na solução'}: dose não informada na solução ${idx+1}.`});
+        // "Dipirona 2mL" digitado junto já traz a dose
+        if(!(m.dose||'').trim() && !/\s\d+(?:[.,]\d+)?\s*(mL|ampolas?|frascos?|gotas)\)?$/i.test((m.name||'').trim())) issues.push({msg:`${m.name||'Medicação na solução'}: dose não informada na solução ${idx+1}.`});
         if(m.useDil && !(m.dil||'').trim()) issues.push({msg:`${m.name||'Medicação na solução'}: diluição ativada, mas vazia.`});
       });
     });

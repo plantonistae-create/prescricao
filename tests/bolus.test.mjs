@@ -110,11 +110,17 @@ test('dose em mg, mL, ampolas ou gotas dá a mesma conta, inclusive quebrada',()
   assert.match(equivale(D.hidrocortisona,D.hidrocortisona.ap[0],50),/1 mL do reconstituído = 0,5 frasco-ampola/);
   assert.doesNotMatch(equivale(d,a2,2),/ 0 mL/);
 });
-test('trocar a medida converte o número nos dois sentidos',()=>{
-  const {trocarMedida:t}=window.BolusDiluicao.util,d=D.dipirona;
-  const campo={value:'600'},sel={value:'mL',dataset:{}}; t(campo,sel,d,d.ap[0]); assert.equal(campo.value,'1,2');
-  sel.value='u'; t(campo,sel,d,d.ap[0]); assert.equal(campo.value,'600'); sel.value='amp'; t(campo,sel,d,d.ap[0]); assert.equal(campo.value,'0,6');
-  sel.value='mL'; t(campo,sel,d,null); assert.equal(campo.value,'');
+test('a quantidade da droga não muda ao trocar medida ou ampola',()=>{
+  const novo=()=>{const m=window.BolusDiluicao.util.medidor(),c={value:''},s={value:'u'};return {c,s,ler:(d,a)=>m(c,s,d,a)};};
+  const d=D.dipirona,A=d.ap[0]; let x=novo(); x.c.value='600'; assert.equal(x.ler(d,A),600);
+  x.s.value='mL'; assert.equal(x.ler(d,A),600); assert.equal(x.c.value,'1,2'); x.s.value='amp'; x.ler(d,A); assert.equal(x.c.value,'0,6');
+  x.s.value='u'; assert.equal(x.ler(d,A),600); assert.equal(x.c.value,'600');
+  // morfina: 0,3 mL da ampola de 1 mg/mL continua 0,3 mg na de 10 mg/mL
+  const m=D.morfina,fraca=m.ap.find(a=>a.qtd/a.ml===1),forte=m.ap.find(a=>a.qtd/a.ml===10); x=novo(); x.s.value='mL'; x.c.value='0,3';
+  assert.equal(x.ler(m,fraca),0.3); assert.equal(x.ler(m,null),null); assert.equal(x.ler(m,forte),0.3); assert.equal(x.c.value,'0,03');
+  x.c.value='0,5'; assert.equal(x.ler(m,forte),5); // digitou de novo: vale o número novo
+  const z=D.midazolam,g=z.ap.find(a=>a.qtd===50); x=novo(); x.c.value='0,075'; x.ler(z,g); x.s.value='amp'; assert.equal(x.ler(z,g),0.075); assert.equal(x.c.value,'0,0015');
+  x=novo(); x.c.value='5'; x.ler(d,null); x.s.value='mL'; x.ler(d,null); assert.equal(x.c.value,''); // sem ampola, 5 mg não vira 5 mL
 });
 test('regra da dose na folha: mg primeiro, mL entre parênteses',()=>{
   const {doseFolha:f}=window.BolusDiluicao.util;
