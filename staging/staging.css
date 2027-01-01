@@ -189,3 +189,23 @@
 .dark-mode #bpdFontes a{color:#b7d8d3;}
 #bpdCorpo .calc-grade{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));}
 #bpdCorpo select{font-size:13px; padding-left:8px;}
+
+/* confirmação do médico antes de imprimir ou salvar */
+.review-ciente{display:flex; gap:10px; align-items:flex-start; margin:0; padding:12px 16px; border-top:1px solid var(--line); background:var(--teal-tint); cursor:pointer; font-size:12.5px; line-height:1.5; color:var(--ink); text-transform:none; letter-spacing:normal; font-weight:400;}
+.review-ciente input{flex:none; width:20px; height:20px; margin:2px 0 0; accent-color:var(--teal);}
+.review-ciente strong{display:block; font:600 14px 'Barlow Semi Condensed',sans-serif; color:var(--teal-dark);}
+.review-ciente em{display:block; font-style:normal; font-weight:600; color:#a3341f;}
+.review-ciente.falta{box-shadow:inset 0 0 0 2px #a3341f;}
+#reviewPrintBtn.aguarda{opacity:.55;}
+.dark-mode .review-ciente{background:#1b2d2d;}
+.dark-mode .review-ciente strong{color:#b7d8d3;}
+.dark-mode .review-ciente em{color:#f0a595;}
+.dark-mode .review-ciente.falta{box-shadow:inset 0 0 0 2px #f0a595;}
+/* a lista rola; confirmação e botões ficam sempre à vista, também no celular */
+#reviewOverlay .desk-modal{display:flex; flex-direction:column; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px);}
+#reviewOverlay .desk-modal>*{flex:none;}
+#reviewOverlay .review-body{flex:0 1 auto; min-height:0;}
+@media (max-width:640px){
+  #reviewOverlay{padding:12px;}
+  .review-ciente{font-size:12px; line-height:1.4; padding:10px 12px;}
+}

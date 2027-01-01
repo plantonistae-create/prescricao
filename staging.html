@@ -3826,6 +3826,12 @@ window.addEventListener('beforeprint', function(){
           <div id="reviewContent"></div>
           <div id="reviewExportHint" class="review-item" style="display:none;margin-top:10px;"></div>
         </div>
+        <label class="review-ciente" id="reviewCiente">
+          <input type="checkbox" id="reviewCienteCheck" aria-describedby="reviewCienteErro">
+          <span><strong>Declaração do prescritor</strong>
+          Declaro que conferi esta prescrição, incluindo paciente, medicações, doses, vias, diluições e horários. Estou ciente de que este sistema apenas auxilia o preenchimento e de que a conferência e a decisão clínica são de responsabilidade do médico prescritor.
+          <em id="reviewCienteErro" role="alert"></em></span>
+        </label>
         <div class="review-actions">
           <button class="btn btn-ghost" type="button" onclick="fecharRevisao()">Voltar e corrigir</button>
           <button class="btn btn-teal" id="reviewPrintBtn" type="button">Imprimir mesmo assim</button>
@@ -3833,12 +3839,28 @@ window.addEventListener('beforeprint', function(){
       </div>`;
     document.body.appendChild(overlay);
     overlay.addEventListener('mousedown',e=>{if(e.target===overlay)fecharRevisao();});
+    // imprimir, PDF e Word usam este mesmo botão: nenhum segue sem a confirmação do médico
+    overlay.addEventListener('click',e=>{
+      if(!e.target.closest('#reviewPrintBtn') || q('reviewCienteCheck').checked) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      q('reviewCiente').classList.add('falta');
+      q('reviewCienteErro').textContent='Marque esta confirmação para continuar.';
+      q('reviewCienteCheck').focus();
+    },true);
+    q('reviewCienteCheck').addEventListener('change',cienteMudou);
+  }
+  function cienteMudou(){
+    const ok=q('reviewCienteCheck').checked;
+    q('reviewPrintBtn').classList.toggle('aguarda',!ok);
+    if(ok){q('reviewCiente').classList.remove('falta');q('reviewCienteErro').textContent='';}
   }
 
   window.abrirRevisaoImpressao=function(modo='impressao'){
     const exportarPDF=modo==='pdf';
     atualizarPreview();
     buildReviewModal();
+    // a confirmação vale para uma saída só: cada impressão ou arquivo pede de novo
+    q('reviewCienteCheck').checked=false; q('reviewCiente').classList.remove('falta'); q('reviewCienteErro').textContent=''; cienteMudou();
     q('reviewTitle').textContent=exportarPDF?'Revisar e salvar PDF':'Revisar prescrição';
     const issues=structuralIssues();
     const items=buildPrescriptionItems();
@@ -3858,7 +3880,7 @@ window.addEventListener('beforeprint', function(){
       });
       q('reviewPrintBtn').textContent=exportarPDF?'Continuar para PDF mesmo assim':'Imprimir mesmo assim';
     }else{
-      content.innerHTML='<div class="review-ok">✓ Nenhum campo estrutural incompleto foi identificado. A revisão clínica continua sendo responsabilidade do prescritor.</div>';
+      content.innerHTML='<div class="review-ok">✓ Nenhum campo incompleto foi identificado.</div>';
       q('reviewPrintBtn').textContent=exportarPDF?'Continuar para PDF':'Imprimir';
     }
     const pdfHint=q('reviewExportHint');
@@ -3878,6 +3900,7 @@ window.addEventListener('beforeprint', function(){
       saveDraft();
       gerarImpressao(exportarPDF?'pdf':'impressao');
     };
+    document.querySelector('.desk-toast-host')?.replaceChildren(); // avisos antigos não cobrem a confirmação
     q('reviewOverlay').classList.add('open');
   };
   window.abrirRevisaoPDF=function(){window.abrirRevisaoImpressao('pdf');};
